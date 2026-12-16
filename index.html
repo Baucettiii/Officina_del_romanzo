@@ -347,7 +347,7 @@ td.num,th.num{text-align:right;white-space:nowrap}
 
 <script>
 "use strict";
-const APP_VER='v33';
+const APP_VER='0.33.1';
 /* ---------- costanti e utilità ---------- */
 const LKEY='officina-romanzo:dati', BKEY='officina-romanzo:backup';
 const COLLS=['personaggi','mondo','mondi','scene','fili','capitoli','cestino','immagini'];
@@ -843,7 +843,7 @@ function renderHeader(){
   $('#hMode').textContent=store.mode==='db'?'Claude':store.mode==='local'?(store.inViewer?'Solo browser':'Locale'):'avvio';
   $('#hMode').title=store.mode==='db'?'I dati stanno nel database dell\'artifact: Claude li legge e li aggiorna.':'I dati stanno nella memoria di questo browser.';
   const ck=checks().filter(c=>c.lv!=='info').length;
-  renderBk();$('#hVer').textContent=APP_VER;
+  renderBk();$('#hVer').textContent='v'+APP_VER;
   $('#tabs').innerHTML=TABS.map(([k,l])=>`<button data-act="tab" data-k="${k}" aria-current="${ui.tab===k}">${l}${k==='controlli'&&ck?`<span class="cnt">${ck}</span>`:''}</button>`).join('');
 }
 function render(){

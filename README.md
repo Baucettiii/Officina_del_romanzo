@@ -22,7 +22,12 @@ Il programma non si collega a internet: niente server, niente statistiche, carat
 
 ## Versioni
 
-La versione corrente è indicata in alto accanto al titolo e nella costante `APP_VER` nel file. `index.html` è una copia identica di `officina-romanzo.html`, serve per la pagina pubblicata.
+Numerazione `0.MINORE.CORREZIONE` (per esempio 0.33.1):
+- l'ultima cifra sale per correzioni e ritocchi;
+- quella centrale per funzioni nuove;
+- si passerà a 1.0.0 quando il programma sarà considerato stabile.
+
+La versione corrente è indicata in alto accanto al titolo e nella costante `APP_VER` nel file. Ogni versione ha un tag `v0.x.y` nel repository. `index.html` è una copia identica di `officina-romanzo.html`, serve per la pagina pubblicata.
 
 ## Licenza
 

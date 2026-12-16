@@ -4,7 +4,7 @@ Strumento in un solo file HTML per tenere traccia di un romanzo: progetto, perso
 
 ## Usalo subito
 
-**[Apri l'Officina del Romanzo](https://baucettiii.github.io/Officina_del_romanzo/)**
+**[Apri l'Officina del Romanzo](https://baucettiii.github.io/Officina_del_romanzo/)** (CTRL+click per aprire in un nuovo TAB)
 
 Oppure **[scarica il file](https://baucettiii.github.io/Officina_del_romanzo/scarica.html)** e aprilo dal tuo computer: il download parte da solo.
 

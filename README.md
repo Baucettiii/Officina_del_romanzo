@@ -26,7 +26,13 @@ La versione corrente è indicata in alto accanto al titolo e nella costante `APP
 
 ## Licenza
 
-Licenza MIT (file `LICENSE`): puoi usare, copiare, modificare e ridistribuire il programma liberamente, anche per scopi commerciali, mantenendo la nota di copyright. Quello che scrivi con il programma è tuo. Il programma è fornito così com'è, senza garanzie: tieni sempre un backup del tuo libro.
+[Creative Commons Attribuzione 4.0 (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/deed.it), vedi il file `LICENSE`.
+
+Puoi usare, copiare, modificare e ridistribuire il programma liberamente, anche per scopi commerciali. Se lo ridistribuisci o ne pubblichi una versione modificata, devi citare l'autore in modo visibile, con il link all'originale, per esempio:
+
+> Basato su [Officina del Romanzo](https://github.com/Baucettiii/Officina_del_romanzo) di Baucettiii, licenza CC BY 4.0.
+
+Quello che scrivi con il programma è tuo. Il programma è fornito così com'è, senza garanzie: tieni sempre un backup del tuo libro.
 
 ## Licenze dei caratteri
 

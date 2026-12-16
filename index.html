@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- Officina del Romanzo · di Baucettiii · https://github.com/Baucettiii/Officina_del_romanzo · Licenza CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/deed.it). Chi ridistribuisce o modifica il programma deve citare l'autore in modo visibile, con il link all'originale. -->
 <html lang="it">
 <head>
 <meta charset="utf-8">
@@ -346,7 +347,7 @@ td.num,th.num{text-align:right;white-space:nowrap}
 
 <script>
 "use strict";
-const APP_VER='v32';
+const APP_VER='v33';
 /* ---------- costanti e utilità ---------- */
 const LKEY='officina-romanzo:dati', BKEY='officina-romanzo:backup';
 const COLLS=['personaggi','mondo','mondi','scene','fili','capitoli','cestino','immagini'];
@@ -1501,6 +1502,7 @@ function viewDati(){
      <div class="row"><button class="btn sm" data-act="impParse">Controlla</button></div>${impBox}</div>
    <div class="card"><h4>Copia di sicurezza interna</h4><p class="hint">Copia dei dati presa prima dell'ultima importazione, svuotamento o ripristino. Ripristinarla scambia backup e dati attuali.</p><div class="row">${confirmBtn('restore','Ripristina backup','Conferma ripristino','btn sm dng')}</div></div>
    <div class="card"><h4>Svuota</h4><p class="hint">Cancella tutto per iniziare un romanzo nuovo. Prima viene salvato un backup.</p><div class="row">${confirmBtn('wipe','Svuota tutto','Conferma: svuota','btn sm dng')}</div></div>
+   <div class="card" style="grid-column:1/-1"><p class="hint" style="margin:0"><b>Officina del Romanzo</b> di Baucettiii · versione ${APP_VER} · licenza <a href="https://creativecommons.org/licenses/by/4.0/deed.it" target="_blank" rel="noopener">CC BY 4.0</a> · codice e aggiornamenti su <a href="https://github.com/Baucettiii/Officina_del_romanzo" target="_blank" rel="noopener">GitHub</a>. I collegamenti si aprono solo se li clicchi.</p></div>
   </div></div></div>`;
 }
 

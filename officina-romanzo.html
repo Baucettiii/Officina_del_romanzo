@@ -1,0 +1,2034 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px/1.45 system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Officina del Romanzo</title>
+<meta name="claude:search" content="Banco di lavoro per scrivere un romanzo: scene in ordine con capitoli, bacheca di foglietti trascinabili, schede di personaggi, luoghi, oggetti, mondi e linee narrative, controlli di continuità e generatore di prompt per scrivere le scene o creare immagini con Stable Diffusion. Simile a Scrivener o a una lavagna di sughero per scrittori.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap">
+<style>
+/* Layout: banco di lavoro a tre colonne (indice delle scene, scheda scena, prompt) che riempie lo schermo; sotto i 1000px le colonne si impilano */
+:root{
+  --bg:#F2F3F6; --panel:#FFFFFF; --ink:#1B2130; --muted:#5B6476; --line:#DADEE7; --line2:#ECEEF3; --paper:#FFFCF2;
+  --accent:#2C43A3; --accent-ink:#FFFFFF; --accent-soft:#E6E9F8;
+  --ok:#2D7A4E; --warn:#93600A; --err:#B3261E; --warn-soft:#FFF4DE; --err-soft:#FDE9E7;
+  --s-idea:#7D8496; --s-scaletta:#3566BA; --s-bozza:#A06E0E; --s-rivista:#7148B0; --s-finale:#2D7A4E;
+  --f-ui:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-book:"Literata",Georgia,"Times New Roman",serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#12151C; --panel:#1A1E27; --ink:#E5E8EF; --muted:#9AA1B2; --line:#2C3242; --line2:#232835; --paper:#232733;
+  --accent:#8FA0F0; --accent-ink:#11152B; --accent-soft:#252C49;
+  --ok:#6CC08E; --warn:#E2A944; --err:#F08A80; --warn-soft:#382D15; --err-soft:#3D201D;
+  --s-idea:#9097A8; --s-scaletta:#80A6E8; --s-bozza:#DFAD4B; --s-rivista:#B396E6; --s-finale:#6CC08E;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12151C; --panel:#1A1E27; --ink:#E5E8EF; --muted:#9AA1B2; --line:#2C3242; --line2:#232835; --paper:#232733;
+  --accent:#8FA0F0; --accent-ink:#11152B; --accent-soft:#252C49;
+  --ok:#6CC08E; --warn:#E2A944; --err:#F08A80; --warn-soft:#382D15; --err-soft:#3D201D;
+  --s-idea:#9097A8; --s-scaletta:#80A6E8; --s-bozza:#DFAD4B; --s-rivista:#B396E6; --s-finale:#6CC08E;
+  color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 var(--f-ui);display:flex;flex-direction:column;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 12px}
+header.top{display:flex;flex-wrap:nowrap;align-items:center;gap:8px 18px;padding-block:10px}
+.brand{display:flex;align-items:baseline;gap:9px;min-width:0;flex:1 1 auto;overflow:hidden}
+#hTitle{font-family:var(--f-book);font-weight:600;font-size:17px;max-width:26ch;min-width:6ch;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mode{font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.status{font-size:12px;color:var(--muted);white-space:nowrap}
+.status.err{color:var(--err)}
+.tabs{display:flex;gap:1px;flex-wrap:nowrap;margin-left:auto;flex:none}
+.tabs button{border:0;background:none;color:var(--muted);padding:5px 8px;font-size:13.5px;border-radius:6px;font-weight:500}
+.tabs button:hover{color:var(--ink);background:var(--line2)}
+.tabs button[aria-current="true"]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.tabs .cnt{display:inline-block;min-width:18px;padding:0 5px;margin-left:4px;border-radius:999px;background:var(--warn);color:var(--panel);font-size:11px;text-align:center}
+#banner{background:var(--warn-soft);color:var(--ink);border:1px solid var(--warn);border-radius:8px;padding:8px 12px;margin-bottom:10px;display:flex;gap:12px;align-items:center}
+#banner span{flex:1;min-width:0}
+main{flex:1;min-height:0}
+.v3{display:grid;grid-template-columns:250px minmax(0,1.15fr) minmax(0,1fr);gap:12px;height:100%}
+.v2{display:grid;grid-template-columns:250px minmax(0,1fr) minmax(0,.8fr);gap:12px;height:100%}
+.v1{height:100%}
+.col{background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:auto;min-height:0;min-width:0;padding:12px 14px}
+.v1>.col{height:100%}
+@media (max-width:1000px){
+  html,body{height:auto} main{flex:none}
+  .v3,.v2{grid-template-columns:minmax(0,1fr);height:auto}
+  .v1,.v1>.col{height:auto}
+  .col{overflow:visible}
+  #pOut{height:320px}
+}
+h2.ph{font-family:var(--f-book);font-weight:600;font-size:17px;margin:0 0 10px;text-wrap:balance}
+h3.sec{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:18px 0 8px;display:flex;align-items:center;gap:8px;font-weight:600}
+h3.sec::after{content:"";flex:1;height:1px;background:var(--line)}
+h3.sec:first-child{margin-top:0}
+p.hint{color:var(--muted);font-size:12.5px;margin:0 0 8px;max-width:65ch}
+label.f,div.f{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em;min-width:0}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;width:100%;text-transform:none;letter-spacing:normal;font-weight:400}
+textarea{resize:vertical;min-height:48px;font-family:var(--f-book);font-size:14px;line-height:1.5}
+textarea.mono{font-family:var(--f-mono);font-size:12px;line-height:1.45}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px;background:var(--panel)}
+input[type=checkbox]{width:auto;accent-color:var(--accent)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stack{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row.end{justify-content:flex-end}
+.spacer{flex:1}
+button{font:inherit;cursor:pointer;color:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:5px 11px;font-weight:500;white-space:nowrap}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.pri:hover{filter:brightness(1.08);color:var(--accent-ink)}
+.btn.dng{color:var(--err);border-color:var(--err)}
+.btn.sm{padding:2px 8px;font-size:12px}
+.btn:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.titlein{font-family:var(--f-book);font-size:20px;font-weight:600;background:transparent;border-color:transparent;padding:3px 6px;margin-left:-6px}
+.titlein:hover{border-color:var(--line)}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:11px;line-height:16px;padding:0 7px;border-radius:999px;border:1px solid currentColor;white-space:nowrap;font-weight:500}
+.st-idea{color:var(--s-idea)}.st-scaletta{color:var(--s-scaletta)}.st-bozza{color:var(--s-bozza)}.st-rivista{color:var(--s-rivista)}.st-finale{color:var(--s-finale)}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:12px;background:var(--accent-soft);color:var(--ink);border-radius:999px;padding:1px 4px 1px 9px}
+.tag button{border:0;background:none;color:var(--muted);padding:0 4px;font-size:13px;line-height:1}
+.tag button:hover{color:var(--err)}
+.tag.ask{background:var(--err-soft);color:var(--err);gap:3px;font-weight:500}
+.tag.ask button{color:var(--err);font-size:11.5px;font-weight:600;padding:0 6px;border-radius:999px}
+.tag.ask button.yes{background:var(--err);color:var(--panel)}
+.tag.ask button:hover{color:var(--panel);background:var(--err)}
+/* indice scene */
+.side-tools{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px}
+.side-tools .btn.sm{padding:2px 7px}
+.chap{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:12px 0 3px;font-weight:600;display:flex;justify-content:space-between;gap:6px}
+.chap span:last-child{font-variant-numeric:tabular-nums;font-weight:400}
+.chap.dnd{cursor:grab;border-radius:6px;padding:5px 6px;margin:10px 0 2px;border-top:1px solid var(--line)}
+.chap.dnd:hover{background:var(--line2)}
+.chap.dnd[aria-current="true"]{background:var(--accent-soft);color:var(--accent)}
+.si{cursor:pointer}
+.si.num{grid-template-columns:26px minmax(0,1fr) auto}
+.subtabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:12px 0 4px;flex-wrap:wrap}
+.subtabs button{border:0;background:none;padding:6px 10px;color:var(--muted);font-weight:500;border-bottom:2px solid transparent;margin-bottom:-1px}
+.subtabs button:hover{color:var(--ink)}
+.subtabs button[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+.subtabs + h3.sec{margin-top:10px}
+.warnmark{display:inline-block;margin-left:6px;width:15px;height:15px;line-height:15px;border-radius:50%;background:var(--warn);color:var(--panel);font-size:10px;text-align:center;font-weight:700;vertical-align:1px}
+.capinfo{font-size:14px;text-transform:none;letter-spacing:normal;font-weight:400;color:var(--ink);padding:6px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ver{font-family:var(--f-mono);font-size:11px;color:var(--muted)}
+/* bacheca */
+.wall-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:12px}
+.wall-bar .togs{margin:0}
+.wall{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;min-height:240px;padding-bottom:24px}
+.wall-chap{flex:0 0 100%;display:flex;justify-content:space-between;gap:8px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-weight:600;color:var(--muted);border-bottom:1px solid var(--line);padding:12px 2px 5px;cursor:grab}
+.wall-chap:first-child{padding-top:0}
+.wall-chap span:last-child{font-weight:400;font-variant-numeric:tabular-nums}
+.cs{flex:0 0 220px;max-width:100%;min-height:118px;background:var(--paper);border:1px solid var(--line);border-top:4px solid var(--st,var(--line));border-radius:4px 4px 6px 6px;padding:9px 11px 10px;display:flex;flex-direction:column;gap:6px;cursor:grab;box-shadow:0 1px 2px rgba(20,25,40,.07),0 4px 10px rgba(20,25,40,.05)}
+.cs:hover{outline:1px solid var(--accent)}
+.cs[aria-current="true"]{outline:2px solid var(--accent);outline-offset:1px}
+.cs:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.cs-h{display:flex;gap:6px;align-items:baseline;min-width:0}
+.cs-h .lab{font-family:var(--f-mono);font-size:11px;color:var(--muted)}
+.cs-h b{font-family:var(--f-book);font-size:14.5px;line-height:1.25;font-weight:600}
+.cs-b{font-family:var(--f-book);font-size:13px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap}
+.cs.cs-new{cursor:default;border-style:dashed;border-top:4px dashed var(--accent);justify-content:center}
+.cs.cs-new:hover{outline:0}
+.cs-new input{font-family:var(--f-book);font-size:14.5px;font-weight:600;background:var(--panel)}
+.cs-t,.cs-bt{border:1px solid transparent;background:transparent;border-radius:4px;color:var(--ink);padding:2px 4px;margin:-2px -4px}
+.cs-t{font-family:var(--f-book);font-size:14.5px;font-weight:600;line-height:1.25;flex:1;min-width:0;width:auto}
+.cs-bt{font-family:var(--f-book);font-size:13px;line-height:1.45;resize:none;field-sizing:content;min-height:2.9em;max-height:11em;overflow:auto;width:calc(100% + 8px)}
+.cs-t:hover,.cs-bt:hover{border-color:var(--line)}
+.cs-t:focus,.cs-bt:focus{outline:2px solid var(--accent);outline-offset:-1px;background:var(--panel)}
+.cs-t::placeholder,.cs-bt::placeholder{color:var(--muted);font-style:italic;font-weight:400}
+.cs-new .cs-bt{border-color:var(--line);background:var(--panel);margin:0;width:100%}
+.cs,.wall-chap{user-select:none}
+.cs .cs-t,.cs .cs-bt{user-select:text}
+.cs:focus{outline:2px solid var(--accent);outline-offset:1px}
+.wall-ph{flex:0 0 auto;border:2px dashed var(--accent);border-radius:6px;background:var(--accent-soft)}
+.wall-ph.chap{flex:0 0 100%}
+.wd-float{position:fixed;z-index:60;pointer-events:none;margin:0;transform:rotate(1.5deg);box-shadow:0 14px 30px rgba(20,25,40,.24),0 3px 8px rgba(20,25,40,.12)}
+.wall-chap.wd-float{background:var(--panel);padding:8px 10px;border:1px solid var(--line);border-radius:6px}
+body.wd-on,body.wd-on *{cursor:grabbing!important}
+.cs{position:relative}
+.cs-tools{position:absolute;top:-11px;right:8px;display:flex;gap:4px;opacity:0;transition:opacity .15s;z-index:2}
+.cs:hover .cs-tools,.cs[aria-current="true"] .cs-tools,.cs:focus-within .cs-tools{opacity:1}
+.cs-tb{font-size:11px;padding:1px 8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;font-weight:500}
+.cs-tb:hover{border-color:var(--accent);color:var(--accent)}
+.cs-img{position:relative;margin:-9px -11px 2px}
+.cs-img img{display:block;width:100%;height:auto;border-bottom:1px solid var(--line);cursor:zoom-in}
+.cs-x{position:absolute;top:5px;right:5px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(15,18,26,.65);color:#fff;font-size:14px;line-height:22px;padding:0;opacity:0;transition:opacity .15s}
+.cs-img:hover .cs-x,.imgdrop:hover .cs-x{opacity:1}
+.file-over{outline:2px dashed var(--accent)!important;outline-offset:3px}
+.edimg{display:flex;gap:14px;align-items:flex-start}
+.imgdrop{position:relative;flex:0 0 180px;min-height:120px;border:2px dashed var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--muted);font-size:12.5px;background:var(--bg);overflow:hidden}
+.imgdrop img{display:block;width:100%;height:auto;cursor:zoom-in}
+.chkl{display:inline-flex;gap:6px;align-items:center;font-size:13px;cursor:pointer}
+#lb{position:fixed;inset:0;z-index:80;background:rgba(10,12,18,.82);display:flex;align-items:center;justify-content:center;cursor:zoom-out;padding:24px}
+#lb img{max-width:min(92vw,1024px);max-height:90vh;box-shadow:0 20px 50px rgba(0,0,0,.5);border-radius:4px;background:#fff}
+.beats{display:flex;flex-direction:column;gap:4px}
+.beat{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line2);border-radius:6px;padding:2px 8px 2px 6px;background:var(--bg)}
+.beat:focus-within{border-color:var(--accent);background:var(--panel)}
+.bn{flex:none;min-width:1.6em;text-align:right;font-family:var(--f-mono);font-size:11px;color:var(--muted);padding-top:6px;font-variant-numeric:tabular-nums}
+.bt{flex:1;width:auto;border:0!important;background:transparent!important;outline:0!important;resize:none;field-sizing:content;min-height:0;padding:3px 0;font-family:var(--f-book);font-size:14px;line-height:1.5;overflow:hidden}
+.beat-add{align-self:flex-start;margin-top:2px;display:none}
+.beats:hover .beat-add,.beats:focus-within .beat-add,.beats.big .beat-add,.beats.svol .beat-add{display:inline-block}
+.beats.nonum .beat{padding-left:9px}
+.flab{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.flab-b{border:0;background:none;padding:0;font-size:11px;text-transform:none;letter-spacing:0;font-weight:500;color:var(--muted);cursor:pointer}
+.flab-b:hover,.flab-b:focus-visible{color:var(--accent)}
+.beats.big{gap:6px}
+.beats.big .beat{padding:6px 12px 6px 8px}
+.beats.big .bt{font-size:17px;line-height:1.6}
+.beats.big .bn{font-size:12.5px;padding-top:7px;min-width:2em}
+#beatModal{position:fixed;inset:0;z-index:70;background:rgba(10,12,18,.55);display:flex;align-items:center;justify-content:center;padding:24px}
+.bm-box{background:var(--panel);color:var(--ink);border-radius:10px;width:min(960px,94vw);height:min(86vh,900px);display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.bm-head{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.bm-head b{font-family:var(--f-book);font-size:17px}
+.bm-body{flex:1;overflow:auto;padding:18px 22px}
+.sc-h{cursor:grab;color:var(--muted);user-select:none;width:20px;text-align:center;padding-left:4px;padding-right:0;font-size:14px;line-height:1.5}
+#sctable tr:hover .sc-h{color:var(--accent)}
+#sctrash td{vertical-align:middle}
+.sc-n{font-family:var(--f-book);font-size:13px;color:var(--muted);font-weight:400}
+select.sc-sel{appearance:none;-webkit-appearance:none;width:100%;min-width:0;height:24px;padding:0 4px;font-size:13px;border-color:transparent;background:transparent;color:var(--ink);cursor:pointer;text-overflow:ellipsis}
+select.sc-sel.vuoto{color:var(--muted);font-size:12px}
+#sctable tr:hover select.sc-sel,select.sc-sel:focus{appearance:auto;-webkit-appearance:auto;border-color:var(--line);background:var(--panel)}
+input.sc-num{width:100%;min-width:0;height:24px;padding:0 4px;text-align:right;font-size:13px;border-color:transparent;background:transparent;font-variant-numeric:tabular-nums;-moz-appearance:textfield}
+input.sc-num::-webkit-inner-spin-button,input.sc-num::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+#sctable tr:hover input.sc-num,input.sc-num:focus{border-color:var(--line);background:var(--panel)}
+p.hint.warn{color:var(--warn,#9a6700)}p.hint.warn:empty{display:none}
+.svolta{flex:none;font:600 10px/1 var(--f-ui,inherit);letter-spacing:.04em;text-transform:uppercase;color:var(--warn);background:var(--warn-soft);border:1px solid var(--warn);border-radius:999px;padding:3px 6px;cursor:help;align-self:center}
+.svolta.fb{color:var(--accent);background:var(--accent-soft);border-color:var(--accent)}
+label.fbk{display:flex;gap:8px;align-items:baseline;margin:14px 0 2px;cursor:pointer}
+.sc-tags{display:flex;flex-wrap:wrap;gap:3px;align-items:center}
+.sc-tags .tag{font-size:11.5px;padding:0 2px 0 7px}
+#sctable tr[aria-current="true"] .sc-tags .tag{background:var(--panel)}
+select.sc-add{appearance:none;-webkit-appearance:none;width:22px;min-width:22px;height:20px;padding:0;text-align:center;text-align-last:center;font-size:13px;font-weight:600;line-height:18px;border:1px dashed transparent;border-radius:999px;background:transparent;color:var(--muted);cursor:pointer}
+select.sc-add option{text-align:left;font-weight:400}
+#sctable tr:hover select.sc-add,select.sc-add:focus{border-color:var(--line);color:var(--accent)}
+.sc-tags .newin{display:flex;flex-wrap:wrap;gap:3px}.sc-tags .newin input{width:100%}
+#sctable tr[data-id][aria-current="true"] td{background:var(--accent-soft)}
+#sctable tr[tabindex]:focus{outline:2px solid var(--accent);outline-offset:-2px}
+.sc-in{border:1px solid transparent;background:transparent;padding:2px 5px;margin:-3px -6px;border-radius:4px;color:var(--ink);width:100%}
+.sc-in:hover{border-color:var(--line)}
+.sc-in:focus{background:var(--panel)}
+input.sc-in{font-family:var(--f-book);font-weight:600;font-size:14px;min-width:0;flex:1}
+.sc-ta{font-family:var(--f-book);font-size:13px;color:var(--muted);resize:none;field-sizing:content;min-height:0;line-height:1.45;min-width:0;overflow:hidden}
+.sc-ta:focus{color:var(--ink)}
+.sct-w{display:flex;gap:8px;align-items:center;min-width:0}
+#sctable{table-layout:fixed}
+#sctable td{overflow:hidden;overflow-wrap:anywhere}
+#sctable td.r{max-width:none}
+#sctable th{position:relative;white-space:nowrap;overflow:visible}
+.col-rz{position:absolute;top:0;bottom:0;right:-5px;width:10px;cursor:col-resize;z-index:3;touch-action:none}
+.col-rz::after{content:'';position:absolute;left:4px;top:15%;bottom:15%;width:2px;border-radius:1px;background:transparent}
+#sctable thead:hover .col-rz::after{background:var(--line)}
+.col-rz:hover::after,.col-rz.on::after{background:var(--accent)!important}
+body.rz,body.rz *{cursor:col-resize!important;user-select:none!important}
+tr.row-ph td{border:2px dashed var(--accent);background:var(--accent-soft);padding:0}
+.wd-row{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:0 14px;font-family:var(--f-book);font-weight:600;display:flex;align-items:center;transform:none}
+.cs-b.none{color:var(--muted);font-style:italic}
+.cs .chip{align-self:flex-start}
+.cs-m{font-size:11.5px;color:var(--muted);line-height:1.4}
+.cs-m b{color:var(--ink);font-weight:500}
+.cs-k{text-transform:uppercase;letter-spacing:.06em;font-size:9.5px;font-weight:600;margin-right:4px}
+[data-axis="x"].drop-before{box-shadow:-6px 0 0 -2px var(--accent)}
+[data-axis="x"].drop-after{box-shadow:6px 0 0 -2px var(--accent)}
+@media (max-width:600px){.cs{flex-basis:100%}}
+.dragging{opacity:.35}
+.drop-before{box-shadow:inset 0 3px 0 var(--accent)}
+.drop-after{box-shadow:inset 0 -3px 0 var(--accent)}
+.newin{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.newin input{flex:1;min-width:140px}
+.bkchip{background:none;cursor:pointer}
+.bkchip.due{color:var(--warn);border-color:var(--warn);font-weight:600}
+.si{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:6px;padding:5px 6px}
+.si:hover{background:var(--line2)}
+.si[aria-current="true"]{background:var(--accent-soft)}
+.si .lab{font-family:var(--f-mono);font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.si .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.si .t.empty{color:var(--muted);font-style:italic}
+.dot{width:9px;height:9px;border-radius:50%;background:currentColor;display:inline-block}
+.dot.flag{outline:2px solid var(--warn);outline-offset:1px}
+.el{display:flex;gap:8px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:6px;padding:6px 8px}
+.el:hover{background:var(--line2)}
+.el[aria-current="true"]{background:var(--accent-soft)}
+.el .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.el small{color:var(--muted)}
+.grp{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:12px 0 3px;font-weight:600}
+/* scheda scena */
+.ed-head{display:flex;flex-direction:column;gap:8px;margin-bottom:6px}
+.pres{border:1px solid var(--line);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:6px;background:var(--bg)}
+.pres-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.pres-h b{font-family:var(--f-book);font-size:15px}
+.pov{font-size:10px;letter-spacing:.08em;text-transform:uppercase;background:var(--accent);color:var(--accent-ink);border-radius:4px;padding:0 5px;font-weight:600}
+.badge{font-size:12px;color:var(--muted);display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
+.badge.stale{color:var(--warn);font-weight:500}
+.inh{font-size:12.5px;color:var(--muted);border-left:3px solid var(--warn);padding:4px 8px;font-family:var(--f-book);white-space:pre-wrap}
+.pres label.f textarea{background:var(--panel)}
+/* prompt */
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.seg button{border:0;background:var(--panel);padding:5px 12px;color:var(--muted);font-weight:500}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.togs{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;margin:10px 0}
+.togs label{display:inline-flex;gap:5px;align-items:center;cursor:pointer}
+#pOut{height:calc(100vh - 330px);min-height:220px}
+.tok{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.step{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--accent);margin:14px 0 4px}
+.pv{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.pvi{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:start;padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:var(--bg)}
+.pvi .k{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+.pvi .v{font-family:var(--f-book);font-size:13.5px;white-space:pre-wrap}
+.pvi.off{opacity:.55}
+.note{padding:8px 10px;border-radius:7px;font-size:13px}
+.note.warn{background:var(--warn-soft);border:1px solid var(--warn)}
+.note.err{background:var(--err-soft);border:1px solid var(--err)}
+.note.ok{background:var(--accent-soft)}
+/* scaletta */
+.sum{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:flex-end;margin-bottom:14px}
+.kv{display:flex;flex-direction:column}
+.kv .k{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+.kv .v{font-family:var(--f-book);font-size:20px;font-variant-numeric:tabular-nums}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;width:220px;max-width:100%}
+.bar i{display:block;height:100%;background:var(--accent)}
+.tblw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line2);vertical-align:top}
+th{font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600}
+tr.ch td{background:var(--bg);border-bottom:1px solid var(--line)}
+tr.ch input{max-width:340px;padding:3px 7px;font-family:var(--f-book);font-weight:600}
+td.r{font-family:var(--f-book);font-size:13px;color:var(--muted);max-width:46ch}
+td.num,th.num{text-align:right;white-space:nowrap}
+.lnk{border:0;background:none;padding:0;color:var(--accent);text-align:left;font-weight:500}
+.lnk:hover{text-decoration:underline}
+/* controlli */
+.chk{display:flex;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--line2)}
+.chk .lv{font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;font-weight:600;width:72px;flex:none}
+.lv.err{color:var(--err)}.lv.warn{color:var(--warn)}.lv.info{color:var(--muted)}
+.chk .tx{flex:1;min-width:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.card h4{margin:0;font-size:14px}
+.empty{color:var(--muted);padding:24px 8px;text-align:center;font-size:13.5px}
+.app{border-bottom:1px solid var(--line2);padding:7px 0;display:flex;flex-direction:column;gap:2px}
+.app .s{font-size:12.5px;color:var(--muted);font-family:var(--f-book);white-space:pre-wrap}
+#toast{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:13px;opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s;pointer-events:none;z-index:20}
+#toast.on{opacity:1;transform:none}
+#toast.act{pointer-events:auto}
+#toast .tbtn{border:1px solid currentColor;background:none;color:inherit;border-radius:5px;padding:1px 8px;margin-left:8px;font-weight:600}
+#toast .tk{opacity:.6;font-size:11.5px;margin-left:4px}
+.trash{display:flex;flex-direction:column;max-height:280px;overflow:auto}
+.trow{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line2)}
+.trow .tx{flex:1;min-width:0}
+.trow small{color:var(--muted)}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span id="hTitle">Officina del Romanzo</span><span class="mode" id="hMode">avvio</span><span class="ver" id="hVer" title="Versione del codice"></span><span class="status" id="hStatus"></span><button class="mode bkchip" id="hFile" data-act="bfChip" hidden></button><button class="mode bkchip" id="hBk" data-act="bkChip" hidden></button></div>
+  <nav class="tabs" id="tabs" aria-label="Sezioni"></nav>
+</header>
+<div id="banner" hidden><span id="bannerTx"></span><button class="btn sm" data-act="dismissBanner">Chiudi</button></div>
+<main id="main"></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="lb" hidden title="Clic o Esc per chiudere"><img id="lbImg" alt="Immagine della scena"></div>
+<div id="beatModal" hidden></div>
+
+<script>
+"use strict";
+const APP_VER='v31';
+/* ---------- costanti e utilità ---------- */
+const LKEY='officina-romanzo:dati', BKEY='officina-romanzo:backup';
+const COLLS=['personaggi','mondo','mondi','scene','fili','capitoli','cestino','immagini'];
+const STATI=['idea','scaletta','bozza','rivista','finale'];
+const SCRITTE=['bozza','rivista','finale'];
+const TIPI_OGG=['oggetto','organizzazione','altro'];
+const TIPI_FILO=['mistero','indizio','promessa','relazione','oggetto','altro'];
+const TABS=[['scene','Scene'],['bacheca','Bacheca'],['scaletta','Scaletta'],['personaggi','Personaggi'],['luoghi','Luoghi'],['oggetti','Oggetti'],['mondi','Mondo'],['fili','Linee'],['controlli','Controlli'],['progetto','Progetto'],['dati','Dati']];
+const TOG_LAB={sinossi:'Premessa o svolta',stile:'Stile e voce',storia:'Storia finora',chiusa:'Righe precedenti',svolgimento:'Svolgimento',personaggi:'Personaggi',segreti:'Segreti',luogo:'Luogo',elementi:'Oggetti',regole:'Mondo e regole',fili:'Linee aperte',pertinenti:'Solo linee pertinenti'};
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=n=>String(Math.round(Number(n)||0)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+const now=()=>new Date().toISOString();
+const uid=p=>p+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const tx=v=>(v==null?'':String(v)).trim();
+const words=t=>tx(t)?tx(t).split(/\s+/).length:0;
+const clone=o=>JSON.parse(JSON.stringify(o));
+function setPath(o,path,v){const ks=path.split('.');let t=o;for(let i=0;i<ks.length-1;i++){const k=ks[i];if(t[k]==null)t[k]=/^\d+$/.test(ks[i+1])?[]:{};t=t[k];}t[ks[ks.length-1]]=v;}
+function fmtDate(iso){if(!iso)return'mai';const d=new Date(iso);return d.toLocaleDateString('it-IT')+' '+d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});}
+function short(t,n=160){t=tx(t).replace(/\s+/g,' ');const m=t.match(/^.*?[.!?](\s|$)/);let s=m?m[0].trim():t;if(s.length>n)s=s.slice(0,n-6).trimEnd()+' [...]';return s;}
+
+/* ---------- stato ---------- */
+let S={progetto:{},personaggi:{},mondo:{},mondi:{},scene:{},fili:{},capitoli:{},cestino:{},immagini:{}};
+const ui={scView:'attive',tab:'scene',sel:{scene:null,capitolo:null,personaggi:null,luoghi:null,oggetti:null,mondi:null,fili:null},pmode:'stesura',
+  edTab:'piano',wallNew:null,fresh:null,undo:[],genBusy:null,
+  wall:{immagini:true,stato:true,pov:true,personaggi:true,oggetti:true,luogo:false,quando:false,parole:false},
+  tog:{sinossi:true,stile:true,storia:true,chiusa:true,svolgimento:true,personaggi:true,segreti:true,luogo:true,elementi:true,regole:true,fili:true,pertinenti:false},
+  prose:{},patch:'',patchItems:null,patchMsg:'',confirm:null,impText:'',imp:null,impErr:'',fallback:null,loading:false,resetScroll:false,creating:null};
+let pendingRender=false;
+
+function getRec(coll,id){return coll==='progetto'?S.progetto:(S[coll]||{})[id];}
+
+/* ---------- archivio: database Claude oppure browser ---------- */
+const store={
+  mode:'init',inViewer:false,db:null,dl:null,pending:new Map(),inflight:new Set(),retried:new Set(),timer:null,busy:false,lt:null,loaded:new Set(),loadTimer:null,
+
+  touch(coll,id){
+    const r=getRec(coll,id); if(r) r.agg=now();
+    if(this.mode==='db') this.queue(coll,id); else if(coll==='immagini') imgPersist(id); else this.saveLocalSoon();
+  },
+  removeDoc(coll,id){
+    if(coll==='progetto') return;
+    delete S[coll][id];
+    if(this.mode==='db') this.queue(coll,id,true); else if(coll==='immagini') imgPersist(id); else this.saveLocalSoon();
+  },
+  /* --- locale --- */
+  saveLocalSoon(){setStatus('mod');clearTimeout(this.lt);this.lt=setTimeout(()=>this.saveLocal(),400);},
+  saveLocal(){
+    try{localStorage.setItem(LKEY,JSON.stringify(exportObj()));setStatus('ok');}
+    catch(e){setStatus('err');if(!(bf.handle&&bf.perm==='granted'))banner('Non riesco a salvare in questo browser (memoria piena o bloccata). Esporta i dati da Dati.');}
+    bfSoon();
+  },
+  loadLocal(){try{const t=localStorage.getItem(LKEY);if(t&&applyAll(JSON.parse(t)).length)this.saveLocal();}catch(e){}},
+  /* --- database --- */
+  key:(c,i)=>c+'/'+i,
+  isDirty(k){return this.pending.has(k)||this.inflight.has(k);},
+  queue(coll,id,del=false){
+    this.pending.set(this.key(coll,id),{coll,id,del});
+    setStatus('mod');clearTimeout(this.timer);
+    this.timer=setTimeout(()=>this.flush(),700);
+  },
+  async flush(){
+    if(this.busy){this.again=true;return;}
+    this.busy=true;let failed=false;
+    try{
+      while(this.pending.size){
+        const [k,v]=this.pending.entries().next().value;
+        this.pending.delete(k);this.inflight.add(k);
+        setStatus('saving',this.pending.size);
+        try{
+          const ref=this.db.doc(k);
+          const rec=v.del?null:getRec(v.coll,v.id);
+          if(!rec) await ref.delete(); else await ref.set(clone(rec));
+          this.retried.delete(k);
+        }catch(e){
+          const code=e&&e.code;
+          if((code==='unavailable'||!code)&&!this.retried.has(k)){this.retried.add(k);this.pending.set(k,v);await new Promise(r=>setTimeout(r,800+Math.random()*800));}
+          else{failed=true;
+            if(code==='quota_exceeded')banner('Spazio del database esaurito: elimina qualche voce o esporta e svuota.');
+            else if(code==='invalid_argument')banner('Salvataggio rifiutato: non hai i permessi di scrittura su questo artifact, oppure una voce è troppo grande.');
+            else banner('Alcune modifiche non sono state salvate ('+(code||'errore')+'). Ricarica la pagina prima di continuare.');}
+        }finally{this.inflight.delete(k);}
+      }
+    }finally{this.busy=false;}
+    if(this.again){this.again=false;return this.flush();}
+    setStatus(failed?'err':'ok');
+  },
+  subscribe(){
+    ui.loading=true;
+    this.loadTimer=setTimeout(()=>{if(ui.loading){ui.loading=false;banner('Il database non risponde ancora: i dati mostrati potrebbero non essere aggiornati.');render();}},10000);
+    [...COLLS,'progetto'].forEach(coll=>{
+      this.db.collection(coll).onSnapshot(snap=>{
+        let changed=false;
+        for(const ch of snap.docChanges()){
+          const id=ch.doc.id;if(this.isDirty(this.key(coll,id)))continue;
+          if(coll==='progetto'){if(id==='main'){S.progetto=ch.type==='removed'?{}:clone(ch.doc.data());changed=true;}continue;}
+          if(ch.type==='removed')delete S[coll][id];else S[coll][id]=Object.assign(clone(ch.doc.data()),{id});
+          changed=true;
+        }
+        if(!snap.metadata.fromCache&&!this.loaded.has(coll)){this.loaded.add(coll);changed=true;
+          if(this.loaded.size===COLLS.length+1){ui.loading=false;clearTimeout(this.loadTimer);hideBannerIf('Il database non risponde');migrate(S).forEach(([c,id])=>this.touch(c,id));}}
+        if(changed)requestRender();
+      },err=>{banner('Collegamento al database interrotto ('+(err&&err.code)+'). Ricarica la pagina.');});
+    });
+  },
+  /* --- sostituzione completa (import, svuota, ripristino) --- */
+  async backup(){
+    const json=JSON.stringify(exportObj());
+    if(this.mode==='db'){
+      if(json.length>240000)throw new Error('Dati troppo grandi per il backup interno: esporta prima un file da Dati.');
+      await this.db.doc('sistema/backup').set({json,quando:now()});
+    }else{
+      try{localStorage.setItem(BKEY,JSON.stringify({json,quando:now()}));}catch(e){throw new Error('Non riesco a salvare il backup nel browser: esporta prima un file.');}
+    }
+  },
+  async readBackup(){
+    if(this.mode==='db'){const s=await this.db.doc('sistema/backup').get();return s.exists?s.data():null;}
+    try{const t=localStorage.getItem(BKEY);return t?JSON.parse(t):null;}catch(e){return null;}
+  },
+  async replaceAll(data,{skipBackup=false}={}){
+    if(!skipBackup)await this.backup();
+    const old={};COLLS.forEach(c=>old[c]=Object.keys(S[c]));
+    const keepImg=!Array.isArray(data.immagini);
+    applyAll(data);
+    if(this.mode==='db'){
+      COLLS.forEach(c=>{if(c==='immagini'&&keepImg)return;old[c].forEach(id=>{if(!S[c][id])this.pending.set(this.key(c,id),{coll:c,id,del:true});});
+        Object.keys(S[c]).forEach(id=>this.pending.set(this.key(c,id),{coll:c,id,del:false}));});
+      this.pending.set('progetto/main',{coll:'progetto',id:'main',del:false});
+      clearTimeout(this.timer);await this.flush();
+    }else{this.saveLocal();if(!keepImg)await imgSyncAll();}
+  }
+};
+
+function exportObj(opts){
+  const o={formato:'officina-romanzo',versione:1,app:APP_VER,esportato:now(),ultimaModifica:lastMod(),progetto:S.progetto,
+    personaggi:Object.values(S.personaggi),mondo:Object.values(S.mondo),scene:Object.values(S.scene),fili:Object.values(S.fili),capitoli:Object.values(S.capitoli),mondi:Object.values(S.mondi),cestino:Object.values(S.cestino)};
+  if(opts&&opts.images)o.immagini=Object.values(S.immagini);
+  return o;
+}
+function applyAll(d){
+  const n={progetto:clone(d.progetto||{}),personaggi:{},mondo:{},mondi:{},scene:{},fili:{},capitoli:{},cestino:{},immagini:{}};
+  COLLS.forEach(c=>(Array.isArray(d[c])?d[c]:[]).forEach(r=>{if(r&&r.id)n[c][r.id]=clone(r);}));
+  if(!Array.isArray(d.immagini))n.immagini=S.immagini||{};/* un file senza immagini non cancella quelle presenti */
+  S=n;
+  return migrate(n);
+}
+function lastMod(){let m=S.progetto.agg||'';COLLS.forEach(c=>Object.values(S[c]).forEach(r=>{if(r.agg&&r.agg>m)m=r.agg;}));return m||null;}
+function isEmpty(){return COLLS.every(c=>!Object.keys(S[c]).length)&&!tx(S.progetto.titolo);}
+
+/* ---------- calcoli derivati ---------- */
+const posOf=r=>r&&r.pos!=null&&isFinite(r.pos)?Number(r.pos):Infinity;
+function items(){
+  const a=[];Object.values(S.capitoli).forEach(r=>a.push({k:'capitoli',r}));Object.values(S.scene).forEach(r=>a.push({k:'scene',r}));
+  a.sort((x,y)=>(posOf(x.r)-posOf(y.r))||(x.k===y.k?0:x.k==='capitoli'?-1:1)||x.r.id.localeCompare(y.r.id));
+  return a;
+}
+function sortedScenes(){return items().filter(x=>x.k==='scene').map(x=>x.r);}
+function flow(){
+  const it=items(),list=[],last={},res={},chaps=[];let ch=null;
+  it.forEach(x=>{
+    if(x.k==='capitoli'){ch={id:x.r.id,n:chaps.length+1,titolo:x.r.titolo,scene:[]};chaps.push(ch);return;}
+    const sc=x.r;list.push(sc);
+    let lab='';if(ch){ch.scene.push(sc.id);lab=ch.n+'.'+ch.scene.length;}
+    const r={idx:list.length-1,lab,chap:ch,ent:{}};
+    const fb=!!sc.flashback;
+    (sc.presenti||[]).forEach(pr=>{
+      const L=fb?null:last[pr.pid],inh=L?L.text:'',manual=!!tx(pr.entrata);
+      const stale=manual&&(pr.base==null?'':pr.base)!==inh;
+      const eff=manual?pr.entrata:inh;
+      r.ent[pr.pid]={inh,from:L?L.sid:null,eff,manual,stale};
+      const out=tx(pr.uscita)?pr.uscita:eff;
+      if(!fb&&tx(out))last[pr.pid]={text:out,sid:sc.id};
+    });
+    res[sc.id]=r;
+  });
+  return {items:it,list,res,last,chaps};
+}
+function labOf(fl,sid){const r=fl.res[sid];return r?r.lab:'';}
+function sceneRef(fl,sid){const s=S.scene[sid],t=tx(s&&s.titolo),l=labOf(fl,sid);return l?l+(t?' «'+t+'»':''):(t?'«'+t+'»':'senza titolo');}
+function sceneName(fl,sc){const l=labOf(fl,sc.id),t=tx(sc.titolo)||'senza titolo';return l?l+' '+t:t;}
+function pName(id){const p=S.personaggi[id];return p?(tx(p.nome)||'Senza nome'):'(eliminato)';}
+function mName(id){const m=S.mondo[id];return m?(tx(m.nome)||'Senza nome'):'(eliminato)';}
+function filiAt(fl,i){
+  return Object.values(S.fili).map(f=>{
+    const a=f.apertura&&fl.res[f.apertura]?fl.res[f.apertura].idx:-1;
+    const c=f.chiusura&&fl.res[f.chiusura]?fl.res[f.chiusura].idx:Infinity;
+    return {f,a,c};
+  }).filter(x=>x.a<=i&&x.c>=i);
+}
+/* ordine unico di scene e capitoli; i vecchi dati (cap/ord) vengono convertiti una volta */
+function migrate(D){
+  const ch=[];D.capitoli=D.capitoli||{};D.mondi=D.mondi||{};D.progetto=D.progetto||{};const sc=Object.values(D.scene);
+  if(!(Number(D.progetto.schema)>=2)){
+    const ms=Object.values(D.mondo),reg=ms.filter(m=>m.tipo==='regola'),lu=ms.filter(m=>m.tipo==='luogo'),regIds=new Set(reg.map(m=>m.id));
+    if(reg.length||lu.length){
+      let wid=Object.keys(D.mondi)[0];
+      if(!wid){wid='w_'+Math.random().toString(36).slice(2,8);D.mondi[wid]={id:wid,nome:'Mondo principale',descrizione:'',regole:'',atmosfera:'',creato:new Date().toISOString()};}
+      const w=D.mondi[wid];
+      if(reg.length)w.regole=[tx(w.regole),...reg.map(m=>tx(m.nome)+(tx(m.descrizione)?': '+tx(m.descrizione).replace(/\n+/g,' '):''))].filter(Boolean).join('\n');
+      ch.push(['mondi',wid]);
+      lu.forEach(m=>{if(!m.mondoId){m.mondoId=wid;ch.push(['mondo',m.id]);}});
+      reg.forEach(m=>{delete D.mondo[m.id];ch.push(['mondo',m.id]);});
+      sc.forEach(s=>{if((s.elementi||[]).some(e=>regIds.has(e))){s.elementi=s.elementi.filter(e=>!regIds.has(e));ch.push(['scene',s.id]);}});
+    }
+    ms.forEach(m=>{if(m.tipo!=='luogo'&&m.tipo!=='regola'&&!TIPI_OGG.includes(m.tipo)){m.tipo='altro';ch.push(['mondo',m.id]);}});
+    D.progetto.schema=2;ch.push(['progetto','main']);
+  }
+  if(!sc.some(s=>s.pos==null))return ch;
+  const legacy=(a,b)=>(Number(a.cap)||0)-(Number(b.cap)||0)||(Number(a.ord)||0)-(Number(b.ord)||0)||a.id.localeCompare(b.id);
+  const placed=[...sc.filter(s=>s.pos!=null),...Object.values(D.capitoli)];
+  let p=placed.reduce((m,r)=>Math.max(m,Number(r.pos)||0),0);
+  const full=!placed.length,T=(D.progetto&&D.progetto.capTitoli)||{};let prev=null;
+  sc.filter(s=>s.pos==null).sort(legacy).forEach(s=>{
+    const c=Number(s.cap)||0;
+    if(full&&c&&c!==prev){p+=1000;const id='c_'+c+'_'+Math.random().toString(36).slice(2,7);D.capitoli[id]={id,titolo:tx(T[c]),pos:p};ch.push(['capitoli',id]);}
+    prev=c;p+=1000;s.pos=p;delete s.cap;delete s.ord;ch.push(['scene',s.id]);
+  });
+  return ch;
+}
+const keyOf=(c,id)=>c+':'+id;
+const splitKey=k=>{const i=k.indexOf(':');return [k.slice(0,i),k.slice(i+1)];};
+const recOfKey=k=>{const [c,id]=splitKey(k);return getRec(c,id);};
+function itemKeys(){return flow().items.map(x=>keyOf(x.k,x.r.id));}
+function placeAt(key,ins){
+  const rest=itemKeys().filter(k=>k!==key);ins=Math.max(0,Math.min(ins,rest.length));
+  const P=k=>Number(recOfKey(k).pos)||0,T=k=>{const [c,id]=splitKey(k);store.touch(c,id);};
+  const a=ins>0?P(rest[ins-1]):null,b=ins<rest.length?P(rest[ins]):null;
+  if(a!=null&&b!=null&&!(b-a>1e-6)){rest.splice(ins,0,key);rest.forEach((k,i)=>{recOfKey(k).pos=(i+1)*1000;T(k);});return;}
+  recOfKey(key).pos=a==null&&b==null?1000:a==null?b-1000:b==null?a+1000:(a+b)/2;T(key);
+}
+function endPos(){return flow().items.reduce((m,x)=>{const p=posOf(x.r);return isFinite(p)?Math.max(m,p):m;},0)+1000;}
+function ensurePres(sc,pid){sc.presenti=sc.presenti||[];if(pid&&!sc.presenti.some(p=>p.pid===pid))sc.presenti.push({pid});}
+
+function checks(){
+  const out=[],fl=flow(),P=S.progetto,lim=Number(P.assenzaMax)||8;
+  const add=(lv,t,go)=>out.push({lv,t,go});
+  fl.list.forEach(sc=>{
+    const r=fl.res[sc.id],written=SCRITTE.includes(sc.stato),go=['scene',sc.id];
+    const nm='Scena '+sceneRef(fl,sc.id);
+    if(sc.pov&&!S.personaggi[sc.pov])add('err',nm+': il POV punta a un personaggio eliminato.',go);
+    if(!sc.pov&&sc.stato&&sc.stato!=='idea')add('warn',nm+': manca il POV.',go);
+    if(sc.pov&&S.personaggi[sc.pov]&&!(sc.presenti||[]).some(p=>p.pid===sc.pov))add('warn',nm+': il personaggio POV non è tra i presenti.',go);
+    if(sc.luogo&&!S.mondo[sc.luogo])add('err',nm+': il luogo è stato eliminato.',go);
+    if(!sc.luogo&&written)add('info',nm+': nessun luogo indicato.',go);
+    (sc.presenti||[]).forEach(pr=>{
+      if(!S.personaggi[pr.pid]){add('err',nm+': un personaggio presente è stato eliminato.',go);return;}
+      const e=r.ent[pr.pid];
+      if(e&&e.stale)add('warn',nm+': l\'entrata di '+pName(pr.pid)+' è scritta a mano ma lo stato precedente è cambiato.',go);
+      if(written&&!tx(pr.uscita))add('warn',nm+': manca l\'uscita di '+pName(pr.pid)+'.',go);
+    });
+    if(written&&!tx(sc.riassunto))add('warn',nm+': scena scritta senza riassunto.',go);
+    if(written&&!tx(sc.chiusa))add('info',nm+': mancano le ultime righe (servono al prompt della scena dopo).',go);
+  });
+  Object.values(S.fili).forEach(f=>{
+    const nm='Linea «'+(tx(f.titolo)||'senza titolo')+'»',go=['fili',f.id];
+    if(f.apertura&&!S.scene[f.apertura])add('err',nm+': la scena di apertura è stata eliminata.',go);
+    if(f.chiusura&&!S.scene[f.chiusura])add('err',nm+': la scena di chiusura è stata eliminata.',go);
+    const a=f.apertura&&fl.res[f.apertura]?fl.res[f.apertura].idx:-1,c=f.chiusura&&fl.res[f.chiusura]?fl.res[f.chiusura].idx:null;
+    if(c!=null&&c<a)add('err',nm+': si chiude prima di aprirsi.',go);
+    if(c==null)add('info',nm+': ancora aperta'+(tx(f.chiusuraPrevista)?' (prevista: '+f.chiusuraPrevista+')':'')+'.',go);
+  });
+  if(Object.keys(S.mondi).length>1)Object.values(S.mondo).forEach(m=>{if(m.tipo==='luogo'&&!S.mondi[m.mondoId])add('info','Luogo «'+mName(m.id)+'»: non appartiene a nessun mondo, quindi le sue scene non ricevono le regole.',['luoghi',m.id]);});
+  fl.chaps.forEach(c=>{if(!c.scene.length)add('info','Capitolo '+c.n+(tx(c.titolo)?' «'+c.titolo+'»':'')+': non contiene scene.',['capitoli',c.id]);});
+  const n=fl.list.length;
+  Object.values(S.personaggi).forEach(p=>{
+    let lastI=-1;fl.list.forEach((sc,i)=>{if((sc.presenti||[]).some(x=>x.pid===p.id))lastI=i;});
+    const go=['personaggi',p.id];
+    if(lastI<0){if(n)add('info',pName(p.id)+': non compare in nessuna scena.',go);}
+    else if(n-1-lastI>lim)add('info',pName(p.id)+': assente nelle ultime '+(n-1-lastI)+' scene.',go);
+  });
+  return out;
+}
+
+/* ---------- costruzione dei prompt ---------- */
+function lines(arr){return arr.filter(x=>x!=null&&x!=='').join('\n');}
+function fld(lab,v){v=tx(v);return v?'- '+lab+': '+v.replace(/\n+/g,'\n  '):null;}
+function projBlock(t,full){
+  const P=S.progetto;
+  const out=[lines(['## Il romanzo',fld('Titolo',P.titolo),fld('Genere',P.genere),fld('Narratore e punto di vista',P.narratore),fld('Tempo verbale',P.tempo),fld('Registro',P.registro),fld('Lingua',P.lingua)])];
+  if(full&&t.stile&&tx(P.stile))out.push('## Regole di stile\n'+tx(P.stile));
+  if(full&&t.stile&&tx(P.voce))out.push('## Esempio della voce (imitane il tono, non copiarlo)\n'+tx(P.voce));
+  return out.join('\n\n');
+}
+function sceneBlock(fl,sc,withLen,noEsito){
+  const r=fl.res[sc.id];
+  return lines(['## La scena',
+    r.chap?'- Posizione: capitolo '+r.chap.n+(tx(r.chap.titolo)?' «'+tx(r.chap.titolo)+'»':'')+', scena '+r.lab.split('.')[1]+(tx(sc.titolo)?' «'+sc.titolo+'»':''):(tx(sc.titolo)?'- Titolo: «'+sc.titolo+'»':null),
+    sc.pov?'- Punto di vista: '+pName(sc.pov):null,
+    sc.luogo?'- Luogo: '+mName(sc.luogo):null,
+    fld('Quando',sc.quando),fld('Transizione dalla scena precedente',sc.transizione),fld('Ambiente',sc.ambiente),
+    fld('Obiettivo della scena',sc.obiettivo),fld('Ostacolo',sc.ostacolo),noEsito?null:fld('Esito',sc.esito),
+    withLen&&Number(sc.lunghezza)?'- Lunghezza: circa '+nf(sc.lunghezza)+' parole':null]);
+}
+function charBlock(fl,sc,pr,withSecret,full=true){
+  const p=S.personaggi[pr.pid];if(!p)return null;
+  const e=fl.res[sc.id].ent[pr.pid]||{};
+  return lines(['### '+(tx(p.nome)||'Senza nome')+(tx(p.ruolo)?' ('+p.ruolo+')':'')+(sc.pov===p.id?' [POV]':''),
+    fld('Altri nomi',p.alias),fld('Aspetto',p.aspetto),fld('Carattere',p.carattere),fld('Voce',p.voce),full?fld('Obiettivo',p.obiettivo):null,
+    withSecret?fld('Segreto (serve a te per coerenza, non rivelarlo se la scena non lo prevede)',p.segreto):null,
+    full?fld('Arco',p.arco):null,
+    '- All\'ingresso in scena: '+(tx(e.eff)?tx(e.eff).replace(/\n+/g,'\n  '):sc.flashback?'flashback: com\'era in quel momento, nessuno stato ereditato':'prima apparizione, nessuno stato precedente')]);
+}
+function svolgBlock(sc){return '## Svolgimento (momenti da attraversare, in quest\'ordine)\n'+tx(sc.svolgimento).split('\n').map(s=>s.trim()).filter(Boolean).map(s=>'- '+s.replace(/^[-*]\s*/,'')).join('\n');}
+function orderedPres(sc){const a=[...(sc.presenti||[])];a.sort((x,y)=>(y.pid===sc.pov)-(x.pid===sc.pov));return a;}
+function placeHas(id){const m=S.mondo[id];return !!(m&&(tx(m.descrizione)||tx(m.sensoriale)));}
+function placeBlock(id,title){const m=S.mondo[id];if(!m)return null;return lines(['### '+(title||'')+(tx(m.nome)||'Senza nome')+(m.tipo&&m.tipo!=='luogo'?' ('+m.tipo+')':''),fld('Descrizione',m.descrizione),fld(m.tipo==='luogo'?'Dettagli sensoriali':'Dettagli',m.sensoriale)]);}
+function sceneWorlds(sc){
+  const ids=new Set(),add=e=>{const m=S.mondo[e];if(m&&m.mondoId&&S.mondi[m.mondoId])ids.add(m.mondoId);};
+  if(sc.luogo)add(sc.luogo);(sc.elementi||[]).forEach(add);
+  const all=Object.keys(S.mondi);if(!ids.size&&all.length===1)ids.add(all[0]);return [...ids];
+}
+function worldBlock(id){const w=S.mondi[id];if(!w||!(tx(w.descrizione)||tx(w.regole)||tx(w.atmosfera)))return null;const R=tx(w.regole).split('\n').map(x=>x.trim()).filter(Boolean).map(x=>'  - '+x.replace(/^[-*]\s*/,''));
+  return lines(['### '+(tx(w.nome)||'Mondo'),fld('Ambientazione',w.descrizione),R.length?'- Regole (da rispettare sempre):\n'+R.join('\n'):null,fld('Atmosfera',w.atmosfera)]);}
+function filiLines(fl,sc,onlyRel){
+  const i=fl.res[sc.id].idx,pres=new Set((sc.presenti||[]).map(p=>p.pid));
+  return filiAt(fl,i).filter(x=>!onlyRel||x.a===i||x.c===i||(x.f.personaggi||[]).some(p=>pres.has(p))).map(x=>{
+    const f=x.f;
+    const when=x.a===i?'si apre in questa scena':x.c===i?'si chiude in questa scena':x.a>=0?'aperta nella scena '+sceneRef(fl,fl.list[x.a].id):'aperta';
+    return '- ['+(f.tipo||'linea')+'] '+(tx(f.titolo)||'senza titolo')+(tx(f.descrizione)?': '+tx(f.descrizione).replace(/\n+/g,' '):'')+' ('+when+(tx(f.chiusuraPrevista)&&x.c!==i?'; chiusura prevista: '+f.chiusuraPrevista:'')+')';
+  });
+}
+function situAt(fl,i){for(let j=i;j>=0;j--){const s=fl.list[j];if(s&&tx(s.situazione))return {txt:tx(s.situazione),sc:s};}return null;}
+function promptStesura(sc){
+  const fl=flow(),r=fl.res[sc.id],i=r.idx,t=ui.tog,P=S.progetto,parts=[];
+  parts.push('Sei un romanziere. Scrivi in '+(tx(P.lingua)||'italiano')+' la scena descritta qui sotto. Non inventare fatti di trama, personaggi o luoghi che non sono indicati; gesti, dettagli sensoriali e pensieri puoi inventarli.');
+  parts.push(projBlock(t,true));
+  if(t.sinossi){const sv=situAt(fl,i);
+    if(sv)parts.push('## Situazione attuale della storia (contesto: non anticipare nulla oltre questa scena)\n'+sv.txt);
+    else if(tx(P.premessa))parts.push('## Premessa (contesto generale: non anticipare nulla oltre questa scena)\n'+tx(P.premessa));}
+  if(t.storia){
+    const N=Number(P.recapN??3),prior=fl.list.slice(0,i);
+    const L=prior.map((p,j)=>{const head='Scena '+sceneRef(fl,p.id);const rs=tx(p.riassunto);
+      if(j>=prior.length-N)return '- '+head+': '+(rs?rs.replace(/\n+/g,' '):'(riassunto mancante)');return rs?'- '+head+': '+short(rs):null;}).filter(Boolean);
+    if(L.length)parts.push('## La storia finora\n'+L.join('\n'));
+  }
+  if(t.chiusa&&i>0&&tx(fl.list[i-1].chiusa))parts.push('## Ultime righe della scena precedente\n'+tx(fl.list[i-1].chiusa));
+  parts.push(sceneBlock(fl,sc,true,true));
+  if(sc.flashback)parts.push('## Flashback\nQuesta scena è un flashback'+(tx(sc.quando)?', ambientato: '+tx(sc.quando):'')+'. Scrivila con lo stesso narratore e lo stesso tempo verbale delle altre scene. Il narratore è com\'era allora: non sa nulla di ciò che succede dopo e non lo lascia intuire.'+(tx(sc.quando)?' Apri la scena con una riga a sé che contiene solo l\'intestazione «'+tx(sc.quando).replace(/\n+/g,' ')+'».':''));
+  if(t.svolgimento&&tx(sc.svolgimento))parts.push(svolgBlock(sc));
+  if(tx(sc.esito))parts.push('## Come finisce la scena\n'+tx(sc.esito));
+  if(t.personaggi){const b=orderedPres(sc).map(pr=>charBlock(fl,sc,pr,t.segreti,false)).filter(Boolean);if(b.length)parts.push('## Personaggi in scena\n'+b.join('\n\n'));}
+  if(t.luogo&&sc.luogo&&placeHas(sc.luogo))parts.push('## Luogo\n'+placeBlock(sc.luogo));
+  if(t.elementi){const E=(sc.elementi||[]).filter(id=>id!==sc.luogo&&S.mondo[id]);const full=E.filter(placeHas).map(id=>placeBlock(id)),bare=E.filter(id=>!placeHas(id)).map(id=>'- '+mName(id));
+    if(E.length)parts.push('## Oggetti in scena\n'+[...full,bare.join('\n')].filter(Boolean).join('\n\n'));}
+  if(t.regole){const W=sceneWorlds(sc).map(worldBlock).filter(Boolean);if(W.length)parts.push('## Mondo\n'+W.join('\n\n'));}
+  const F=t.fili?filiLines(fl,sc,t.pertinenti):[];if(F.length)parts.push('## Linee narrative aperte\n'+F.join('\n'));
+  const nP=(sc.presenti||[]).filter(p=>S.personaggi[p.pid]).length;
+  parts.push(lines(['## Istruzioni',
+    sc.flashback&&tx(sc.quando)?'- Scrivi solo l\'intestazione del flashback e la prosa della scena: niente titolo, note o commenti.':'- Scrivi solo la prosa della scena: niente titolo, note o commenti.',
+    '- Rispetta narratore, punto di vista e tempo verbale indicati.',
+    '- Non contraddire fatti e stati dei personaggi elencati sopra.',
+    tx(sc.esito)?'- Porta la scena alla fine indicata in «Come finisce la scena», senza anticipare eventi successivi.':'- Non anticipare eventi successivi a questa scena.',
+    F.length?'- Non risolvere linee aperte che questa scena non chiude.':null,
+    nP>1?'- Fai agire e parlare ogni personaggio secondo il suo carattere.':nP===1?'- Fai agire il personaggio secondo il suo carattere.':null,
+    '- I nomi di luoghi, oggetti e mondi sono etichette di lavoro: usali nella prosa solo se il narratore li userebbe davvero.',
+    t.svolgimento&&tx(sc.svolgimento)?'- Attraversa tutti i momenti dello Svolgimento nell\'ordine dato e collegali in modo naturale. Sono momenti da raccontare, non frasi da tradurre una per una: aggiungi i gesti, i pensieri e i passaggi di raccordo che servono.':null,
+    tx(P.istruzioni)?tx(P.istruzioni).split('\n').map(s=>s.trim()?(/^[-*]/.test(s.trim())?s.trim():'- '+s.trim()):'').filter(Boolean).join('\n'):null]));
+  return parts.join('\n\n');
+}
+function promptAggiorna(sc){
+  const fl=flow(),r=fl.res[sc.id],prose=tx(ui.prose[sc.id]),parts=[];
+  parts.push('Sei un assistente di continuità per un romanzo. Leggi la scena scritta qui sotto e restituisci gli aggiornamenti dei dati di continuità.');
+  parts.push(projBlock({},false));
+  parts.push(sceneBlock(fl,sc,false).replace('## La scena','## La scena [id: '+sc.id+']'));
+  const pres=orderedPres(sc).filter(p=>S.personaggi[p.pid]);
+  if(pres.length)parts.push('## Personaggi presenti\n'+pres.map(pr=>{const e=r.ent[pr.pid]||{},p=S.personaggi[pr.pid];return '- '+pName(pr.pid)+' [id: '+pr.pid+']'+(tx(p.carattere)?'\n  Carattere: '+tx(p.carattere).replace(/\n+/g,' '):'')+'\n  All\'ingresso: '+(tx(e.eff)?tx(e.eff).replace(/\n+/g,' '):'prima apparizione');}).join('\n'));
+  const others=Object.values(S.personaggi).filter(p=>!pres.some(x=>x.pid===p.id));
+  if(others.length)parts.push('## Altri personaggi esistenti (usa questi id se compaiono)\n'+others.map(p=>'- '+pName(p.id)+' [id: '+p.id+']'+(tx(p.ruolo)?' ('+p.ruolo+')':'')).join('\n'));
+  const M=Object.values(S.mondo);
+  const MW=Object.values(S.mondi);
+  if(MW.length)parts.push('## Mondi esistenti\n'+MW.map(w=>'- '+wName(w.id)+' [id: '+w.id+']').join('\n'));
+  const ML=M.filter(m=>m.tipo==='luogo'),MO=M.filter(m=>m.tipo!=='luogo');
+  if(ML.length)parts.push('## Luoghi esistenti\n'+ML.map(m=>'- '+mName(m.id)+' [id: '+m.id+']'+(S.mondi[m.mondoId]?' (mondo: '+wName(m.mondoId)+')':'')).join('\n'));
+  if(MO.length)parts.push('## Oggetti, organizzazioni e altro\n'+MO.map(m=>'- '+mName(m.id)+' [id: '+m.id+'] ('+(m.tipo||'altro')+')').join('\n'));
+  const F=filiAt(fl,r.idx);
+  if(F.length)parts.push('## Linee aperte\n'+F.map(x=>'- '+(tx(x.f.titolo)||'senza titolo')+' [id: '+x.f.id+']'+(tx(x.f.descrizione)?': '+tx(x.f.descrizione).replace(/\n+/g,' '):'')).join('\n'));
+  parts.push('## Testo della scena\n<<<\n'+(prose||'[INCOLLA QUI IL TESTO DELLA SCENA]')+'\n>>>');
+  parts.push(`## Cosa restituire
+Rispondi SOLO con un blocco JSON con questa struttura. Ometti le chiavi che non hanno contenuto.
+\`\`\`json
+{
+  "scena": "${sc.id}",
+  "riassunto": "",
+  "chiusa": "",
+  "uscite": [{"personaggio_id": "", "uscita": ""}],
+  "nuovi_personaggi": [{"nome": "", "ruolo": "", "aspetto": "", "carattere": "", "voce": "", "uscita": ""}],
+  "mondo_nuovi": [{"nome": "", "tipo": "luogo|oggetto|organizzazione|altro", "mondo_id": "", "descrizione": ""}],
+  "mondo_aggiunte": [{"id": "", "testo": ""}],
+  "regole_nuove": [{"mondo_id": "", "testo": ""}],
+  "linee_nuove": [{"titolo": "", "tipo": "mistero|indizio|promessa|relazione|oggetto|altro", "descrizione": "", "personaggi_id": []}],
+  "linee_chiuse": [""],
+  "incoerenze": [""]
+}
+\`\`\`
+Regole:
+- "uscite": per ogni personaggio presente, com'è alla fine della scena: cosa sa, dove si trova, cosa ha con sé, come sta. Massimo 3 righe, solo fatti presenti nel testo.
+- "riassunto": un paragrafo di massimo 80 parole, fatti e svolte, senza giudizi.
+- "chiusa": le ultime 2 o 3 frasi della scena, copiate dal testo.
+- "nuovi_personaggi" e "mondo_nuovi": solo elementi con un nome che compaiono per la prima volta.
+- "mondo_aggiunte": fatti nuovi su luoghi e oggetti già esistenti, con il loro id.
+- "regole_nuove": regole del mondo stabilite per la prima volta nel testo (cosa è possibile e cosa no), con l'id del mondo.
+- "linee_nuove": domande, promesse o indizi che il lettore si porterà dietro.
+- "linee_chiuse": id delle linee risolte in questa scena.
+- "incoerenze": contraddizioni tra il testo e i dati sopra, compresi comportamenti in contrasto con il carattere di un personaggio.`);
+  return parts.join('\n\n');
+}
+function promptRevisione(sc){
+  const fl=flow(),prose=tx(ui.prose[sc.id]),parts=[],t={sinossi:false,stile:true};
+  parts.push('Sei un editor esperto. Rileggi la scena qui sotto e segnala i problemi senza riscriverla.');
+  parts.push(projBlock(t,true));
+  parts.push(sceneBlock(fl,sc,false));
+  if(tx(sc.svolgimento))parts.push(svolgBlock(sc));
+  const b=orderedPres(sc).map(pr=>charBlock(fl,sc,pr,true)).filter(Boolean);
+  if(b.length)parts.push('## Personaggi in scena\n'+b.join('\n\n'));
+  if(sc.luogo&&S.mondo[sc.luogo])parts.push('## Luogo\n'+placeBlock(sc.luogo));
+  {const W=sceneWorlds(sc).map(worldBlock).filter(Boolean);if(W.length)parts.push('## Mondo\n'+W.join('\n\n'));}
+  const F=filiLines(fl,sc,false);if(F.length)parts.push('## Linee narrative aperte\n'+F.join('\n'));
+  parts.push('## Testo della scena\n<<<\n'+(prose||'[INCOLLA QUI IL TESTO DELLA SCENA]')+'\n>>>');
+  parts.push(lines(['## Cosa controllare',
+    '1. Continuità con lo stato dei personaggi all\'ingresso e con i fatti stabiliti.',
+    '2. Coerenza di voce e comportamento di ciascun personaggio con il suo carattere e la sua scheda.',
+    '3. La scena raggiunge obiettivo, ostacolo ed esito previsti?',
+    '4. Punto di vista e tempo verbale rispettati.',
+    '5. Ritmo: passaggi lenti, affrettati o ripetitivi.',
+    tx(sc.svolgimento)?'6. Ci sono tutti i momenti dello Svolgimento, nell\'ordine previsto? Elenca quelli mancanti o spostati.':null,
+    'Rispondi con un elenco puntato per ciascun punto, citando brevemente il passaggio interessato. Nessuna riscrittura completa.']));
+  return parts.join('\n\n');
+}
+function currentPrompt(){const sc=S.scene[ui.sel.scene];if(!sc)return '';return ui.pmode==='stesura'?promptStesura(sc):ui.pmode==='aggiorna'?promptAggiorna(sc):promptRevisione(sc);}
+
+/* ---------- import della risposta IA ---------- */
+function parsePatch(text,sc){
+  let s=tx(text);const m=s.match(/```(?:json)?\s*([\s\S]*?)```/i);if(m)s=m[1];
+  const a=s.indexOf('{'),b=s.lastIndexOf('}');if(a<0||b<a)throw new Error('Nella risposta non trovo un blocco JSON.');
+  const o=JSON.parse(s.slice(a,b+1));const items=[];const msgs=[];
+  if(o.scena&&o.scena!==sc.id)msgs.push('La risposta indica la scena '+o.scena+', diversa da quella aperta. Controlla prima di applicare.');
+  const findP=(id,nome)=>{if(id&&S.personaggi[id])return id;const n=tx(nome||id).toLowerCase();if(!n)return null;const p=Object.values(S.personaggi).find(p=>tx(p.nome).toLowerCase()===n);return p?p.id:null;};
+  const setUscita=(pid,u)=>{sc.presenti=sc.presenti||[];let pr=sc.presenti.find(x=>x.pid===pid);if(!pr){pr={pid};sc.presenti.push(pr);}pr.uscita=u;};
+  const stringify=v=>Array.isArray(v)?v.join(', '):String(v??'');
+  if(tx(o.riassunto))items.push({k:'Riassunto',v:o.riassunto,apply(){sc.riassunto=tx(o.riassunto);}});
+  if(tx(o.chiusa))items.push({k:'Ultime righe',v:o.chiusa,apply(){sc.chiusa=tx(o.chiusa);}});
+  const pw=words(ui.prose[sc.id]);
+  if(pw)items.push({k:'Parole',v:nf(pw)+' (contate dal testo incollato)',apply(){sc.parole=pw;}});
+  if(!SCRITTE.includes(sc.stato))items.push({k:'Stato',v:(sc.stato||'idea')+' → bozza',apply(){sc.stato='bozza';}});
+  (o.uscite||[]).forEach(u=>{const pid=findP(u.personaggio_id,u.nome);if(!tx(u.uscita))return;
+    if(!pid){items.push({k:'Uscita non assegnata',v:(u.personaggio_id||u.nome||'?')+': '+u.uscita,off:true,disabled:true});return;}
+    items.push({k:'Uscita · '+pName(pid),v:u.uscita,apply(){setUscita(pid,tx(u.uscita));}});});
+  (o.nuovi_personaggi||[]).forEach(p=>{if(!tx(p.nome))return;const ex=findP(null,p.nome);
+    if(ex){if(tx(p.uscita))items.push({k:'Uscita · '+pName(ex)+' (già esistente)',v:p.uscita,apply(){setUscita(ex,tx(p.uscita));}});return;}
+    items.push({k:'Nuovo personaggio',v:lines([p.nome+(tx(p.ruolo)?' ('+p.ruolo+')':''),tx(p.aspetto)?'Aspetto: '+p.aspetto:null,tx(p.carattere)?'Carattere: '+p.carattere:null,tx(p.voce)?'Voce: '+p.voce:null,tx(p.uscita)?'Uscita: '+p.uscita:null]),
+      apply(){const id=uid('p');S.personaggi[id]={id,nome:tx(p.nome),ruolo:tx(p.ruolo),aspetto:tx(p.aspetto),carattere:tx(p.carattere),voce:tx(p.voce),creato:now()};store.touch('personaggi',id);setUscita(id,tx(p.uscita));}});});
+  const findW=x=>{if(x&&S.mondi[x])return x;const n=tx(x).toLowerCase(),w=n&&Object.values(S.mondi).find(w=>tx(w.nome).toLowerCase()===n);if(w)return w.id;const all=Object.keys(S.mondi);return all.length===1?all[0]:null;};
+  const addRule=(wid,testo)=>{const w=S.mondi[wid];if(!w||!tx(testo))return;items.push({k:'Nuova regola · '+wName(wid),v:testo,apply(){w.regole=lines([tx(w.regole),tx(testo)]);store.touch('mondi',wid);}});};
+  (o.regole_nuove||[]).forEach(r=>{const wid=findW(r.mondo_id);if(wid)addRule(wid,r.testo);else if(tx(r.testo))items.push({k:'Regola senza mondo',v:r.testo,off:true,disabled:true});});
+  (o.mondo_nuovi||[]).forEach(m=>{if(!tx(m.nome))return;if(m.tipo==='regola'){const wid=findW(m.mondo_id);if(wid)addRule(wid,tx(m.nome)+(tx(m.descrizione)?': '+tx(m.descrizione):''));return;}const ex=Object.values(S.mondo).find(x=>tx(x.nome).toLowerCase()===tx(m.nome).toLowerCase());
+    if(ex){if(tx(m.descrizione))items.push({k:'Aggiunta · '+mName(ex.id),v:m.descrizione,apply(){ex.descrizione=lines([tx(ex.descrizione),tx(m.descrizione)]);store.touch('mondo',ex.id);}});return;}
+    const tipo=m.tipo==='luogo'||TIPI_OGG.includes(m.tipo)?m.tipo:'altro',wid=m.mondo_id&&S.mondi[m.mondo_id]?m.mondo_id:(tipo==='luogo'?defaultWorld():'');
+    items.push({k:(tipo==='luogo'?'Nuovo luogo':'Nuovo '+tipo)+(wid?' · '+wName(wid):''),v:m.nome+(tx(m.descrizione)?'\n'+m.descrizione:''),apply(){const id=uid('m');S.mondo[id]={id,nome:tx(m.nome),tipo,mondoId:wid,descrizione:tx(m.descrizione),creato:now()};store.touch('mondo',id);}});});
+  (o.mondo_aggiunte||[]).forEach(m=>{const ex=S.mondo[m.id];if(!ex||!tx(m.testo))return;
+    items.push({k:'Aggiunta · '+mName(ex.id),v:m.testo,apply(){ex.descrizione=lines([tx(ex.descrizione),tx(m.testo)]);store.touch('mondo',ex.id);}});});
+  (o.linee_nuove||o.fili_nuovi||[]).forEach(f=>{if(!tx(f.titolo))return;const tipo=TIPI_FILO.includes(f.tipo)?f.tipo:'altro';
+    const ps=(f.personaggi_id||[]).map(x=>findP(x,x)).filter(Boolean);
+    items.push({k:'Nuova linea ('+tipo+')',v:f.titolo+(tx(f.descrizione)?'\n'+f.descrizione:'')+(ps.length?'\nPersonaggi: '+ps.map(pName).join(', '):''),
+      apply(){const id=uid('f');S.fili[id]={id,titolo:tx(f.titolo),tipo,descrizione:tx(f.descrizione),apertura:sc.id,personaggi:ps,creato:now()};store.touch('fili',id);}});});
+  (o.linee_chiuse||o.fili_chiusi||[]).forEach(fid=>{const id=typeof fid==='object'&&fid?fid.id:fid;const f=S.fili[id];if(!f)return;
+    items.push({k:'Linea chiusa',v:tx(f.titolo)||id,apply(){f.chiusura=sc.id;store.touch('fili',f.id);}});});
+  const inc=(o.incoerenze||[]).map(stringify).filter(x=>tx(x));
+  if(inc.length)items.push({k:'Incoerenze → note della scena',v:inc.map(x=>'- '+x).join('\n'),warn:true,apply(){sc.note=lines([tx(sc.note),'Incoerenze segnalate ('+new Date().toLocaleDateString('it-IT')+'):',...inc.map(x=>'- '+x)]);}});
+  items.forEach(it=>{if(it.off===undefined)it.off=false;});
+  return {items,msgs};
+}
+
+/* ---------- interfaccia ---------- */
+function setStatus(s,n){
+  const el=$('#hStatus');if(!el)return;el.className='status'+(s==='err'?' err':'');
+  el.textContent=s==='ok'?'Salvato':s==='mod'?'In attesa':s==='saving'?'Salvataggio in corso'+(n?' ('+n+')':''):s==='err'?'Errore di salvataggio':'';
+}
+function banner(t){$('#bannerTx').textContent=t;$('#banner').hidden=false;}
+function hideBannerIf(prefix){if($('#bannerTx').textContent.startsWith(prefix))$('#banner').hidden=true;}
+let toastT;function flash(t){const e=$('#toast');e.textContent=t;e.classList.remove('act');e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2200);}
+function flashUndo(t,tid){const e=$('#toast');e.innerHTML=esc(t)+` <button class="tbtn" data-act="undoTrash" data-id="${esc(tid)}">Annulla</button> <span class="tk">Ctrl+Z</span>`;e.classList.add('on','act');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on','act'),8000);}
+
+function requestRender(){
+  const a=document.activeElement;
+  if(a&&(a.tagName==='TEXTAREA'||(a.tagName==='INPUT'&&!['checkbox','file','button'].includes(a.type)))){pendingRender=true;return;}
+  render();
+}
+document.addEventListener('focusout',()=>{if(!pendingRender)return;setTimeout(()=>{const a=document.activeElement;if(pendingRender&&!(a&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT'))){pendingRender=false;render();}},60);});
+
+function renderHeader(){
+  $('#hTitle').textContent=tx(S.progetto.titolo)||'Romanzo senza titolo';
+  $('#hMode').textContent=store.mode==='db'?'Claude':store.mode==='local'?(store.inViewer?'Solo browser':'Locale'):'avvio';
+  $('#hMode').title=store.mode==='db'?'I dati stanno nel database dell\'artifact: Claude li legge e li aggiorna.':'I dati stanno nella memoria di questo browser.';
+  const ck=checks().filter(c=>c.lv!=='info').length;
+  renderBk();$('#hVer').textContent=APP_VER;
+  $('#tabs').innerHTML=TABS.map(([k,l])=>`<button data-act="tab" data-k="${k}" aria-current="${ui.tab===k}">${l}${k==='controlli'&&ck?`<span class="cnt">${ck}</span>`:''}</button>`).join('');
+}
+function render(){
+  pendingRender=false;
+  const af=document.activeElement,afCard=af&&af.classList&&af.classList.contains('cs')?af.dataset.id:null;
+  const keep=ui.resetScroll?[]:[...document.querySelectorAll('[data-scroll]')].map(e=>[e.dataset.scroll,e.scrollTop]);
+  ui.resetScroll=false;
+  if(ui.tab==='scene'&&(!ui.sel.scene||!S.scene[ui.sel.scene])){const f=sortedScenes()[0];ui.sel.scene=f?f.id:null;}
+  const SELC={personaggi:'personaggi',luoghi:'mondo',oggetti:'mondo',mondi:'mondi',fili:'fili',capitolo:'capitoli'};
+  Object.keys(SELC).forEach(c=>{if(ui.sel[c]&&!S[SELC[c]][ui.sel[c]])ui.sel[c]=null;});
+  if(ui.creating&&!getRec(ui.creating.coll,ui.creating.id))ui.creating=null;
+  renderHeader();
+  const m=$('#main');
+  m.innerHTML=ui.tab==='scene'?viewScene():ui.tab==='bacheca'?viewBacheca():ui.tab==='scaletta'?viewScaletta():ui.tab==='controlli'?viewControlli():ui.tab==='progetto'?viewProgetto():ui.tab==='dati'?viewDati():viewEntity(ui.tab);
+  if(ui.tab==='scene')updatePrompt();
+  keep.forEach(([k,t])=>{const e=document.querySelector(`[data-scroll="${k}"]`);if(e)e.scrollTop=t;});
+  if(afCard&&ui.tab==='bacheca'){const c=cardEl(afCard);if(c)c.focus({preventScroll:true});}
+}
+
+/* --- campi --- */
+const DA=(c,i,f)=>`data-coll="${c}" data-id="${esc(i)}" data-f="${esc(f)}"`;
+const FID=(c,i,f)=>('f-'+c+'-'+i+'-'+f).replace(/[^\w-]/g,'_');
+function inp(c,i,f,v,lab,ph,type='text'){return `<label class="f">${lab}<input id="${FID(c,i,f)}" type="${type}" ${type==='number'?'data-num inputmode="numeric" min="0"':''} ${DA(c,i,f)} value="${esc(v)}" placeholder="${esc(ph||'')}"></label>`;}
+function ta(c,i,f,v,lab,ph,rows=3,cls=''){
+  if(!cls&&!PAR_SKIP.has(f)&&!/^presenti\./.test(f)){const k=parKey(c,i,f);return `<div class="f"><div class="flab"><span>${lab}</span><button class="flab-b" data-act="parOpen" data-k="${esc(k)}" data-lab="${esc(lab)}" title="Apri in grande">Ingrandisci</button></div>${parsHtml(k,false,ph)}</div>`;}
+  return `<label class="f">${lab}<textarea id="${FID(c,i,f)}" class="${cls}" rows="${rows}" ${DA(c,i,f)} placeholder="${esc(ph||'')}">${esc(v)}</textarea></label>`;
+}
+const KIND_PH={personaggi:'Nome del personaggio',luogo:'Nome del luogo',mondo:'Nome dell\'oggetto',scene:'Titolo della scena',mondi:'Nome del mondo'};
+const NEW_LAB={personaggi:'+ Nuovo personaggio…',luogo:'+ Nuovo luogo…',mondo:'+ Nuovo oggetto…',scene:'+ Nuova scena…',mondi:'+ Nuovo mondo…'};
+function isCreating(c,i,f){const k=ui.creating;return !!(k&&k.coll===c&&k.id===i&&k.f===f);}
+function newIn(kind){return `<span class="newin"><input id="newName" placeholder="${esc(KIND_PH[kind])}" aria-label="${esc(KIND_PH[kind])}"><button class="btn sm pri" data-act="newOk">Crea</button><button class="btn sm" data-act="newCancel">Annulla</button></span>`;}
+function sel(c,i,f,v,lab,opts,empty,kind){
+  if(kind&&isCreating(c,i,f))return `<div class="f">${lab}${newIn(kind)}</div>`;
+  return `<label class="f">${lab}<select id="${FID(c,i,f)}" ${DA(c,i,f)}${kind?` data-kind="${kind}"`:''}>${empty!=null?`<option value="">${esc(empty)}</option>`:''}${opts.map(([k,l])=>`<option value="${esc(k)}"${k===v?' selected':''}>${esc(l)}</option>`).join('')}${kind?`<option value="__new__">${NEW_LAB[kind]}</option>`:''}</select></label>`;}
+function persOpts(){return Object.values(S.personaggi).sort((a,b)=>tx(a.nome).localeCompare(tx(b.nome))).map(p=>[p.id,tx(p.nome)||'Senza nome']);}
+function mondoOpts(filter){return Object.values(S.mondo).filter(m=>!filter||filter(m)).sort((a,b)=>(a.tipo==='luogo'?0:1)-(b.tipo==='luogo'?0:1)||tx(a.nome).localeCompare(tx(b.nome))).map(m=>[m.id,(tx(m.nome)||'Senza nome')+(m.tipo&&m.tipo!=='luogo'?' ('+m.tipo+')':'')]);}
+function sceneOpts(){const fl=flow();return fl.list.map(s=>[s.id,sceneName(fl,s)]);}
+function multi(c,i,f,vals,lab,opts,nameFn,kind){
+  vals=vals||[];const left=opts.filter(([k])=>!vals.includes(k));
+  const tail=kind&&isCreating(c,i,f)?newIn(kind):(left.length||kind)?`<select id="${FID(c,i,f)}-add" data-add="${c}|${esc(i)}|${f}"${kind?` data-kind="${kind}"`:''} style="width:auto;max-width:220px"><option value="">+ aggiungi</option>${left.map(([k,l])=>`<option value="${esc(k)}">${esc(l)}</option>`).join('')}${kind?`<option value="__new__">${NEW_LAB[kind]}</option>`:''}</select>`:'';
+  if(c==='scene'&&f==='elementi')return `<div class="f"><label class="f">${lab}</label><div class="row">${vals.map(v=>askTag(`tag:${i}:el:${v}`,nameFn(v))).join('')}${tail}</div></div>`;
+  return `<div class="f"><label class="f">${lab}</label><div class="row">${vals.map(v=>`<span class="tag">${esc(nameFn(v))}<button title="Togli" aria-label="Togli ${esc(nameFn(v))}" data-act="chipRem" data-coll="${c}" data-id="${esc(i)}" data-f="${f}" data-v="${esc(v)}">×</button></span>`).join('')}${tail}</div></div>`;
+}
+function confirmBtn(k,label,yes,cls='btn sm dng'){
+  return ui.confirm===k?`<span class="row"><button class="${cls}" data-act="do" data-k="${esc(k)}">${esc(yes)}</button><button class="btn sm" data-act="cancelAsk">Annulla</button></span>`
+    :`<button class="btn sm" data-act="ask" data-k="${esc(k)}">${esc(label)}</button>`;
+}
+
+/* --- vista scene --- */
+function viewScene(){
+  return `<div class="v3"><aside class="col" data-scroll="side" id="side">${sideHtml()}</aside>
+  <section class="col" data-scroll="ed" id="ed">${capSel()?chapterHtml():editorHtml()}</section>
+  <section class="col" data-scroll="pr" id="pr">${capSel()?'<div class="empty">Seleziona una scena per generare i prompt.</div>':promptHtml()}</section></div>`;
+}
+function capSel(){return ui.sel.capitolo&&S.capitoli[ui.sel.capitolo]?ui.sel.capitolo:null;}
+function selKey(){return capSel()?keyOf('capitoli',ui.sel.capitolo):ui.sel.scene&&S.scene[ui.sel.scene]?keyOf('scene',ui.sel.scene):null;}
+function sideHtml(){
+  const fl=flow(),sk=selKey();let h=`<div class="side-tools"><button class="btn sm pri" data-act="newScene" title="Aggiunge una scena dopo quella selezionata (Ctrl+Invio)">+ Scena</button><button class="btn sm" data-act="newCap" title="Il nuovo capitolo inizia dalla scena selezionata">+ Capitolo</button>${sk?`<button class="btn sm" data-act="moveUp" aria-label="Sposta su">↑</button><button class="btn sm" data-act="moveDown" aria-label="Sposta giù">↓</button>`:''}</div>`;
+  if(ui.loading&&!fl.items.length)return h+'<div class="empty">Caricamento dati</div>';
+  if(!fl.items.length)return h+'<div class="empty">Nessuna scena.<br>Crea la prima con «+ Scena».</div>';
+  h+='<p class="hint" style="margin:0 0 4px">Trascina per riordinare.</p>';
+  fl.items.forEach(x=>{
+    if(x.k==='capitoli'){const c=fl.chaps.find(c=>c.id===x.r.id),ws=c.scene.reduce((a,id)=>a+(Number(S.scene[id].parole)||0),0);
+      h+=`<div class="chap dnd" draggable="true" data-dnd="capitoli:${esc(c.id)}" data-act="selCap" data-id="${esc(c.id)}" role="button" tabindex="0" aria-current="${ui.sel.capitolo===c.id}"><span>Cap. ${c.n}${tx(c.titolo)?' · '+esc(c.titolo):''}</span><span>${ws?nf(ws):''}</span></div>`;return;}
+    const sc=x.r,r=fl.res[sc.id],flag=Object.values(r.ent).some(e=>e.stale);
+    h+=`<div class="si${r.lab?' num':''}" draggable="true" data-dnd="scene:${esc(sc.id)}" data-act="selScene" data-id="${esc(sc.id)}" role="button" tabindex="0" title="${esc(sceneName(fl,sc)+' · '+(sc.stato||'idea')+(flag?' · entrata da ricontrollare':'')+(tx(sc.breve)?'\n'+tx(sc.breve):''))}" aria-current="${!capSel()&&sc.id===ui.sel.scene}">${r.lab?`<span class="lab">${r.lab}</span>`:''}<span class="t${tx(sc.titolo)?'':' empty'}">${esc(tx(sc.titolo)||'senza titolo')}</span><span class="dot st-${esc(sc.stato||'idea')}${flag?' flag':''}" title="${esc(sc.stato||'idea')}${flag?' · entrata da ricontrollare':''}"></span></div>`;
+  });
+  return h;
+}
+function chapterHtml(){
+  const fl=flow(),c=fl.chaps.find(c=>c.id===ui.sel.capitolo),id=c.id,ws=c.scene.reduce((a,s)=>a+(Number(S.scene[s].parole)||0),0);
+  return `<div class="ed-head"><div class="row"><span class="lab" style="font-family:var(--f-mono);color:var(--muted)">Cap. ${c.n}</span><input class="titlein" id="${FID('capitoli',id,'titolo')}" ${DA('capitoli',id,'titolo')} value="${esc(S.capitoli[id].titolo)}" placeholder="Titolo del capitolo" aria-label="Titolo del capitolo" style="flex:1;min-width:160px"></div></div>
+  <p class="hint">${c.scene.length} scene, ${nf(ws)} parole. Il capitolo comprende le scene che lo seguono nell'elenco, fino al capitolo successivo. Trascinalo per spostarne l'inizio.</p>
+  <h3 class="sec">Scene</h3>${c.scene.length?c.scene.map(s=>`<div class="app"><button class="lnk" data-act="selScene" data-id="${esc(s)}">${esc(sceneName(fl,S.scene[s]))}</button>${tx(S.scene[s].riassunto)?`<div class="s">${esc(short(S.scene[s].riassunto,200))}</div>`:''}</div>`).join(''):'<p class="hint">Nessuna scena: trascina delle scene sotto il capitolo.</p>'}
+  <div class="row end" style="margin-top:14px"><button class="btn sm" data-act="trash" data-k="capitoli:${esc(id)}" title="Sposta nel cestino (Canc). Le scene restano.">Elimina capitolo</button></div>`;
+}
+function editorHtml(){
+  const sc=S.scene[ui.sel.scene];
+  if(!sc)return `<div class="empty">${ui.loading?'Caricamento dati':'Seleziona o crea una scena.'}</div>`;
+  const fl=flow(),r=fl.res[sc.id],id=sc.id,C='scene';
+  const presIds=(sc.presenti||[]).map(p=>p.pid),addable=persOpts().filter(([k])=>!presIds.includes(k));
+  const stale=Object.values(r.ent).some(e=>e.stale),written=SCRITTE.includes(sc.stato);
+  const flagP=stale||(written&&(sc.presenti||[]).some(p=>!tx(p.uscita))),flagD=written&&(!tx(sc.riassunto)||!tx(sc.chiusa));
+  const TB=[['piano','Scena',false],['pers','Personaggi · '+(sc.presenti||[]).length,flagP],['ogg','Oggetti · '+(sc.elementi||[]).filter(e=>S.mondo[e]).length,false],['dopo','Dopo la stesura',flagD]];
+  const chapTxt=r.chap?'Cap. '+r.chap.n+(tx(r.chap.titolo)?' · '+r.chap.titolo:''):'Senza capitolo';
+  let h=`<div class="ed-head"><div class="row">${r.lab?`<span class="lab" style="font-family:var(--f-mono);color:var(--muted)">${r.lab}</span>`:''}
+    <input class="titlein" id="${FID(C,id,'titolo')}" ${DA(C,id,'titolo')} value="${esc(sc.titolo)}" placeholder="Titolo della scena" aria-label="Titolo della scena" style="flex:1;min-width:160px"><button class="btn sm" data-act="trash" data-k="scene:${esc(id)}" title="Sposta nel cestino (Canc)">Elimina</button></div>
+    ${ta(C,id,'breve',sc.breve,'In breve · scaletta, solo per te','Una o due righe per riconoscere la scena. Non va nei prompt.',2)}
+    <div class="grid3">${sel(C,id,'stato',sc.stato||'idea','Stato',STATI.map(s=>[s,s]))}${sel(C,id,'pov',sc.pov||'','Punto di vista',persOpts(),'nessuno','personaggi')}<div class="f">Capitolo<span class="capinfo" title="${esc(chapTxt)}">${esc(chapTxt)}</span></div></div></div>
+  <div class="subtabs" role="tablist" aria-label="Sezioni della scena">${TB.map(([k,l,f])=>`<button role="tab" data-act="edTab" data-k="${k}" aria-selected="${ui.edTab===k}">${esc(l)}${f?'<span class="warnmark" title="Da completare">!</span>':''}</button>`).join('')}</div>`;
+  if(ui.edTab==='piano'){
+    {const fl=flow(),r=fl.res[id],prev=r?situAt(fl,r.idx-1):null;
+    h+=`<h3 class="sec">Svolta</h3>
+  ${ta(C,id,'situazione',sc.situazione,'Da qui la situazione è (solo nelle scene di svolta)','Es. Alice ha raggiunto Nina nella città di sotto. Insieme cercano di capire cos\'è quel posto.',2)}
+  <p class="hint" style="margin-top:6px">${tx(sc.situazione)?'Questa scena è una svolta: il testo vale da qui fino alla prossima svolta e sostituisce la Premessa nel prompt di stesura.':prev?'Ora vale la situazione della scena «'+esc(sceneName(fl,prev.sc))+'». Compila solo se la storia cambia qui.':'Ora vale la Premessa di Progetto. Compila solo se la storia cambia qui.'}</p>`;}
+    h+=`<label class="fbk"><input type="checkbox" ${DA('scene',id,'flashback')}${sc.flashback?' checked':''}> <b>Flashback</b> <span class="hint" style="margin:0">La scena non eredita gli stati dei personaggi e non li passa alla successiva. Il «Quando» diventa l'intestazione, es. Trenta giorni prima.</span></label>`;
+    h+=`<h3 class="sec">Dove e quando</h3>
+  <div class="grid2">${sel(C,id,'luogo',sc.luogo||'','Luogo',mondoOpts(m=>m.tipo==='luogo'||m.id===sc.luogo),'nessuno','luogo')}${inp(C,id,'quando',sc.quando,'Quando','Es. sera di novembre')}</div>
+  <div class="stack" style="margin-top:10px">${inp(C,id,'transizione',sc.transizione,'Transizione dalla scena precedente','Es. il giorno dopo, mattina presto')}
+  ${ta(C,id,'ambiente',sc.ambiente,'Ambiente','Ora, meteo, luce, condizioni del luogo in questo momento',2)}</div>
+  <h3 class="sec">Obiettivo, ostacolo, esito</h3>
+  <div class="grid3">${ta(C,id,'obiettivo',sc.obiettivo,'Obiettivo','Cosa vuole il POV',3)}${ta(C,id,'ostacolo',sc.ostacolo,'Ostacolo','Cosa glielo impedisce',3)}${ta(C,id,'esito',sc.esito,'Esito','Come finisce, cosa cambia',3)}</div>
+  <h3 class="sec">Svolgimento</h3>
+  ${ta(C,id,'svolgimento',sc.svolgimento,'Un beat per riquadro · Invio crea il successivo, Alt+↑↓ lo sposta','Alice entra, chiude la porta, lascia cadere lo zaino',6)}
+  <p class="hint" style="margin-top:6px">Da 5 a 10 beat nelle scene chiave, 2 o 3 in quelle di passaggio. Per l'IA sono momenti da attraversare, non frasi da tradurre.</p>
+  <div class="grid2" style="margin-top:6px">${inp(C,id,'lunghezza',sc.lunghezza,'Lunghezza prevista (parole)','1.500','number')}${inp(C,id,'parole',sc.parole,'Parole scritte','','number')}</div>
+  <p class="hint warn" id="lenWarn" style="margin-top:6px">${lenWarn(sc)}</p>
+  ${imgSection(sc)}`;
+    return h;
+  }
+  if(ui.edTab==='dopo'){
+    h+=`<h3 class="sec">Dopo la stesura</h3><div class="stack">
+  ${ta(C,id,'riassunto',sc.riassunto,'Riassunto','Un paragrafo: fatti e svolte della scena',4)}
+  ${ta(C,id,'chiusa',sc.chiusa,'Ultime righe','Le ultime 2 o 3 frasi, per dare continuità di voce alla scena successiva',3)}
+  ${ta(C,id,'note',sc.note,'Note','Appunti, intenzioni, indizi piantati',3)}</div>
+  <p class="hint" style="margin-top:8px">Questi campi li compila il prompt di Aggiornamento, nella colonna a destra.</p>`;
+    return h;
+  }
+  if(ui.edTab==='ogg'){
+    h+=`<h3 class="sec">Oggetti in scena</h3>
+  ${multi(C,id,'elementi',sc.elementi,'Oggetti, organizzazioni e altro presenti nella scena',mondoOpts(m=>m.tipo!=='luogo'),mName,'mondo')}
+  <p class="hint" style="margin-top:8px">Oggetti, organizzazioni e altro presenti nella scena. La loro descrizione entra nel prompt di stesura.</p>`;
+    return h;
+  }
+  h+=`<h3 class="sec">Personaggi in scena</h3><div class="stack">`;
+  orderedPres(sc).forEach(pr=>{
+    const i=sc.presenti.indexOf(pr),p=S.personaggi[pr.pid],e=r.ent[pr.pid]||{};
+    h+=`<div class="pres"><div class="pres-h"><b>${esc(pName(pr.pid))}</b>${sc.pov===pr.pid?'<span class="pov">POV</span>':''}<span class="spacer"></span><button class="btn sm" data-act="remPres" data-i="${i}">Togli</button></div>
+      <div id="pb-${i}">${badgeHtml(fl,sc,pr,i)}</div>
+      ${ta(C,id,'presenti.'+i+'.entrata',pr.entrata,'Entrata',tx(e.inh)?e.inh:'Prima apparizione: stato iniziale del personaggio',2)}
+      ${ta(C,id,'presenti.'+i+'.uscita',pr.uscita,'Uscita','Com\'è alla fine della scena: cosa sa, dove si trova, cosa ha con sé, come sta',2)}
+      ${p?'':'<div class="note err">Questo personaggio è stato eliminato.</div>'}</div>`;
+  });
+  h+=`<div class="row">${isCreating(C,id,'__pres')?newIn('personaggi'):`<select id="addPres" data-addpres="1" style="width:auto;max-width:260px"><option value="">+ Aggiungi personaggio</option>${addable.map(([k,l])=>`<option value="${esc(k)}">${esc(l)}</option>`).join('')}<option value="__new__">${NEW_LAB.personaggi}</option></select>`}</div></div>`;
+  return h;
+}
+function badgeHtml(fl,sc,pr,i){
+  const e=fl.res[sc.id].ent[pr.pid]||{},from=e.from&&S.scene[e.from]?sceneRef(fl,e.from):null;
+  if(e.manual&&e.stale)return `<div class="badge stale">Lo stato ereditato è cambiato dopo che hai scritto questa entrata. <button class="btn sm" data-act="presOk" data-i="${i}">Va bene così</button><button class="btn sm" data-act="presInh" data-i="${i}">Usa l'ereditata</button></div>${tx(e.inh)?`<div class="inh">${esc(e.inh)}</div>`:''}`;
+  if(e.manual)return `<div class="badge">Entrata scritta a mano${from?' (ereditata da '+from+' sostituita)':''}. <button class="btn sm" data-act="presInh" data-i="${i}">Usa l'ereditata</button></div>`;
+  if(from)return `<div class="badge">Entrata ereditata dalla scena ${from}. Scrivi sotto per cambiarla.</div>`;
+  return `<div class="badge">Prima apparizione.</div>`;
+}
+function promptHtml(){
+  const sc=S.scene[ui.sel.scene];
+  if(!sc)return '<div class="empty">Il generatore di prompt lavora sulla scena aperta.</div>';
+  const m=ui.pmode;
+  let h=`<div class="row"><div class="seg" role="group" aria-label="Tipo di prompt">${[['stesura','Stesura'],['aggiorna','Aggiornamento'],['revisione','Revisione']].map(([k,l])=>`<button data-act="pmode" data-k="${k}" aria-pressed="${m===k}">${l}</button>`).join('')}</div></div>`;
+  if(m==='stesura'){
+    h+=`<div class="togs">${Object.keys(TOG_LAB).map(k=>`<label><input type="checkbox" id="tog-${k}" data-tog="${k}"${ui.tog[k]?' checked':''}>${TOG_LAB[k]}</label>`).join('')}</div>`;
+  }else{
+    h+=`<div class="step">1 · Incolla il testo della scena</div><textarea id="pProse" rows="4" placeholder="Il testo serve solo a comporre il prompt e non viene salvato">${esc(ui.prose[sc.id]||'')}</textarea><div class="tok" id="pProseN"></div>
+    <div class="step">2 · Copia il prompt e dallo a un'IA</div>`;
+  }
+  h+=`<textarea id="pOut" class="mono" readonly aria-label="Prompt generato"></textarea>
+    <div class="row" style="margin-top:6px"><span class="tok" id="pTok"></span><span class="spacer"></span><button class="btn pri" data-act="copy">Copia prompt</button></div>`;
+  if(m==='aggiorna'){
+    h+=`<div class="step">3 · Incolla la risposta dell'IA</div><textarea id="pPatch" class="mono" rows="5" placeholder="Il blocco JSON restituito">${esc(ui.patch)}</textarea>
+    <div class="row" style="margin-top:6px"><span class="spacer"></span><button class="btn" data-act="patchParse">Mostra le modifiche</button></div><div id="patchPrev">${patchPrevHtml()}</div>`;
+  }
+  if(m==='stesura')h+=`<p class="hint" style="margin-top:10px">Riassunti dettagliati delle ultime ${Number(S.progetto.recapN??3)} scene, una riga per le altre. Si cambia in Progetto.</p>`;
+  return h;
+}
+function patchPrevHtml(){
+  let h='';
+  if(ui.patchMsg)h+=`<div class="note ${ui.patchItems?'ok':'err'}" style="margin-top:8px">${esc(ui.patchMsg)}</div>`;
+  if(!ui.patchItems)return h;
+  if(!ui.patchItems.length)return h+'<div class="note warn" style="margin-top:8px">La risposta non contiene modifiche.</div>';
+  h+='<div class="pv">'+ui.patchItems.map((it,i)=>`<label class="pvi${it.off?' off':''}"><input type="checkbox" data-pi="${i}"${it.off?'':' checked'}${it.disabled?' disabled':''}><div><div class="k">${esc(it.k)}</div><div class="v">${esc(it.v)}</div></div></label>`).join('')+'</div>';
+  h+=`<div class="row end" style="margin-top:8px"><button class="btn" data-act="patchClear">Scarta</button><button class="btn pri" data-act="patchApply">Applica selezionate</button></div>`;
+  return h;
+}
+function lenWarn(sc){const L=Number(sc.lunghezza);if(!L)return '';const n=tx(sc.svolgimento).split('\n').filter(x=>x.trim()).length;
+  if(!n)return `${nf(L)} parole senza momenti nello Svolgimento: l'IA dovrà inventare cosa succede o riempire con descrizioni.`;
+  const per=Math.round(L/n);return per>300?`${nf(L)} parole per ${n} ${n===1?'momento':'momenti'}: circa ${nf(per)} per momento. L'IA tenderà a riempire con descrizioni. Aggiungi momenti o riduci la lunghezza (indicativamente 150-250 parole per momento).`:'';}
+function updatePrompt(){
+  {const w=$('#lenWarn'),sc=S.scene[ui.sel.scene];if(w&&sc)w.textContent=lenWarn(sc);}
+  const o=$('#pOut');if(!o)return;const t=currentPrompt();o.value=t;
+  $('#pTok').textContent=t?'≈ '+nf(Math.ceil(t.length/3.6))+' token · '+nf(words(t))+' parole':'';
+  const pn=$('#pProseN');if(pn){const w=words(ui.prose[ui.sel.scene]);pn.textContent=w?nf(w)+' parole incollate':'';}
+}
+function updateBadge(sid,i){const sc=S.scene[sid],el=$('#pb-'+i);if(!sc||!el)return;el.innerHTML=badgeHtml(flow(),sc,sc.presenti[i],i);}
+
+/* --- viste entità --- */
+const ENT={
+  personaggi:{coll:'personaggi',nome:'nome',ph:'Nuovo personaggio: nome e Invio',vuoto:'Nessun personaggio.',fields:[
+    ['nome','Nome','in'],['alias','Altri nomi','in','Soprannomi, come lo chiamano gli altri'],['ruolo','Ruolo','in','Protagonista, antagonista, alleato'],
+    ['aspetto','Aspetto','ta','Tre tratti fissi'],['carattere','Carattere','ta','Temperamento, valori, paure, come reagisce sotto pressione'],['voce','Voce','ta','Come parla, con una frase tipica'],['obiettivo','Obiettivo','ta','Cosa vuole'],
+    ['segreto','Segreto','ta','Ciò che il lettore non sa ancora'],['arco','Arco','ta','Da dove parte, dove arriva'],['note','Note','ta']]},
+  luoghi:{coll:'mondo',nome:'nome',filter:r=>r.tipo==='luogo',defaults:()=>({tipo:'luogo',mondoId:defaultWorld()}),ph:'Nuovo luogo: nome e Invio',vuoto:'Nessun luogo.',fields:[
+    ['nome','Nome','in'],['mondoId','Mondo','mondo'],['descrizione','Descrizione','ta','Com\'è fatto, ciò che non cambia'],['sensoriale','Dettagli sensoriali','ta','Suoni, odori, luce, materiali'],['note','Note','ta']]},
+  oggetti:{coll:'mondo',nome:'nome',filter:r=>r.tipo!=='luogo',defaults:()=>({tipo:'oggetto',mondoId:''}),ph:'Nuovo oggetto: nome e Invio',vuoto:'Nessun oggetto, organizzazione o altro.',fields:[
+    ['nome','Nome','in'],['tipo','Tipo','sel',TIPI_OGG],['mondoId','Mondo (facoltativo)','mondo'],['descrizione','Descrizione','ta','Cos\'è, com\'è fatto, a cosa serve'],['sensoriale','Dettagli','ta','Materiali, segni particolari, odori, suoni'],['note','Note','ta']]},
+  mondi:{coll:'mondi',nome:'nome',ph:'Nuovo mondo: nome e Invio',vuoto:'Nessun mondo.',fields:[
+    ['nome','Nome','in'],['descrizione','Ambientazione','ta','Epoca, geografia, società, tono generale'],['regole','Regole','ta','Una regola per riga: cosa è possibile e cosa no'],['atmosfera','Atmosfera','ta','Dettagli sensoriali e sensazioni ricorrenti'],['note','Note','ta']]},
+  fili:{coll:'fili',nome:'titolo',defaults:()=>({tipo:'mistero',personaggi:[]}),ph:'Nuova linea: titolo e Invio',vuoto:'Nessuna linea narrativa.',fields:[
+    ['titolo','Titolo','in','La domanda in poche parole'],['tipo','Tipo','sel',TIPI_FILO],['descrizione','Descrizione','ta','Cosa si porta dietro il lettore'],
+    ['apertura','Si apre nella scena','scene'],['chiusuraPrevista','Chiusura prevista','in','Es. capitolo 12, al faro'],['chiusura','Si chiude nella scena','scene'],
+    ['personaggi','Personaggi coinvolti','multi']]}
+};
+function defaultWorld(){const w=Object.keys(S.mondi);return w.length===1?w[0]:'';}
+function mondiOpts(){return Object.values(S.mondi).sort((a,b)=>tx(a.nome).localeCompare(tx(b.nome))).map(w=>[w.id,tx(w.nome)||'Senza nome']);}
+function wName(id){const w=S.mondi[id];return w?(tx(w.nome)||'Senza nome'):'';}
+function entRecs(tab){const c=ENT[tab];return Object.values(S[c.coll]).filter(r=>!c.filter||c.filter(r));}
+function quickAdd(el){
+  const tab=el.dataset.tab,cfg=ENT[tab],name=tx(el.value);if(!cfg||!name)return;
+  const id=uid(cfg.coll==='mondi'?'w':cfg.coll[0]),r=Object.assign({id,creato:now()},cfg.defaults?cfg.defaults():{});r[cfg.nome]=name;
+  S[cfg.coll][id]=r;store.touch(cfg.coll,id);ui.sel[tab]=id;render();{const q=$('#quickAdd');if(q)q.focus();}flash('Creato «'+name+'»');
+}
+function entList(tab){
+  const cfg=ENT[tab],arr=entRecs(tab);
+  let h=`<div class="side-tools" style="display:block"><input id="quickAdd" data-tab="${tab}" placeholder="${esc(cfg.ph)}" aria-label="${esc(cfg.ph)}"></div>`;
+  if(!arr.length)return h+`<div class="empty">${ui.loading?'Caricamento dati':cfg.vuoto}</div>`;
+  const item=r=>{let extra='';
+    if(tab==='personaggi')extra=tx(r.ruolo);
+    if(tab==='fili')extra=r.chiusura?'chiusa':'aperta';
+    if(tab==='mondi'){const n=Object.values(S.mondo).filter(m=>m.tipo==='luogo'&&m.mondoId===r.id).length;extra=n?n+(n===1?' luogo':' luoghi'):'';}
+    return `<button class="el" data-act="selEnt" data-tab="${tab}" data-id="${esc(r.id)}" aria-current="${ui.sel[tab]===r.id}"><span class="t">${esc(tx(r[cfg.nome])||'Senza nome')}</span><small>${esc(extra)}</small></button>`;};
+  const sorted=arr.sort((a,b)=>tx(a[cfg.nome]).localeCompare(tx(b[cfg.nome])));
+  const group=(lab,g)=>{if(g.length)h+=`<div class="grp">${esc(lab)}</div>`+g.map(item).join('');};
+  if(tab==='oggetti')TIPI_OGG.forEach(t=>group(t,sorted.filter(r=>(TIPI_OGG.includes(r.tipo)?r.tipo:'altro')===t)));
+  else if(tab==='luoghi'&&Object.keys(S.mondi).length>1){mondiOpts().forEach(([id,n])=>group(n,sorted.filter(r=>r.mondoId===id)));group('Senza mondo',sorted.filter(r=>!S.mondi[r.mondoId]));}
+  else if(tab==='fili'){group('Aperte',sorted.filter(f=>!f.chiusura));group('Chiuse',sorted.filter(f=>f.chiusura));}
+  else h+=sorted.map(item).join('');
+  return h;
+}
+function viewEntity(tab){
+  const cfg=ENT[tab],coll=cfg.coll,id=ui.sel[tab],r0=id&&S[coll][id],r=r0&&(!cfg.filter||cfg.filter(r0))?r0:null;
+  let form='<div class="empty">Seleziona una voce o creane una nuova scrivendo il nome qui a sinistra.</div>',right='';
+  if(r){
+    form='<div class="stack">'+cfg.fields.map(([f,l,k,x])=>{
+      if(k==='in')return f===cfg.nome?`<input class="titlein" id="${FID(coll,id,f)}" ${DA(coll,id,f)} value="${esc(r[f])}" placeholder="${esc(l)}" aria-label="${esc(l)}">`:inp(coll,id,f,r[f],l,x);
+      if(k==='ta')return ta(coll,id,f,r[f],l,x,f==='note'||f==='descrizione'||f==='regole'?4:2);
+      if(k==='sel')return sel(coll,id,f,r[f]||x[0],l,x.map(v=>[v,v]));
+      if(k==='mondo')return sel(coll,id,f,r[f]||'',l,mondiOpts(),'nessuno','mondi');
+      if(k==='scene')return sel(coll,id,f,r[f]||'',l,sceneOpts(),'nessuna','scene');
+      if(k==='multi')return multi(coll,id,f,r[f],l,persOpts(),pName,'personaggi');
+      return '';}).join('')+`</div><div class="row end" style="margin-top:14px"><button class="btn sm" data-act="trash" data-k="${esc(coll)}:${esc(id)}" title="Sposta nel cestino (Canc)">Elimina</button></div>`;
+    right=appearances(tab,r);
+  }
+  return `<div class="v2"><aside class="col" data-scroll="el">${entList(tab)}</aside><section class="col" data-scroll="ef">${form}</section><section class="col" data-scroll="ea">${right||'<div class="empty">Apparizioni nelle scene</div>'}</section></div>`;
+}
+function refCountLabel(coll,id){
+  let n=0;
+  if(coll==='personaggi')Object.values(S.scene).forEach(s=>{if(s.pov===id||(s.presenti||[]).some(p=>p.pid===id))n++;});
+  if(coll==='mondo')Object.values(S.scene).forEach(s=>{if(s.luogo===id||(s.elementi||[]).includes(id))n++;});
+  if(coll==='mondi'){n=Object.values(S.mondo).filter(m=>m.mondoId===id).length;return n?'Elimina e scollega '+n+' tra luoghi e oggetti':'Conferma eliminazione';}
+  return n?'Elimina e togli da '+n+' scene':'Conferma eliminazione';
+}
+function appearances(tab,r){
+  const fl=flow();let h='<h3 class="sec">Nelle scene</h3>';let rows=[];
+  if(tab==='personaggi'){
+    fl.list.forEach(sc=>{const pr=(sc.presenti||[]).find(p=>p.pid===r.id);if(!pr)return;const e=fl.res[sc.id].ent[r.id]||{};
+      rows.push(`<div class="app"><button class="lnk" data-act="goto" data-k="scene" data-id="${esc(sc.id)}">${esc(sceneName(fl,sc))}</button>${tx(e.eff)?`<div class="s"><b>Entra:</b> ${esc(short(e.eff,220))}</div>`:''}${tx(pr.uscita)?`<div class="s"><b>Esce:</b> ${esc(short(pr.uscita,220))}</div>`:''}</div>`);});
+    const L=fl.last[r.id];
+    if(L)h=`<h3 class="sec">Ultimo stato noto</h3><div class="inh" style="border-color:var(--accent)">${esc(L.text)}</div><p class="hint">Dalla scena ${esc(sceneRef(fl,L.sid))}</p>`+h;
+  }else if(tab==='luoghi'||tab==='oggetti'){
+    fl.list.forEach(sc=>{if(sc.luogo===r.id||(sc.elementi||[]).includes(r.id))rows.push(`<div class="app"><button class="lnk" data-act="goto" data-k="scene" data-id="${esc(sc.id)}">${esc(sceneName(fl,sc))}</button>${tx(sc.ambiente)?`<div class="s">${esc(short(sc.ambiente,200))}</div>`:''}</div>`);});
+  }else if(tab==='mondi'){
+    const M=Object.values(S.mondo).filter(m=>m.mondoId===r.id).sort((a,b)=>tx(a.nome).localeCompare(tx(b.nome))),lu=M.filter(m=>m.tipo==='luogo'),og=M.filter(m=>m.tipo!=='luogo');
+    const link=(m,t)=>`<div class="app"><button class="lnk" data-act="goto" data-k="${t}" data-id="${esc(m.id)}">${esc(mName(m.id))}</button></div>`;
+    return '<h3 class="sec">Luoghi</h3>'+(lu.map(m=>link(m,'luoghi')).join('')||'<p class="hint">Nessun luogo in questo mondo.</p>')+(og.length?'<h3 class="sec">Oggetti e altro</h3>'+og.map(m=>link(m,'oggetti')).join(''):'')+'<p class="hint" style="margin-top:12px">Il mondo, con le sue regole, entra nel prompt delle scene ambientate nei suoi luoghi.'+(Object.keys(S.mondi).length===1?' Finché è l\'unico mondo, entra in tutte le scene.':'')+'</p>';
+  }else{
+    const a=r.apertura&&S.scene[r.apertura],c=r.chiusura&&S.scene[r.chiusura];
+    if(a)rows.push(`<div class="app"><span class="s">Si apre</span><button class="lnk" data-act="goto" data-k="scene" data-id="${esc(a.id)}">${esc(sceneName(fl,a))}</button></div>`);
+    if(c)rows.push(`<div class="app"><span class="s">Si chiude</span><button class="lnk" data-act="goto" data-k="scene" data-id="${esc(c.id)}">${esc(sceneName(fl,c))}</button></div>`);
+  }
+  return h+(rows.join('')||'<p class="hint">Non ancora usato in nessuna scena.</p>');
+}
+
+/* --- testi a paragrafi: ogni riga del campo è un riquadro; Ingrandisci apre il campo in grande --- */
+const PAR_NUM=new Set(['svolgimento','regole','stile','istruzioni']);
+const PAR_SKIP=new Set(['breve','obiettivo','ostacolo','esito','note']);
+const parKey=(c,i,f)=>c+'|'+i+'|'+f;
+function parSplit(k){const a=String(k).split('|');return {c:a[0],id:a[1],f:a.slice(2).join('|')};}
+function parRec(k){const {c,id}=parSplit(k);return getRec(c,id);}
+function parsArr(k){const r=parRec(k),{f}=parSplit(k);const a=String((r&&r[f])||'').split('\n');return a.length?a:[''];}
+function parsHtml(k,big,ph){
+  const a=parsArr(k),{f}=parSplit(k),num=PAR_NUM.has(f),add=f==='svolgimento'?'+ Beat':num?'+ Riga':'+ Paragrafo';
+  return `<div class="beats${big?' big':''}${num?'':' nonum'}${f==='svolgimento'?' svol':''}" data-pk="${esc(k)}" data-ph="${esc(ph||'')}">${a.map((t,i)=>`<div class="beat">${num?`<span class="bn">${i+1}</span>`:''}<textarea class="bt" rows="1" data-bi="${i}" aria-label="${num?'Riga ':'Paragrafo '}${i+1}" placeholder="${i===0&&a.length===1?esc(ph||''):''}">${esc(t)}</textarea></div>`).join('')}<button class="btn sm beat-add" data-act="parAdd" data-k="${esc(k)}">${add}</button></div>`;
+}
+function parsOf(el){const c=el.closest('[data-pk]');return {c,k:c.dataset.pk,vals:[...c.querySelectorAll('.bt')].map(x=>x.value)};}
+function saveParas(k,arr){const r=parRec(k);if(!r)return;const {c,id,f}=parSplit(k);const v=arr.map(x=>String(x).replace(/\s*\n+\s*/g,' ')).join('\n');if(v===(r[f]||''))return;r[f]=v;store.touch(c,id);updatePrompt();}
+function cleanParas(k){const r=parRec(k);if(!r)return;const {c,id,f}=parSplit(k);const v=parsArr(k).filter(x=>tx(x)).join('\n');if(v!==(r[f]||'')){r[f]=v;store.touch(c,id);}}
+function refreshParas(k,fi,caret){
+  const sel=`[data-pk="${CSS.escape(k)}"]`;
+  document.querySelectorAll(sel).forEach(c=>{c.outerHTML=parsHtml(k,c.classList.contains('big'),c.dataset.ph);});
+  if(fi==null)return;
+  const box=document.querySelector((ui.parBig===k?'#beatModal ':'#main ')+sel),t=box&&box.querySelectorAll('.bt')[fi];
+  if(t){t.focus();const p=caret==null?t.value.length:Math.min(caret,t.value.length);try{t.setSelectionRange(p,p);}catch(_){}t.scrollIntoView({block:'nearest'});}
+}
+function refreshFocus(el,j,caret){const t=el.closest('[data-pk]').querySelectorAll('.bt')[j];if(t){t.focus();const p=caret==null?t.value.length:caret;try{t.setSelectionRange(p,p);}catch(_){}}}
+function parKeyDown(e,el){
+  if(e.ctrlKey||e.metaKey)return false;
+  const {k,vals}=parsOf(el),i=+el.dataset.bi,pos=el.selectionStart,end=el.selectionEnd,len=el.value.length;
+  if(e.key==='Enter'){e.preventDefault();const a=vals.slice();a.splice(i,1,el.value.slice(0,pos),el.value.slice(end));saveParas(k,a);refreshParas(k,i+1,0);return true;}
+  if(e.key==='Backspace'&&pos===0&&end===0&&i>0){e.preventDefault();const a=vals.slice(),prev=a[i-1];a.splice(i-1,2,prev+a[i]);saveParas(k,a);refreshParas(k,i-1,prev.length);return true;}
+  if(e.key==='Delete'&&pos===len&&end===len&&i<vals.length-1){e.preventDefault();const a=vals.slice();a.splice(i,2,a[i]+a[i+1]);saveParas(k,a);refreshParas(k,i,len);return true;}
+  if(e.altKey&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();const j=i+(e.key==='ArrowUp'?-1:1);if(j<0||j>=vals.length)return true;const a=vals.slice();[a[i],a[j]]=[a[j],a[i]];saveParas(k,a);refreshParas(k,j,pos);return true;}
+  if(e.key==='ArrowUp'&&pos===0&&end===0&&i>0){e.preventDefault();refreshFocus(el,i-1,null);return true;}
+  if(e.key==='ArrowDown'&&pos===len&&end===len&&i<vals.length-1){e.preventDefault();refreshFocus(el,i+1,0);return true;}
+  return false;
+}
+function openParas(k,lab){
+  const r=parRec(k);if(!r)return;ui.parBig=k;const {c}=parSplit(k),m=$('#beatModal'),who=c==='progetto'?(tx(r.titolo)||'Progetto'):(tx(r.titolo||r.nome)||'senza titolo'),title=String(lab||'').split(' · ')[0];
+  m.innerHTML=`<div class="bm-box" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="bm-head"><b>${esc(title)}</b><span class="hint" style="margin:0">«${esc(who)}»</span><span class="spacer"></span><span class="hint" style="margin:0">Invio: nuovo paragrafo · Alt+↑↓: sposta · Esc: chiudi</span><button class="btn sm" data-act="parClose">Chiudi</button></div><div class="bm-body">${parsHtml(k,true,'')}</div></div>`;
+  m.hidden=false;const t=m.querySelectorAll('.bt'),last=t[t.length-1];if(last){last.focus();try{last.setSelectionRange(last.value.length,last.value.length);}catch(_){}}
+}
+function closeParas(){if(!ui.parBig)return;const k=ui.parBig;ui.parBig=null;const m=$('#beatModal');m.hidden=true;m.innerHTML='';cleanParas(k);render();}
+
+/* --- immagini --- */
+const GEN={
+  sdxl:{lab:'SDXL',f:'promptImg',copy:'Copia per reForge',ph:'girl at the bottom of narrow stairs, looking up, backpack, door ajar upstairs',
+    hint:'«Copia per reForge» unisce stile, prompt della scena e negativo del Progetto. In reForge incolla nel prompt e premi la freccia «Leggi i parametri dal prompt» per separare il negativo.'},
+  nb:{lab:'Nano Banana',f:'promptNB',copy:'Copia per Nano Banana',ph:'A teenage girl stands at the bottom of a narrow wooden staircase, looking up toward a half-open door, late afternoon light...',
+    hint:'Nano Banana vuole frasi descrittive, non parole chiave, e non usa un prompt negativo: descrivi quello che vuoi vedere. «Copia per Nano Banana» unisce lo stile del Progetto e la descrizione della scena.'}
+};
+const curGen=()=>S.progetto.genImg==='nb'?'nb':'sdxl';
+function genSeg(){const g=curGen();return `<div class="seg" role="group" aria-label="Generatore di immagini">${Object.keys(GEN).map(k=>`<button data-act="imgGenSel" data-k="${k}" aria-pressed="${g===k}">${GEN[k].lab}</button>`).join('')}</div>`;}
+function imgSection(sc){
+  const C='scene',id=sc.id,g=curGen(),G=GEN[g],im=S.immagini[id]&&/^data:image\/(jpeg|png|webp);base64,/.test(S.immagini[id].data)?S.immagini[id]:null,busy=ui.genBusy===id;
+  return `<h3 class="sec">Immagine</h3>
+  <div class="edimg">
+    <div class="imgdrop" data-imgdrop="${esc(id)}">${im?`<img src="${im.data}" alt="" data-act="imgView" data-id="${esc(id)}"><button class="cs-x" data-act="imgDel" data-id="${esc(id)}" title="Togli l'immagine (va nel cestino)" aria-label="Togli l'immagine">×</button>`:`<span>Incolla con Ctrl+V<br>o trascina qui l'immagine</span>`}</div>
+    <div class="stack" style="flex:1">
+      <div class="row">${genSeg()}</div>
+      ${ta(C,id,G.f,sc[G.f],g==='nb'?'Prompt Nano Banana · descrizione in inglese':'Prompt SDXL · parole chiave in inglese',G.ph,g==='nb'?4:2,'mono')}
+      <div class="row">${store.sample?`<button class="btn sm pri" data-act="imgGen" data-id="${esc(id)}"${busy?' disabled':''}>${busy?'Genero…':'Genera con Claude'}</button>`:''}<button class="btn sm" data-act="imgCopy" data-id="${esc(id)}">${G.copy}</button><button class="btn sm" data-act="imgReq" data-id="${esc(id)}" title="Richiesta da incollare in un'altra IA">Copia richiesta</button></div>
+      <p class="hint" style="margin:0">${G.hint}</p>
+    </div>
+  </div>`;
+}
+const flat=t=>tx(t).replace(/\s*\n\s*/g,' ');
+function imgCopyText(sc,g){
+  g=g||curGen();const P=S.progetto;
+  if(g==='nb'){const st=flat(P.stileNB);return [st&&!/[.!?]$/.test(st)?st+'.':st,flat(sc.promptNB)].filter(Boolean).join(' ');}
+  const n=flat(P.negImg);return [flat(P.stileImg),flat(sc.promptImg)].filter(Boolean).join(', ')+(n?'\nNegative prompt: '+n:'');
+}
+function imgRequest(sc,g){
+  g=g||curGen();const P=S.progetto,L=sc.luogo&&S.mondo[sc.luogo];
+  const pres=(sc.presenti||[]).map(pr=>{const p=S.personaggi[pr.pid];return p?'- '+pName(p.id)+(tx(p.aspetto)?': '+flat(p.aspetto):''):null;}).filter(Boolean);
+  const ogg=(sc.elementi||[]).map(e=>S.mondo[e]).filter(Boolean).map(m=>'- '+mName(m.id)+(tx(m.descrizione)?': '+short(m.descrizione,160):''));
+  const rules=g==='nb'?[
+    'Write the scene description for an image prompt for Nano Banana (Google Gemini image model).','Rules:',
+    '- Output only the description: 2 to 4 sentences of natural, concrete English, as one paragraph. Nothing else.',
+    '- Describe a general illustration of the scene, seen from outside: everyone and everything present, what they are doing, the setting, lighting and time of day, and the mood.',
+    '- Show every character and every object listed in the scene data.',
+    '- Do not describe the drawing style or medium: it is added separately'+(tx(P.stileNB)?' ('+flat(P.stileNB)+')':'')+'.',
+    '- Describe only what should be visible, in positive terms: do not write "no" or "without".',
+    '- No character names: describe each character by their appearance. Convey the mood through light, posture and atmosphere.',
+    '- Use a framing wide enough to show all of them.'
+  ]:[
+    'Write the scene-specific part of a Stable Diffusion XL prompt.','Rules:',
+    '- Output only comma-separated English keywords, 10 to 25 words, on a single line. Nothing else.',
+    '- Describe a general illustration of the scene, seen from outside: who is there and what they do, setting, objects, light and time of day, plus 2 or 3 mood keywords.',
+    '- Include every character and every object listed in the scene data.',
+    '- Do not add style or medium words: the style is added separately'+(tx(P.stileImg)?' ('+flat(P.stileImg)+')':'')+'.',
+    '- No character names: describe each character by their appearance. No sentences, no quotes.',
+    '- Use a framing wide enough to show all of them.'
+  ];
+  return lines([...rules,
+    '','Scene data (Italian):',fld('Titolo',sc.titolo),fld('In breve',sc.breve),fld('Svolgimento',sc.svolgimento),fld('Quando',sc.quando),fld('Ambiente',sc.ambiente),
+    L?fld('Luogo',tx(L.nome)+(tx(L.descrizione)?': '+tx(L.descrizione):'')+(tx(L.sensoriale)?'. '+tx(L.sensoriale):'')):null,
+    pres.length?'Personaggi presenti:\n'+pres.join('\n'):null,ogg.length?'Oggetti in scena:\n'+ogg.join('\n'):null,fld('Genere del romanzo',P.genere)]);
+}
+async function copyText(t,ok){
+  try{await navigator.clipboard.writeText(t);flash(ok);return true;}catch(e){}
+  try{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;left:-9999px';document.body.appendChild(a);a.select();const r=document.execCommand('copy');a.remove();if(r){flash(ok);return true;}}catch(e){}
+  flash('Copia non riuscita: seleziona il testo a mano');return false;
+}
+async function imgGenerate(id){
+  const sc=S.scene[id],g=curGen();if(!sc||!store.sample||ui.genBusy)return;
+  ui.genBusy=id;requestRender();
+  try{
+    const r=await store.sample(imgRequest(sc,g),{modelTier:'quick'});
+    const raw=tx(r&&r.text);
+    let t=g==='nb'?raw.replace(/\s*\n+\s*/g,' '):(raw.split('\n').map(x=>x.trim()).filter(Boolean)[0]||'');
+    t=t.replace(/^[\s"'`*]+|[\s"'`*]+$/g,'');if(g!=='nb')t=t.replace(/\.$/,'');
+    if(!t)throw {code:'empty'};
+    const cur=S.scene[id];if(cur){cur[GEN[g].f]=t;store.touch('scene',id);}
+    flash(ui.tab==='bacheca'?'Prompt generato: premi «Prompt» per copiarlo':'Prompt generato');
+  }catch(e){
+    const c=e&&e.code;if(c==='not_granted')store.sample=null;
+    flash(c==='not_granted'?'Permesso a Claude non concesso':c==='rate_limited'?'Troppe richieste: riprova tra poco':'Generazione non riuscita');
+  }finally{ui.genBusy=null;requestRender();}
+}
+function imgTarget(){if(ui.tab==='bacheca'||(ui.tab==='scene'&&!capSel()))return ui.sel.scene&&S.scene[ui.sel.scene]?ui.sel.scene:null;return null;}
+function toThumb(file){return new Promise((res,rej)=>{
+  const url=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{try{const k=Math.min(1,512/Math.max(img.naturalWidth,img.naturalHeight)),w=Math.max(1,Math.round(img.naturalWidth*k)),h=Math.max(1,Math.round(img.naturalHeight*k));
+    const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.imageSmoothingQuality='high';x.drawImage(img,0,0,w,h);
+    URL.revokeObjectURL(url);res({data:c.toDataURL('image/jpeg',0.85),w,h});}catch(e){URL.revokeObjectURL(url);rej(e);}};
+  img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('formato non leggibile'));};img.src=url;});}
+async function setImage(id,file){
+  if(!S.scene[id])return;if(!file||!/^image\//.test(file.type)){flash('Non è un\'immagine');return;}
+  try{
+    const t=await toThumb(file);
+    if(S.immagini[id]){const old=trashEntity('immagini',id);ui.undo=ui.undo.filter(x=>x!==old);}
+    S.immagini[id]={id,data:t.data,w:t.w,h:t.h,creato:now()};store.touch('immagini',id);
+    requestRender();flash('Immagine aggiunta ('+nf(Math.round(t.data.length*0.75/1024))+' KB)');
+  }catch(e){flash('Immagine non leggibile');}
+}
+function imgView(id){const im=S.immagini[id];if(!im)return;$('#lbImg').src=im.data;$('#lb').hidden=false;}
+/* immagini in locale: memoria grande del browser, una voce per immagine */
+async function idbDel(k){const d=await idb();return new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').delete(k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error);});}
+async function idbImgKeys(){const d=await idb();return new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').getAllKeys(IDBKeyRange.bound('img:','img:\uffff'));q.onsuccess=()=>res(q.result||[]);q.onerror=()=>rej(q.error);});}
+function imgPersist(id){const r=S.immagini[id];(r?idbSet('img:'+id,r):idbDel('img:'+id)).catch(()=>{if(!(bf.handle&&bf.perm==='granted'))banner('Non riesco a salvare le immagini in questo browser.');});bfSoon();}
+async function imgLoadAll(){try{const ks=await idbImgKeys();for(const k of ks){const r=await idbGet(k);if(r&&r.id)S.immagini[r.id]=r;}}catch(e){}}
+async function imgSyncAll(){try{const ks=await idbImgKeys();for(const k of ks)if(!S.immagini[k.slice(4)])await idbDel(k);for(const r of Object.values(S.immagini))await idbSet('img:'+r.id,r);}catch(e){banner('Non riesco a salvare le immagini in questo browser.');}}
+
+/* --- bacheca --- */
+const WALL_KEY='officina-romanzo:bacheca';
+const WALL_LAB={immagini:'Immagini',stato:'Stato',pov:'POV',personaggi:'Personaggi',oggetti:'Oggetti',luogo:'Luogo',quando:'Quando',parole:'Parole'};
+function viewBacheca(){
+  const fl=flow(),W=ui.wall;
+  let h=`<div class="wall-bar"><h2 class="ph" style="margin:0">Bacheca</h2><span class="hint" style="margin:0">Frecce · Invio scrive · Tab titolo/in breve · E apre · Canc elimina · Ctrl+Z annulla · Ctrl+Invio nuova scena · Ctrl+V immagine · trascina</span><span class="spacer"></span>
+    <div class="togs">${Object.keys(WALL_LAB).map(k=>`<label><input type="checkbox" id="wall-${k}" data-wall="${k}"${W[k]?' checked':''}>${WALL_LAB[k]}</label>`).join('')}</div>
+    <button class="btn sm pri" data-act="wallNew" title="Aggiunge una scena dopo il foglietto selezionato, o in fondo (Ctrl+Invio)">+ Scena</button></div>`;
+  if(!fl.items.length)return `<div class="v1"><div class="col">${h}<div class="empty">${ui.loading?'Caricamento dati':'Nessuna scena. Creane una con «+ Scena» o Ctrl+Invio.'}</div></div></div>`;
+  h+='<div class="wall" id="wall">';
+  fl.items.forEach(x=>{
+    if(x.k==='capitoli'){const c=fl.chaps.find(c=>c.id===x.r.id),ws=c.scene.reduce((a,id)=>a+(Number(S.scene[id].parole)||0),0);
+      h+=`<div class="wall-chap" data-wd="capitoli:${esc(c.id)}" data-dbl="capitoli:${esc(c.id)}" tabindex="0" title="Doppio clic per modificare il capitolo"><span>Cap. ${c.n}${tx(c.titolo)?' · '+esc(c.titolo):''}</span><span>${c.scene.length} scene${ws?' · '+nf(ws)+' parole':''}</span></div>`;return;}
+    const sc=x.r,r=fl.res[sc.id],st=sc.stato||'idea',meta=[];
+    if(W.stato)meta.push(`<span class="chip st-${esc(st)}">${esc(st)}</span>`);
+    if(W.pov&&sc.pov)meta.push(`<div class="cs-m"><span class="cs-k">POV</span><b>${esc(pName(sc.pov))}</b></div>`);
+    if(W.personaggi){const ps=(sc.presenti||[]).filter(p=>p.pid!==sc.pov||!W.pov).map(p=>esc(pName(p.pid)));if(ps.length)meta.push(`<div class="cs-m"><span class="cs-k">Con</span>${ps.join(', ')}</div>`);}
+    if(W.oggetti){const os=(sc.elementi||[]).filter(e=>S.mondo[e]).map(e=>esc(mName(e)));if(os.length)meta.push(`<div class="cs-m"><span class="cs-k">Oggetti</span>${os.join(', ')}</div>`);}
+    if(W.luogo&&sc.luogo)meta.push(`<div class="cs-m"><span class="cs-k">Luogo</span>${esc(mName(sc.luogo))}</div>`);
+    if(W.quando&&tx(sc.quando))meta.push(`<div class="cs-m"><span class="cs-k">Quando</span>${esc(sc.quando)}</div>`);
+    if(W.parole&&(Number(sc.parole)||Number(sc.lunghezza)))meta.push(`<div class="cs-m"><span class="cs-k">Parole</span>${Number(sc.parole)?nf(sc.parole):'0'}${Number(sc.lunghezza)?' / '+nf(sc.lunghezza):''}</div>`);
+    const im=W.immagini&&S.immagini[sc.id]&&/^data:image\/(jpeg|png|webp);base64,/.test(S.immagini[sc.id].data)?S.immagini[sc.id]:null;
+    h+=`<div class="cs" style="--st:var(--s-${esc(st)})" data-wd="scene:${esc(sc.id)}" data-dbl="scene:${esc(sc.id)}" data-act="wallSel" data-id="${esc(sc.id)}" tabindex="0" aria-current="${sc.id===ui.sel.scene}" title="Doppio clic o E per aprire la scena · Ctrl+V incolla un'immagine">
+      <div class="cs-tools"><button class="cs-tb" data-act="imgPrompt" data-id="${esc(sc.id)}" title="${tx(sc[GEN[curGen()].f])?GEN[curGen()].copy:'Prompt '+GEN[curGen()].lab+' ancora da fare'}">${ui.genBusy===sc.id?'Genero…':tx(sc[GEN[curGen()].f])?'Prompt '+GEN[curGen()].lab:store.sample?'Genera prompt':'Scrivi prompt'}</button></div>
+      ${im?`<div class="cs-img"><img src="${im.data}" alt="" draggable="false" data-act="imgView" data-id="${esc(sc.id)}"><button class="cs-x" data-act="imgDel" data-id="${esc(sc.id)}" title="Togli l'immagine (va nel cestino)" aria-label="Togli l'immagine">×</button></div>`:''}
+      <div class="cs-h">${r.lab?`<span class="lab">${r.lab}</span>`:''}${sc.flashback?`<span class="svolta fb" title="Flashback${tx(sc.quando)?': '+esc(tx(sc.quando)):''}">flashback</span>`:''}${tx(sc.situazione)?`<span class="svolta" title="Svolta: ${esc(tx(sc.situazione))}">svolta</span>`:''}<input class="cs-t" id="${FID('scene',sc.id,'titolo')}-w" ${DA('scene',sc.id,'titolo')} value="${esc(sc.titolo)}" placeholder="Titolo" aria-label="Titolo della scena"></div>
+      <textarea class="cs-bt" id="${FID('scene',sc.id,'breve')}-w" ${DA('scene',sc.id,'breve')} rows="2" placeholder="In breve…" aria-label="In breve">${esc(sc.breve)}</textarea>${meta.join('')}</div>`;
+  });
+  return `<div class="v1"><div class="col" data-scroll="wall">${h}</div></div></div>`;
+}
+const CARDS=()=>ui.tab==='scaletta'?'#sctable tr[data-id]':'#wall .cs[data-id]';
+const cardOf=t=>t&&t.closest?t.closest('.cs[data-id],#sctable tr[data-id]'):null;
+const isField=t=>!!t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA');
+const isCardField=t=>isField(t)&&!!cardOf(t)&&(t.classList.contains('cs-t')||t.classList.contains('cs-bt')||t.classList.contains('sc-in'));
+function cardEl(id){return document.querySelector(CARDS().replace('[data-id]',`[data-id="${CSS.escape(id)}"]`));}
+function focusCard(id){const c=cardEl(id);if(!c)return;c.focus({preventScroll:true});c.scrollIntoView({block:'nearest'});selectCard(c);}
+function editCard(id,which){const c=cardEl(id);if(!c)return;const f=c.querySelector(which==='b'?'.cs-bt,textarea.sc-in':'.cs-t,input.sc-in');if(!f)return;f.focus();const n=f.value.length;try{f.setSelectionRange(n,n);}catch(_){}c.scrollIntoView({block:'nearest'});}
+/* una scena creata da tastiera e lasciata vuota (senza titolo né in breve) sparisce */
+function dropFresh(){
+  const id=ui.fresh;ui.fresh=null;if(!id)return false;const s=S.scene[id];if(!s||tx(s.titolo)||tx(s.breve))return false;
+  const keys=sortedScenes().map(x=>x.id),i=keys.indexOf(id),prev=keys[i-1]||keys[i+1]||null;
+  store.removeDoc('scene',id);if(ui.sel.scene===id)ui.sel.scene=prev;return true;
+}
+function wallAdd(){
+  if(ui.tab==='scaletta'&&ui.scView!=='attive'){ui.scView='attive';render();}
+  dropFresh();
+  const it=itemKeys(),sel=ui.sel.scene&&S.scene[ui.sel.scene]?keyOf('scene',ui.sel.scene):null;
+  const id=uid('s');S.scene[id]={id,titolo:'',breve:'',stato:'idea',presenti:[],elementi:[],creato:now()};
+  placeAt(keyOf('scene',id),sel?it.indexOf(sel)+1:it.length);
+  ui.sel.scene=id;ui.sel.capitolo=null;ui.fresh=id;render();editCard(id,'t');
+}
+function exitEdit(el){
+  const c=cardOf(el),id=c&&c.dataset.id;
+  if(id&&id===ui.fresh&&dropFresh()){el.blur();render();if(ui.sel.scene)focusCard(ui.sel.scene);return;}
+  if(id===ui.fresh)ui.fresh=null;
+  el.blur();if(pendingRender)render();if(id)focusCard(id);
+}
+function wallNeighbor(cur,key){
+  const cards=[...document.querySelectorAll(CARDS())];if(!cards.length)return null;
+  const i=cards.findIndex(c=>c.dataset.id===cur);if(i<0)return cards[0].dataset.id;
+  if(key==='ArrowLeft')return i>0?cards[i-1].dataset.id:null;
+  if(key==='ArrowRight')return i<cards.length-1?cards[i+1].dataset.id:null;
+  const r=cards[i].getBoundingClientRect(),cx=r.left+r.width/2,down=key==='ArrowDown';let best=null,bs=Infinity;
+  cards.forEach((c,j)=>{if(j===i)return;const q=c.getBoundingClientRect(),dy=down?q.top-r.bottom:r.top-q.bottom;if(dy<-2)return;const sc=dy*4+Math.abs(q.left+q.width/2-cx);if(sc<bs){bs=sc;best=c;}});
+  return best?best.dataset.id:null;
+}
+/* trascinamento della bacheca: il foglietto segue il mouse, gli altri fanno spazio */
+const wd={el:null,key:'',ph:null,fl:null,dx:0,dy:0,sx:0,sy:0,on:false};
+function wdStart(e){
+  const el=wd.el,r=el.getBoundingClientRect(),isRow=el.tagName==='TR';wd.on=true;wd.dx=e.clientX-r.left;wd.dy=e.clientY-r.top;
+  if(isField(document.activeElement))document.activeElement.blur();
+  let f;
+  if(isRow){f=document.createElement('div');f.className='wd-float wd-row';f.textContent=el.dataset.lab||'';}
+  else{f=el.cloneNode(true);const src=el.querySelectorAll('input,textarea'),dst=f.querySelectorAll('input,textarea');src.forEach((x,i)=>{if(dst[i]){dst[i].value=x.value;dst[i].removeAttribute('id');}});f.classList.add('wd-float');}
+  f.style.width=r.width+'px';f.style.height=r.height+'px';document.body.appendChild(f);wd.fl=f;
+  let ph;
+  if(isRow){ph=document.createElement('tr');ph.className='row-ph';const td=document.createElement('td');td.colSpan=document.querySelectorAll('#sctable thead th').length||9;td.style.height=r.height+'px';ph.appendChild(td);}
+  else{ph=document.createElement('div');ph.className='wall-ph'+(el.classList.contains('wall-chap')?' chap':'');ph.style.height=r.height+'px';if(!el.classList.contains('wall-chap'))ph.style.width=r.width+'px';}
+  el.after(ph);el.hidden=true;wd.ph=ph;document.body.classList.add('wd-on');
+}
+function wdMove(e){
+  wd.fl.style.left=(e.clientX-wd.dx)+'px';wd.fl.style.top=(e.clientY-wd.dy)+'px';
+  const box=wd.box;if(!box||!box.isConnected)return;
+  const col=box.closest('.col');if(col){const cr=col.getBoundingClientRect();if(e.clientY<cr.top+50)col.scrollTop-=16;else if(e.clientY>cr.bottom-50)col.scrollTop+=16;}
+  const under=document.elementFromPoint(e.clientX,e.clientY);let t=under&&under.closest?under.closest('[data-wd]'):null;if(t&&t.parentElement!==box)t=null;
+  if(t&&t!==wd.el){
+    const r=t.getBoundingClientRect(),vert=t.tagName==='TR'||t.classList.contains('wall-chap'),before=vert?e.clientY<r.top+r.height/2:e.clientX<r.left+r.width/2;
+    const ref=before?t:t.nextElementSibling;
+    if(ref!==wd.ph&&wd.ph.nextElementSibling!==ref)box.insertBefore(wd.ph,ref);
+  }else if(under&&!t&&(under===box||box.contains(under)||(col&&col.contains(under)))){
+    const vis=[...box.children].filter(c=>c!==wd.ph&&!c.hidden),last=vis[vis.length-1];
+    if(last){const lr=last.getBoundingClientRect();if((e.clientY>lr.bottom||(e.clientY>lr.top&&e.clientX>lr.right))&&box.lastElementChild!==wd.ph)box.appendChild(wd.ph);}
+  }
+}
+let wdEndAt=0;
+function wdEnd(commit){wdEndAt=Date.now();
+  const box=wd.box,key=wd.key,wasWall=!!(box&&box.id==='wall');document.body.classList.remove('wd-on');if(wd.fl)wd.fl.remove();
+  if(commit&&box&&wd.ph&&wd.ph.parentNode===box){
+    const seq=[...box.children].filter(c=>c===wd.ph||(c.dataset.wd&&c!==wd.el)).map(c=>c===wd.ph?'#':c.dataset.wd),ins=seq.indexOf('#');
+    if(ins>=0&&itemKeys().indexOf(key)!==ins)placeAt(key,ins);
+  }
+  if(wd.ph)wd.ph.remove();if(wd.el)wd.el.hidden=false;
+  wd.on=false;wd.fl=null;wd.ph=null;wd.el=null;wd.box=null;render();
+  const [c,id]=splitKey(key);if(c==='scene'&&wasWall)focusCard(id);
+}
+document.addEventListener('pointerdown',e=>{
+  if(e.button!==0||wd.on||!e.target.closest)return;let t=null;
+  if(ui.tab==='bacheca'){t=e.target.closest('#wall [data-wd]');if(!t||e.target.closest('input,textarea,select,button,label'))return;}
+  else if(ui.tab==='scaletta'){const h=e.target.closest('#sctable .sc-h');if(!h)return;t=h.closest('tr[data-wd]');if(t)e.preventDefault();}
+  if(!t)return;wd.el=t;wd.box=t.parentElement;wd.key=t.dataset.wd;wd.sx=e.clientX;wd.sy=e.clientY;
+});
+document.addEventListener('pointermove',e=>{if(!wd.el)return;if(!wd.on){if(Math.hypot(e.clientX-wd.sx,e.clientY-wd.sy)<6)return;wdStart(e);}wdMove(e);});
+document.addEventListener('pointerup',()=>{if(!wd.el)return;if(wd.on)wdEnd(true);else{wd.el=null;wd.box=null;}});
+function selectCard(c){if(!c||c.getAttribute('aria-current')==='true')return;ui.sel.scene=c.dataset.id;ui.sel.capitolo=null;document.querySelectorAll('.cs[aria-current="true"],#sctable tr[aria-current="true"]').forEach(x=>x.setAttribute('aria-current','false'));c.setAttribute('aria-current','true');}
+function openKey(k){const [c,id]=splitKey(k);ui.tab='scene';if(c==='capitoli'){ui.sel.capitolo=id;ui.creating=null;ui.resetScroll=true;render();}else selScene(id);}
+
+/* --- scaletta --- */
+const SC_KEY='officina-romanzo:scaletta-col',SC_W0=[26,52,220,340,90,120,170,170,78,72];
+function scW(){const w=lsGet(SC_KEY,null);return Array.isArray(w)&&w.length===SC_W0.length?w.map((x,i)=>Number(x)>=30?Number(x):SC_W0[i]):SC_W0.slice();}
+function scApplyW(W){const t=document.getElementById('sctable');if(!t)return;const cs=t.querySelectorAll('colgroup col');W.forEach((w,i)=>{if(cs[i])cs[i].style.width=w+'px';});t.style.width=W.reduce((a,b)=>a+b,0)+'px';}
+let rz=null;
+document.addEventListener('pointerdown',e=>{const g=e.target.closest&&e.target.closest('#sctable .col-rz');if(!g)return;e.preventDefault();e.stopPropagation();
+  const i=+g.dataset.ci,W=scW(),th=g.parentElement;W[i]=Math.round(th.getBoundingClientRect().width);rz={i,W,x:e.clientX,w0:W[i],g};g.classList.add('on');document.body.classList.add('rz');try{g.setPointerCapture(e.pointerId);}catch(_){}},true);
+document.addEventListener('pointermove',e=>{if(!rz)return;rz.W[rz.i]=Math.max(36,Math.round(rz.w0+e.clientX-rz.x));scApplyW(rz.W);});
+function rzEnd(){if(!rz)return;rz.g.classList.remove('on');document.body.classList.remove('rz');lsSet(SC_KEY,rz.W);rz=null;wdEndAt=Date.now();}
+document.addEventListener('pointerup',rzEnd);document.addEventListener('pointercancel',rzEnd);
+document.addEventListener('dblclick',e=>{const g=e.target.closest&&e.target.closest('#sctable .col-rz');if(!g)return;e.preventDefault();const i=+g.dataset.ci,W=scW();W[i]=SC_W0[i];lsSet(SC_KEY,W);scApplyW(W);},true);
+function askTag(k,n){return ui.confirm===k?`<span class="tag ask">Togli ${esc(n)}?<button class="yes" data-act="do" data-k="${esc(k)}">Sì</button><button data-act="cancelAsk">No</button></span>`:`<span class="tag">${esc(n)}<button title="Togli" aria-label="Togli ${esc(n)}" data-act="ask" data-k="${esc(k)}">×</button></span>`;}
+function scSel(sc,f,kind,opts){
+  if(isCreating('scene',sc.id,f))return `<div class="sc-tags">${newIn(kind)}</div>`;
+  const v=sc[f]||'';
+  return `<select class="sc-sel${v?'':' vuoto'}" id="${FID('scene',sc.id,f)}-s" ${DA('scene',sc.id,f)} data-kind="${kind}" aria-label="${f==='pov'?'Punto di vista':'Luogo'}"><option value=""${v?' hidden':''}>${f==='pov'?'+ POV':'+ Luogo'}</option>${opts.map(([k,l])=>`<option value="${esc(k)}"${k===v?' selected':''}>${esc(l)}</option>`).join('')}<option value="__new__">${NEW_LAB[kind]}</option>${v?'<option value="">Nessuno</option>':''}</select>`;}
+function scTags(items,act,scId){return items.map(([v,n])=>askTag(`tag:${scId}:${act==='chipRem'?'el':'pres'}:${v}`,n)).join('');}
+function scPresCell(sc){
+  if(isCreating('scene',sc.id,'__pres'))return `<div class="sc-tags">${newIn('personaggi')}</div>`;
+  const has=(sc.presenti||[]).map(p=>p.pid),left=persOpts().filter(([k])=>!has.includes(k));
+  return `<div class="sc-tags">${scTags(orderedPres(sc).map(p=>[p.pid,pName(p.pid)]),'pres',sc.id)}<select class="sc-add" data-addpres-sc="${esc(sc.id)}" aria-label="Aggiungi personaggio"><option value="">+</option>${left.map(([k,l])=>`<option value="${esc(k)}">${esc(l)}</option>`).join('')}<option value="__new__">${NEW_LAB.personaggi}</option></select></div>`;
+}
+function scElCell(sc){
+  if(isCreating('scene',sc.id,'elementi'))return `<div class="sc-tags">${newIn('mondo')}</div>`;
+  const v=sc.elementi||[],left=mondoOpts(m=>m.tipo!=='luogo').filter(([k])=>!v.includes(k));
+  return `<div class="sc-tags">${scTags(v.map(x=>[x,mName(x)]),'chipRem',sc.id)}<select class="sc-add" data-add="scene|${esc(sc.id)}|elementi" data-kind="mondo" aria-label="Aggiungi oggetto"><option value="">+</option>${left.map(([k,l])=>`<option value="${esc(k)}">${esc(l)}</option>`).join('')}<option value="__new__">${NEW_LAB.mondo}</option></select></div>`;
+}
+function scTrashList(){return Object.values(S.cestino).filter(t=>(t.coll==='scene'||t.coll==='capitoli')&&t.rec).sort((a,b)=>tx(b.quando).localeCompare(tx(a.quando)));}
+function scTrashView(fl,TR){
+  if(!TR.length)return '<div class="empty">Nessuna scena cancellata.</div>';
+  const where=rec=>{const pos=Number(rec.pos);if(!isFinite(pos))return '';const prev=fl.items.filter(x=>Number(x.r.pos)<pos).pop();if(!prev)return 'all\'inizio';
+    if(prev.k==='capitoli'){const c=fl.chaps.find(c=>c.id===prev.r.id);return 'dopo Capitolo '+c.n+(tx(c.titolo)?' · '+esc(c.titolo):'');}return 'dopo '+esc(sceneName(fl,prev.r));};
+  let h='<div class="tblw"><table id="sctrash"><thead><tr><th>Tipo</th><th>Titolo</th><th>In breve</th><th>Personaggi</th><th>Oggetti</th><th>Era</th><th>Cancellata il</th><th></th></tr></thead><tbody>';
+  TR.forEach(t=>{const r=t.rec,isC=t.coll==='capitoli';
+    h+=`<tr><td class="hint" style="margin:0">${isC?'Capitolo':'Scena'}</td><td><b style="font-family:var(--f-book)">${esc(tx(r.titolo)||'senza titolo')}</b></td><td class="r">${isC?'':esc(short(r.breve,200))}</td>
+      <td class="r">${isC?'':esc((r.presenti||[]).map(p=>pName(p.pid)).join(', '))}</td><td class="r">${isC?'':esc((r.elementi||[]).map(mName).join(', '))}</td>
+      <td class="r">${where(r)}</td><td style="white-space:nowrap">${fmtDate(t.quando)}</td>
+      <td><div class="row" style="justify-content:flex-end;flex-wrap:nowrap"><button class="btn sm" data-act="restore" data-id="${esc(t.id)}">Ripristina</button>${confirmBtn('purge:'+t.id,'Elimina per sempre','Conferma: elimina per sempre')}</div></td></tr>`;});
+  return h+'</tbody></table></div>';
+}
+function viewScaletta(){
+  const fl=flow(),P=S.progetto,tot=fl.list.reduce((a,s)=>a+(Number(s.parole)||0),0),obj=Number(P.obiettivoParole)||0;
+  const byStato=STATI.map(s=>[s,fl.list.filter(x=>(x.stato||'idea')===s).length]);
+  const pov={};fl.list.forEach(s=>{if(s.pov)pov[s.pov]=(pov[s.pov]||0)+1;});
+  let h=`<div class="sum"><div class="kv"><span class="k">Parole</span><span class="v">${nf(tot)}${obj?' / '+nf(obj):''}</span>${obj?`<div class="bar"><i style="width:${Math.min(100,tot/obj*100).toFixed(1)}%"></i></div>`:''}</div>
+    <div class="kv"><span class="k">Scene</span><span class="v">${nf(fl.list.length)}</span></div>
+    <div class="kv"><span class="k">Per stato</span><span class="row" style="margin-top:4px">${byStato.map(([s,n])=>`<span class="chip st-${s}">${s} ${n}</span>`).join('')}</span></div>
+    <div class="kv"><span class="k">Scene per POV</span><span class="row" style="margin-top:4px">${Object.keys(pov).length?Object.entries(pov).sort((a,b)=>b[1]-a[1]).map(([p,n])=>`<span class="tag" style="padding-right:9px">${esc(pName(p))} ${n}</span>`).join(''):'<span class="hint">nessuno</span>'}</span></div></div>`;
+  const TR=scTrashList(),cv=ui.scView==='cancellate';
+  h+=`<div class="wall-bar"><div class="seg" role="group" aria-label="Quali scene mostrare"><button data-act="scView" data-k="attive" aria-pressed="${!cv}">Attive · ${fl.list.length}</button><button data-act="scView" data-k="cancellate" aria-pressed="${cv}">Cancellate · ${TR.length}</button></div>
+    <span class="hint" style="margin:0">${cv?'Ripristina rimette la scena al suo posto, con i suoi collegamenti. Elimina per sempre chiede conferma.':'Frecce · Invio scrive · Tab titolo/in breve · E apre · Canc elimina · Ctrl+Z annulla · Ctrl+Invio nuova scena · trascina da ⠿'}</span><span class="spacer"></span>${cv?'':'<button class="btn sm pri" data-act="wallNew" title="Aggiunge una scena dopo la riga selezionata, o in fondo (Ctrl+Invio)">+ Scena</button>'}</div>`;
+  if(cv)return `<div class="v1"><div class="col" data-scroll="sc">${h}${scTrashView(fl,TR)}</div></div>`;
+  if(!fl.list.length)return `<div class="v1"><div class="col" data-scroll="sc">${h}<div class="empty">${ui.loading?'Caricamento dati':'Nessuna scena. Creane una con «+ Scena» o Ctrl+Invio.'}</div></div></div>`;
+  {const W=scW(),hd=['','Sc.','Titolo','In breve','POV','Luogo','Personaggi','Oggetti','Stato','Parole'];
+  h+=`<div class="tblw"><table id="sctable" style="width:${W.reduce((a,b)=>a+b,0)}px"><colgroup>${W.map(w=>`<col style="width:${w}px">`).join('')}</colgroup><thead><tr>${hd.map((t,i)=>`<th${i===9?' class="num"':''}${i===0?' aria-label="Sposta"':''}>${t}${i>0?`<span class="col-rz" data-ci="${i}" title="Trascina per cambiare la larghezza. Doppio clic: larghezza iniziale"></span>`:''}</th>`).join('')}</tr></thead><tbody>`;}
+  const words=ids=>ids.reduce((a,id)=>a+(Number(S.scene[id].parole)||0),0);
+  const pre=fl.list.filter(s=>!fl.res[s.id].chap).map(s=>s.id);
+  if(pre.length)h+=`<tr class="ch"><td></td><td colspan="8"><div class="row"><b>Senza capitolo</b><span class="sc-n">${pre.length} scene</span></div></td><td class="num">${nf(words(pre))}</td></tr>`;
+  fl.items.forEach(x=>{
+    if(x.k==='capitoli'){const ch=fl.chaps.find(c=>c.id===x.r.id);
+      h+=`<tr class="ch" tabindex="0" data-dbl="capitoli:${esc(ch.id)}" data-wd="capitoli:${esc(ch.id)}" data-lab="${esc('Capitolo '+ch.n+(tx(ch.titolo)?' · '+ch.titolo:''))}"><td class="sc-h" title="Trascina per spostare il capitolo">⠿</td><td colspan="8"><div class="row"><b>Capitolo ${ch.n}</b><input id="${FID('capitoli',ch.id,'titolo')}" ${DA('capitoli',ch.id,'titolo')} value="${esc(S.capitoli[ch.id].titolo)}" placeholder="Titolo del capitolo" aria-label="Titolo del capitolo ${ch.n}"><span class="sc-n">${ch.scene.length} scene</span></div></td><td class="num">${nf(words(ch.scene))}</td></tr>`;return;}
+    const sc=x.r;
+    h+=`<tr data-wd="scene:${esc(sc.id)}" data-id="${esc(sc.id)}" data-act="wallSel" data-dbl="scene:${esc(sc.id)}" tabindex="0" aria-current="${sc.id===ui.sel.scene}" data-lab="${esc(sceneName(fl,sc))}"><td class="sc-h" title="Trascina per spostare la scena">⠿</td><td style="font-family:var(--f-mono);font-size:12px;color:var(--muted);white-space:nowrap">${fl.res[sc.id].lab}</td>
+      <td><div class="sct-w">${sc.flashback?`<span class="svolta fb" title="Flashback${tx(sc.quando)?': '+esc(tx(sc.quando)):''}">flashback</span>`:''}${tx(sc.situazione)?`<span class="svolta" title="Svolta: ${esc(tx(sc.situazione))}">svolta</span>`:''}<input class="sc-in" id="${FID('scene',sc.id,'titolo')}-s" ${DA('scene',sc.id,'titolo')} value="${esc(sc.titolo)}" placeholder="Titolo" aria-label="Titolo della scena"><button class="flab-b" data-act="goto" data-k="scene" data-id="${esc(sc.id)}" title="Apri la scena">Apri</button></div></td>
+      <td><textarea class="sc-in sc-ta" id="${FID('scene',sc.id,'breve')}-s" ${DA('scene',sc.id,'breve')} rows="1" placeholder="In breve…" aria-label="In breve">${esc(sc.breve)}</textarea></td>
+      <td>${scSel(sc,'pov','personaggi',persOpts())}</td><td>${scSel(sc,'luogo','luogo',mondoOpts(m=>m.tipo==='luogo'||m.id===sc.luogo))}</td><td>${scPresCell(sc)}</td><td>${scElCell(sc)}</td><td><span class="chip st-${esc(sc.stato||'idea')}">${esc(sc.stato||'idea')}</span></td>
+      <td class="num"><input class="sc-num" id="${FID('scene',sc.id,'parole')}-s" type="number" data-num inputmode="numeric" min="0" step="50" ${DA('scene',sc.id,'parole')} value="${esc(sc.parole??'')}" placeholder="0" aria-label="Parole scritte"${Number(sc.lunghezza)?` title="Previste: ${nf(sc.lunghezza)}"`:''}>${Number(sc.lunghezza)?`<div class="hint" style="margin:0">/ ${nf(sc.lunghezza)}</div>`:''}</td></tr>`;
+  });
+  return `<div class="v1"><div class="col" data-scroll="sc">${h}</tbody></table></div></div></div>`;
+}
+
+/* --- controlli --- */
+function viewControlli(){
+  const C=checks(),ord={err:0,warn:1,info:2},lab={err:'Errore',warn:'Attenzione',info:'Nota'};
+  C.sort((a,b)=>ord[a.lv]-ord[b.lv]);
+  let h=`<h2 class="ph">Controlli di continuità</h2><p class="hint">Riferimenti rotti, entrate da ricontrollare, uscite e riassunti mancanti, linee aperte, personaggi spariti da più di ${Number(S.progetto.assenzaMax)||8} scene (soglia in Progetto).</p>`;
+  if(!C.length)h+='<div class="empty">Nessun problema trovato.</div>';
+  h+=C.map(c=>`<div class="chk"><span class="lv ${c.lv}">${lab[c.lv]}</span><span class="tx">${esc(c.t)}</span>${c.go?`<button class="btn sm" data-act="goto" data-k="${c.go[0]}" data-id="${esc(c.go[1])}">Apri</button>`:''}</div>`).join('');
+  return `<div class="v1"><div class="col" data-scroll="ck">${h}</div></div>`;
+}
+
+/* --- progetto --- */
+function viewProgetto(){
+  const P=S.progetto,C='progetto',I='main';
+  return `<div class="v1"><div class="col" data-scroll="pj"><div style="max-width:900px">
+  <input class="titlein" id="${FID(C,I,'titolo')}" ${DA(C,I,'titolo')} value="${esc(P.titolo)}" placeholder="Titolo del romanzo" aria-label="Titolo del romanzo">
+  <h3 class="sec">Impostazioni narrative</h3>
+  <div class="grid2">${inp(C,I,'genere',P.genere,'Genere','Es. giallo costiero')}${inp(C,I,'narratore',P.narratore,'Narratore e punto di vista','Es. terza persona limitata, un POV per scena')}${inp(C,I,'tempo',P.tempo,'Tempo verbale','Passato remoto')}${inp(C,I,'registro',P.registro,'Registro','Asciutto, ironico, poetico')}${inp(C,I,'lingua',P.lingua,'Lingua','italiano')}${inp(C,I,'obiettivoParole',P.obiettivoParole,'Obiettivo parole del romanzo','80.000','number')}</div>
+  <div class="stack" style="margin-top:10px">
+  ${ta(C,I,'premessa',P.premessa,'Premessa (va nel prompt di stesura)','Due o tre righe sulla situazione di partenza, senza finale. Es. La gemella di Alice è scomparsa e tutti la stanno dimenticando. Alice è l\'unica a ricordarla.',2)}
+  ${ta(C,I,'sinossi',P.sinossi,'Sinossi (solo per te, non va nei prompt di stesura)','La storia intera in un paragrafo, finale compreso',4)}
+  ${ta(C,I,'stile',P.stile,'Regole di stile','Una regola per riga',4)}
+  ${ta(C,I,'voce',P.voce,'Paragrafo campione della voce','Un paragrafo scritto da te, nel tono del romanzo',4)}
+  ${ta(C,I,'istruzioni',P.istruzioni,'Istruzioni extra per l\'IA','Aggiunte in fondo al prompt di stesura, una per riga',3)}</div>
+  <h3 class="sec">Immagini</h3>
+  <div class="row" style="margin-bottom:8px"><span class="hint" style="margin:0">Generatore in uso, anche per il pulsante Prompt dei foglietti:</span>${genSeg()}</div>
+  <div class="grid2">
+  <div class="stack"><b class="hint" style="margin:0">SDXL</b>${ta(C,I,'stileImg',P.stileImg,'Stile · parole chiave in inglese, all\'inizio di ogni prompt','rough storyboard sketch, pencil, loose lines, grayscale',2,'mono')}
+  ${ta(C,I,'negImg',P.negImg,'Prompt negativo','color, photo, realistic, text, watermark, detailed shading',2,'mono')}</div>
+  <div class="stack"><b class="hint" style="margin:0">Nano Banana</b>${ta(C,I,'stileNB',P.stileNB,'Stile · una frase in inglese, all\'inizio di ogni prompt','A rough pencil storyboard sketch with loose lines, in grayscale',2,'mono')}
+  <p class="hint" style="margin:0">Nano Banana non usa un prompt negativo: lo stile e la descrizione dicono cosa vuoi vedere.</p></div></div>
+  <h3 class="sec">Prompt e controlli</h3>
+  <div class="grid2">${inp(C,I,'recapN',P.recapN??3,'Scene precedenti con riassunto completo','3','number')}${inp(C,I,'assenzaMax',P.assenzaMax??8,'Segnala personaggi assenti da più di (scene)','8','number')}</div>
+  </div></div></div>`;
+}
+
+/* --- dati --- */
+function viewDati(){
+  const im=ui.imp,cur=lastMod();
+  let impBox='';
+  if(ui.impErr)impBox=`<div class="note err">${esc(ui.impErr)}</div>`;
+  if(im){
+    const older=cur&&im.ultimaModifica&&im.ultimaModifica<cur;
+    impBox=`<div class="note ${older?'warn':'ok'}"><b>${esc(tx(im.progetto&&im.progetto.titolo)||'Senza titolo')}</b><br>
+      ${nf((im.scene||[]).length)} scene, ${nf((im.personaggi||[]).length)} personaggi, ${nf((im.mondo||[]).length)} elementi, ${nf((im.fili||[]).length)} linee.<br>
+      Ultima modifica nel file: ${fmtDate(im.ultimaModifica)} · qui: ${fmtDate(cur)}${older?'<br><b>Il file è più vecchio dei dati presenti qui.</b>':''}</div>
+      <div class="row" style="margin-top:8px">${confirmBtn('import','Sostituisci tutto con questo file','Conferma: sostituisci tutto','btn sm dng')}<button class="btn sm" data-act="impCancel">Annulla</button></div>`;
+  }
+  const fb=ui.fallback?`<div class="card" style="grid-column:1/-1"><h4>${esc(ui.fallback.name)}</h4><p class="hint">Il salvataggio diretto non è disponibile qui. Copia il testo e salvalo in un file con questo nome.</p><textarea id="fbText" class="mono" rows="8" readonly>${esc(ui.fallback.text)}</textarea><div class="row end"><button class="btn sm" data-act="fbClose">Chiudi</button><button class="btn sm pri" data-act="fbCopy">Copia</button></div></div>`:'';
+  return `<div class="v1"><div class="col" data-scroll="dt"><h2 class="ph">Dati</h2>
+  <p class="hint">${store.mode==='db'?'Ora lavori su Claude: i dati stanno nel database di questa pagina e Claude può leggerli e aggiornarli in chat.':(bf.handle?'Ora lavori in locale sul file '+esc(bf.handle.name)+'.':'Ora lavori in locale: i dati stanno nella memoria di questo browser.')} Per passare da Claude al file locale, o al contrario: <b>Esporta</b> da una parte, <b>Importa</b> dall'altra. Lavora in un posto alla volta.</p>
+  <div class="cards">${fb}
+   <div class="card"><h4>File del libro</h4>${bfCard()}</div>
+   <div class="card"><h4>Cestino · ${Object.keys(S.cestino).length}</h4>${trashCard()}</div>
+   <div class="card"><h4>Backup su file</h4>${bkCard()}</div>
+   <div class="card"><h4>Esporta</h4><p class="hint">Il backup è un file .md leggibile (progetto, personaggi, mondo, linee, scene) che contiene anche i dati per reimportarlo. Ultima modifica: ${fmtDate(cur)}</p><div class="row"><button class="btn pri" data-act="bkDl">Esporta backup (.md)</button><button class="btn" data-act="exportMd">Solo scaletta (.md)</button></div></div>
+   <div class="card"><h4>Importa</h4><p class="hint">Accetta i backup .md e i file .json esportati prima. Sostituisce tutti i dati, dopo una copia di sicurezza interna.</p>
+     <input type="file" id="impFile" accept=".md,.json,.txt,text/markdown,application/json,text/plain">
+     <textarea id="impText" class="mono" rows="3" placeholder="Oppure incolla qui il contenuto del file">${esc(ui.impText)}</textarea>
+     <div class="row"><button class="btn sm" data-act="impParse">Controlla</button></div>${impBox}</div>
+   <div class="card"><h4>Copia di sicurezza interna</h4><p class="hint">Copia dei dati presa prima dell'ultima importazione, svuotamento o ripristino. Ripristinarla scambia backup e dati attuali.</p><div class="row">${confirmBtn('restore','Ripristina backup','Conferma ripristino','btn sm dng')}</div></div>
+   <div class="card"><h4>Svuota</h4><p class="hint">Cancella tutto per iniziare un romanzo nuovo. Prima viene salvato un backup.</p><div class="row">${confirmBtn('wipe','Svuota tutto','Conferma: svuota','btn sm dng')}</div></div>
+  </div></div></div>`;
+}
+
+/* ---------- azioni ---------- */
+/* ---------- cestino ---------- */
+const TRASH_LAB={scene:'Scena',capitoli:'Capitolo',personaggi:'Personaggio',mondi:'Mondo',fili:'Linea',immagini:'Immagine'};
+function trashName(coll,r){if(coll==='immagini'){const sc=S.scene[r.id];return 'Immagine di «'+(tx(sc&&sc.titolo)||'scena senza titolo')+'»';}const lab=coll==='mondo'?(r.tipo==='luogo'?'Luogo':(r.tipo||'oggetto').replace(/^./,c=>c.toUpperCase())):TRASH_LAB[coll]||coll;const n=tx(r.titolo||r.nome);return lab+' «'+(n||'senza nome')+'»';}
+function trashEntity(coll,id){
+  const rec=getRec(coll,id);if(!rec||coll==='progetto'||coll==='cestino')return null;
+  const refs=[],T=(c,x)=>store.touch(c,x.id);
+  if(coll==='scene')Object.values(S.fili).forEach(f=>{let ch=false;['apertura','chiusura'].forEach(k=>{if(f[k]===id){refs.push({coll:'fili',id:f.id,op:'set',f:k,v:id});f[k]='';ch=true;}});if(ch)T('fili',f);});
+  if(coll==='personaggi'){
+    Object.values(S.scene).forEach(s=>{let ch=false;if(s.pov===id){refs.push({coll:'scene',id:s.id,op:'set',f:'pov',v:id});s.pov='';ch=true;}
+      (s.presenti||[]).forEach((p,i)=>{if(p.pid===id){refs.push({coll:'scene',id:s.id,op:'pres',v:clone(p),i});ch=true;}});
+      if(ch){s.presenti=(s.presenti||[]).filter(p=>p.pid!==id);T('scene',s);}});
+    Object.values(S.fili).forEach(f=>{if((f.personaggi||[]).includes(id)){refs.push({coll:'fili',id:f.id,op:'add',f:'personaggi',v:id});f.personaggi=f.personaggi.filter(x=>x!==id);T('fili',f);}});
+  }
+  if(coll==='mondo')Object.values(S.scene).forEach(s=>{let ch=false;if(s.luogo===id){refs.push({coll:'scene',id:s.id,op:'set',f:'luogo',v:id});s.luogo='';ch=true;}
+    if((s.elementi||[]).includes(id)){refs.push({coll:'scene',id:s.id,op:'add',f:'elementi',v:id});s.elementi=s.elementi.filter(x=>x!==id);ch=true;}if(ch)T('scene',s);});
+  if(coll==='mondi')Object.values(S.mondo).forEach(m=>{if(m.mondoId===id){refs.push({coll:'mondo',id:m.id,op:'set',f:'mondoId',v:id});m.mondoId='';T('mondo',m);}});
+  const tid=uid('t');S.cestino[tid]={id:tid,coll,rec:clone(rec),refs,quando:now(),nome:trashName(coll,rec)};store.touch('cestino',tid);
+  store.removeDoc(coll,id);ui.undo.push(tid);return tid;
+}
+function restoreTrash(tid){
+  const t=S.cestino[tid];if(!t)return null;const {coll,rec}=t;
+  if(!S[coll][rec.id]){S[coll][rec.id]=clone(rec);store.touch(coll,rec.id);}
+  (t.refs||[]).forEach(r=>{const x=getRec(r.coll,r.id);if(!x)return;
+    if(r.op==='set'){if(x[r.f])return;x[r.f]=r.v;}
+    else if(r.op==='add'){x[r.f]=x[r.f]||[];if(x[r.f].includes(r.v))return;x[r.f].push(r.v);}
+    else if(r.op==='pres'){x.presenti=x.presenti||[];if(x.presenti.some(p=>p.pid===r.v.pid))return;x.presenti.splice(Math.min(r.i,x.presenti.length),0,clone(r.v));}
+    store.touch(r.coll,r.id);});
+  store.removeDoc('cestino',tid);ui.undo=ui.undo.filter(x=>x!==tid);return t;
+}
+function undoLast(){
+  while(ui.undo.length){const tid=ui.undo.pop();if(!S.cestino[tid])continue;const t=restoreTrash(tid);selectRestored(t);render();if((ui.tab==='bacheca'||ui.tab==='scaletta')&&t.coll==='scene')focusCard(t.rec.id);flash(t.nome+' ripristinato');return;}
+  flash('Niente da annullare');
+}
+function selectRestored(t){if(!t)return;const id=t.rec.id;if(t.coll==='immagini'){ui.sel.scene=id;return;}
+  if(t.coll==='scene'){ui.sel.scene=id;ui.sel.capitolo=null;}else if(t.coll==='capitoli')ui.sel.capitolo=id;
+  else if(t.coll==='mondo')ui.sel[t.rec.tipo==='luogo'?'luoghi':'oggetti']=id;else ui.sel[t.coll]=id;}
+function deleteTarget(el){
+  if(el&&el.dataset&&el.dataset.wd&&el.dataset.wd.startsWith('capitoli:'))return el.dataset.wd;
+  if(ui.tab==='scaletta'&&ui.scView!=='attive')return null;
+  if(ui.tab==='bacheca'||ui.tab==='scaletta')return ui.sel.scene&&S.scene[ui.sel.scene]?keyOf('scene',ui.sel.scene):null;
+  if(ui.tab==='scene'){if(capSel())return keyOf('capitoli',ui.sel.capitolo);return ui.sel.scene&&S.scene[ui.sel.scene]?keyOf('scene',ui.sel.scene):null;}
+  const cfg=ENT[ui.tab];if(cfg){const id=ui.sel[ui.tab],r=id&&S[cfg.coll][id];if(r&&(!cfg.filter||cfg.filter(r)))return keyOf(cfg.coll,id);}
+  return null;
+}
+function trashKey(k){
+  const [c,id]=splitKey(k);let next=null;
+  if(c==='scene'||c==='capitoli'){const it=itemKeys(),i=it.indexOf(k);const sc=it.filter(x=>x.startsWith('scene:')&&x!==k),after=it.slice(i+1).find(x=>x.startsWith('scene:')),before=it.slice(0,i).reverse().find(x=>x.startsWith('scene:'));if(c==='scene')next=(after||before||'').slice(6)||null;}
+  else if(ENT[ui.tab]){const list=entRecs(ui.tab).sort((a,b)=>tx(a[ENT[ui.tab].nome]).localeCompare(tx(b[ENT[ui.tab].nome]))).map(r=>r.id),i=list.indexOf(id);next=list[i+1]||list[i-1]||null;}
+  const tid=trashEntity(c,id);if(!tid)return;const t=S.cestino[tid];
+  if(c==='scene')ui.sel.scene=next;else if(c==='capitoli')ui.sel.capitolo=null;else if(ENT[ui.tab])ui.sel[ui.tab]=next;
+  ui.confirm=null;ui.fresh=ui.fresh===id?null:ui.fresh;render();
+  if((ui.tab==='bacheca'||ui.tab==='scaletta')&&next)focusCard(next);
+  flashUndo(t.nome+' nel cestino',tid);
+}
+function trashCard(){
+  const T=Object.values(S.cestino).sort((a,b)=>tx(b.quando).localeCompare(tx(a.quando)));
+  if(!T.length)return '<p class="hint">Vuoto. Quello che elimini finisce qui e si può ripristinare.</p>';
+  return `<div class="trash">${T.map(t=>`<div class="trow"><span class="tx"><b>${esc(t.nome)}</b><br><small>${fmtDate(t.quando)}</small></span><button class="btn sm" data-act="restore" data-id="${esc(t.id)}">Ripristina</button>${confirmBtn('purge:'+t.id,'Elimina per sempre','Conferma')}</div>`).join('')}</div><div class="row end" style="margin-top:8px">${confirmBtn('purgeAll','Svuota cestino','Conferma: elimina tutto per sempre')}</div>`;
+}
+function selScene(id){ui.sel.scene=id;ui.sel.capitolo=null;ui.creating=null;ui.patchItems=null;ui.patchMsg='';ui.patch='';ui.resetScroll=true;ui.confirm=null;render();}
+function focusSoon(id){setTimeout(()=>{const e=document.getElementById(id);if(e)e.focus();},30);}
+function newScene(){
+  const sk=selKey(),it=itemKeys();
+  const id=uid('s');S.scene[id]={id,titolo:'',stato:'idea',presenti:[],elementi:[],creato:now()};
+  placeAt(keyOf('scene',id),sk?it.indexOf(sk)+1:it.length);
+  selScene(id);focusSoon(FID('scene',id,'titolo'));
+}
+function newCap(){
+  const sk=selKey(),it=itemKeys();
+  const id=uid('c');S.capitoli[id]={id,titolo:'',creato:now()};
+  placeAt(keyOf('capitoli',id),sk&&sk.startsWith('scene:')?it.indexOf(sk):it.length);
+  ui.sel.capitolo=id;ui.creating=null;ui.confirm=null;ui.resetScroll=true;render();focusSoon(FID('capitoli',id,'titolo'));
+}
+function move(dir){
+  const sk=selKey();if(!sk)return;const it=itemKeys(),i=it.indexOf(sk),j=i+dir;if(i<0||j<0||j>=it.length)return;
+  placeAt(sk,dir<0?i-1:i+1);render();
+}
+function createNew(){
+  const k=ui.creating,el=$('#newName');if(!k||!el)return;const name=tx(el.value);if(!name){el.focus();return;}
+  const id=uid(k.kind==='scene'?'s':k.kind==='personaggi'?'p':k.kind==='mondi'?'w':'m');let coll,rec;
+  if(k.kind==='scene'){coll='scene';rec={id,titolo:name,stato:'idea',presenti:[],elementi:[],pos:endPos(),creato:now()};}
+  else if(k.kind==='personaggi'){coll='personaggi';rec={id,nome:name,creato:now()};}
+  else if(k.kind==='mondi'){coll='mondi';rec={id,nome:name,creato:now()};}
+  else{coll='mondo';rec={id,nome:name,tipo:k.kind==='luogo'?'luogo':'oggetto',mondoId:k.kind==='luogo'?defaultWorld():'',creato:now()};}
+  S[coll][id]=rec;store.touch(coll,id);
+  const t=getRec(k.coll,k.id);
+  if(t){if(k.mode==='pres')ensurePres(t,id);else if(k.mode==='multi')t[k.f]=[...(t[k.f]||[]),id];else{t[k.f]=id;if(k.coll==='scene'&&k.f==='pov')ensurePres(t,id);}store.touch(k.coll,k.id);}
+  ui.creating=null;render();flash('Creato «'+name+'»'+(coll==='mondo'?' come '+rec.tipo:coll==='mondi'?' come mondo':''));
+}
+function run(k){
+  ui.confirm=null;
+  const [act,...rest]=k.split(':');
+  if(act==='bfOpen'){bfOpen();return;}
+  if(act==='bfNew'){bfNew();return;}
+  if(act==='tag'){const [scId,kind,v]=rest,t=S.scene[scId];if(!t)return;if(kind==='pres')t.presenti=(t.presenti||[]).filter(p=>p.pid!==v);else t.elementi=(t.elementi||[]).filter(x=>x!==v);store.touch('scene',scId);render();return;}
+  if(act==='purge'){const t=S.cestino[rest[0]];if(t&&t.coll==='scene'&&S.immagini[t.rec.id])store.removeDoc('immagini',t.rec.id);store.removeDoc('cestino',rest[0]);ui.undo=ui.undo.filter(x=>x!==rest[0]);render();flash('Eliminato per sempre');return;}
+  if(act==='purgeAll'){Object.values(S.cestino).forEach(t=>{if(t.coll==='scene'&&S.immagini[t.rec.id])store.removeDoc('immagini',t.rec.id);store.removeDoc('cestino',t.id);});ui.undo=[];render();flash('Cestino svuotato');return;}
+  if(act==='delCap'){store.removeDoc('capitoli',rest[0]);ui.sel.capitolo=null;render();flash('Capitolo eliminato, le scene restano');}
+  if(act==='delScene'){const id=rest[0];Object.values(S.fili).forEach(f=>{let ch=false;if(f.apertura===id){f.apertura='';ch=true;}if(f.chiusura===id){f.chiusura='';ch=true;}if(ch)store.touch('fili',f.id);});store.removeDoc('scene',id);ui.sel.scene=null;render();flash('Scena eliminata');}
+  if(act==='delEnt'){const [coll,id]=rest;
+    if(coll==='personaggi')Object.values(S.scene).forEach(s=>{let ch=false;if(s.pov===id){s.pov='';ch=true;}const n=(s.presenti||[]).length;s.presenti=(s.presenti||[]).filter(p=>p.pid!==id);if(s.presenti.length!==n)ch=true;if(ch)store.touch('scene',s.id);});
+    if(coll==='personaggi')Object.values(S.fili).forEach(f=>{if((f.personaggi||[]).includes(id)){f.personaggi=f.personaggi.filter(x=>x!==id);store.touch('fili',f.id);}});
+    if(coll==='mondi')Object.values(S.mondo).forEach(m=>{if(m.mondoId===id){m.mondoId='';store.touch('mondo',m.id);}});
+    if(coll==='mondo')Object.values(S.scene).forEach(s=>{let ch=false;if(s.luogo===id){s.luogo='';ch=true;}if((s.elementi||[]).includes(id)){s.elementi=s.elementi.filter(x=>x!==id);ch=true;}if(ch)store.touch('scene',s.id);});
+    store.removeDoc(coll,id);ui.sel[coll]=null;render();flash('Eliminato');}
+  if(act==='import'){const d=ui.imp;store.replaceAll(d).then(()=>{ui.imp=null;ui.impText='';ui.sel={scene:null,capitolo:null,personaggi:null,luoghi:null,oggetti:null,mondi:null,fili:null};render();flash('Dati importati');}).catch(e=>{ui.impErr=e.message;render();});}
+  if(act==='wipe'){store.replaceAll({progetto:{},immagini:[]}).then(()=>{ui.sel={scene:null,capitolo:null,personaggi:null,luoghi:null,oggetti:null,mondi:null,fili:null};render();flash('Dati svuotati. Il backup è in Dati.');}).catch(e=>{banner(e.message);render();});}
+  if(act==='restore'){store.readBackup().then(b=>{if(!b||!b.json){flash('Nessun backup disponibile');render();return;}
+    const d=JSON.parse(b.json);return store.replaceAll(d).then(()=>{ui.sel={scene:null,capitolo:null,personaggi:null,luoghi:null,oggetti:null,mondi:null,fili:null};render();flash('Backup del '+fmtDate(b.quando)+' ripristinato');});}).catch(e=>{banner(e.message||'Ripristino non riuscito');render();});}
+}
+function parseImport(text){
+  ui.imp=null;ui.impErr='';
+  try{const d=extractData(text);if(!d||typeof d!=='object'||(d.formato&&d.formato!=='officina-romanzo')||!Array.isArray(d.scene))throw new Error();ui.imp=d;}
+  catch(e){ui.impErr='Il contenuto non è un file esportato da questo strumento.';}
+  render();
+}
+function extractData(text){
+  const A='<!-- OFFICINA-DATI-INIZIO -->',B='<!-- OFFICINA-DATI-FINE -->',a=text.indexOf(A);
+  if(a>=0){const b=text.indexOf(B,a);const s=text.slice(a,b<0?undefined:b);return JSON.parse(s.slice(s.indexOf('{'),s.lastIndexOf('}')+1));}
+  return JSON.parse(text);
+}
+async function offerFile(name,text){
+  if(store.dl){try{await store.dl.save({filename:name,data:text});flash('File pronto');return true;}catch(e){if(e&&e.code==='declined')return false;ui.fallback={name,text};ui.tab='dati';render();return false;}}
+  if(!store.inViewer){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:name.endsWith('.json')?'application/json':'text/markdown'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);flash('File salvato');return true;}
+  ui.fallback={name,text};ui.tab='dati';render();return false;
+}
+function slugName(){return (tx(S.progetto.titolo)||'romanzo').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'romanzo';}
+function stamp(){const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'_'+p(d.getHours())+p(d.getMinutes());}
+function scalettaMd(){
+  const fl=flow(),P=S.progetto;const L=['# '+(tx(P.titolo)||'Romanzo senza titolo'),''];
+  if(tx(P.sinossi))L.push(tx(P.sinossi),'');
+  fl.items.forEach(x=>{if(x.k==='capitoli'){const c=fl.chaps.find(c=>c.id===x.r.id);L.push('## Capitolo '+c.n+(tx(c.titolo)?': '+tx(c.titolo):''),'');return;}const sc=x.r;
+    L.push('### '+sceneName(fl,sc)+' ['+(sc.stato||'idea')+']');
+    const meta=[sc.pov?'POV: '+pName(sc.pov):null,sc.luogo?'Luogo: '+mName(sc.luogo):null,tx(sc.quando)?'Quando: '+tx(sc.quando):null,(sc.presenti||[]).length?'Presenti: '+sc.presenti.map(p=>pName(p.pid)).join(', '):null].filter(Boolean);
+    if(meta.length)L.push(meta.join(' · '));
+    if(tx(sc.obiettivo)||tx(sc.ostacolo)||tx(sc.esito))L.push('','Obiettivo: '+tx(sc.obiettivo),'Ostacolo: '+tx(sc.ostacolo),'Esito: '+tx(sc.esito));
+    if(tx(sc.breve))L.push('','In breve: '+tx(sc.breve).replace(/\n+/g,' '));
+    if(tx(sc.svolgimento))L.push('','Svolgimento:',...tx(sc.svolgimento).split('\n').map(s=>s.trim()).filter(Boolean).map(s=>'- '+s.replace(/^[-*]\s*/,'')));
+    if(tx(sc.riassunto))L.push('','Riassunto: '+tx(sc.riassunto));
+    L.push('');});
+  return L.join('\n');
+}
+
+/* ---------- file del libro (solo locale, Chrome/Edge) ---------- */
+const bf={handle:null,perm:'',supported:false,busy:false,timer:null,lastAt:null,again:false,err:''};
+const BF_TYPES=[{description:'Libro dell\'Officina',accept:{'application/json':['.json']}}];
+function bfOn(){return !!(bf.handle&&bf.perm==='granted');}
+async function bfInit(){
+  bf.supported=!store.inViewer&&typeof window.showOpenFilePicker==='function'&&typeof window.showSaveFilePicker==='function';
+  if(bf.supported){try{bf.handle=(await idbGet('book'))||null;if(bf.handle)bf.perm=await bf.handle.queryPermission({mode:'readwrite'});}catch(e){bf.handle=null;}
+    if(bfOn())await bfSync();}
+  renderBf();
+}
+function bfSoon(){if(!bfOn())return;clearTimeout(bf.timer);bf.timer=setTimeout(()=>{bf.timer=null;bfWrite();},1500);renderBf();}
+async function bfWrite(){
+  if(!bfOn())return false;
+  if(bf.busy){bf.again=true;return false;}
+  clearTimeout(bf.timer);bf.timer=null;bf.busy=true;renderBf();let ok=false;
+  try{const w=await bf.handle.createWritable();await w.write(JSON.stringify(exportObj({images:true})));await w.close();bf.lastAt=now();bf.err='';ok=true;}
+  catch(e){if(e&&e.name==='NotAllowedError')bf.perm='prompt';bf.err=String(e&&e.message||e);banner('Non riesco a scrivere nel file '+bf.handle.name+' ('+bf.err+'). I dati restano nel browser: clicca il nome del file in alto per riprovare.');}
+  finally{bf.busy=false;renderBf();if(bf.again){bf.again=false;bfSoon();}}
+  return ok;
+}
+async function bfRead(h){const f=await h.getFile(),t=await f.text();if(!t.trim())return null;let d;try{d=JSON.parse(t);}catch(e){throw new Error('il file non è leggibile');}
+  if(!d||d.formato!=='officina-romanzo')throw new Error('non è un libro dell\'Officina del Romanzo');return d;}
+async function bfLink(h){bf.handle=h;bf.perm='granted';bf.err='';try{await idbSet('book',h);}catch(e){}}
+async function bfLeave(){if(bfOn()&&(bf.timer||bf.busy||bf.again))await bfWrite();bf.handle=null;bf.perm='';}
+const resetSel=()=>{ui.sel={scene:null,capitolo:null,personaggi:null,luoghi:null,oggetti:null,mondi:null,fili:null};ui.edTab='piano';};
+async function bfSync(){
+  try{const d=await bfRead(bf.handle),fm=d&&(d.ultimaModifica||''),bm=lastMod()||'';
+    if(!d){await bfWrite();return;}
+    if(fm>bm||isEmpty()){bf.handle&&await store.replaceAll(d);resetSel();render();flash('Caricato '+bf.handle.name);}
+    else if(bm>fm){await bfWrite();flash('Salvate in '+bf.handle.name+' le modifiche fatte nel browser');}
+  }catch(e){banner('Non riesco a leggere '+(bf.handle&&bf.handle.name)+': '+(e.message||e)+'.');}
+  renderBf();
+}
+async function bfOpen(){
+  let h;try{[h]=await window.showOpenFilePicker({id:'officina-libro',types:BF_TYPES,multiple:false});}catch(e){if(e&&e.name!=='AbortError')banner('Non riesco ad aprire il file: '+(e.message||e));return;}
+  try{if((await h.requestPermission({mode:'readwrite'}))!=='granted'){banner('Serve il permesso di modifica per lavorare su '+h.name+'.');return;}
+    const d=await bfRead(h);await bfLeave();
+    await store.replaceAll(d||{progetto:{},immagini:[]});await bfLink(h);if(!d)await bfWrite();
+    resetSel();ui.tab='scene';render();flash('Ora lavori su '+h.name);}
+  catch(e){banner('Non riesco ad aprire '+h.name+': '+(e.message||e)+'.');}
+  renderBf();
+}
+async function bfNew(){
+  let h;try{h=await window.showSaveFilePicker({id:'officina-libro',suggestedName:'Nuovo libro.json',types:BF_TYPES});}catch(e){if(e&&e.name!=='AbortError')banner('Non riesco a creare il file: '+(e.message||e));return;}
+  try{await bfLeave();await store.replaceAll({progetto:{titolo:h.name.replace(/\.json$/i,'')},immagini:[]});await bfLink(h);await bfWrite();
+    resetSel();ui.tab='progetto';render();flash('Nuovo libro: '+h.name);}
+  catch(e){banner('Non riesco a creare '+h.name+': '+(e.message||e)+'.');}
+  renderBf();
+}
+async function bfSaveAs(){
+  let h;try{h=await window.showSaveFilePicker({id:'officina-libro',suggestedName:(tx(S.progetto.titolo)||'Libro').replace(/[\\/:*?"<>|]+/g,' ').trim()+'.json',types:BF_TYPES});}catch(e){if(e&&e.name!=='AbortError')banner('Non riesco a creare il file: '+(e.message||e));return;}
+  if(bfOn()&&(bf.timer||bf.busy||bf.again))await bfWrite();
+  await bfLink(h);if(await bfWrite())flash('Ora lavori su '+h.name);render();
+}
+async function bfResume(){try{bf.perm=await bf.handle.requestPermission({mode:'readwrite'});if(bfOn())await bfSync();}catch(e){}render();}
+async function bfClose(){await bfLeave();try{await idbSet('book',null);}catch(e){}render();flash('File scollegato: i dati restano in questo browser');}
+function renderBf(){
+  const b=$('#hFile');if(!b)return;
+  if(!bf.supported||store.mode!=='local'){b.hidden=true;return;}
+  let t,due=false,ti;
+  if(!bf.handle){t='Nessun file';due=!isEmpty();ti='I dati sono solo nella memoria del browser. Clic: salva il libro in un file';}
+  else if(bf.perm!=='granted'){t='In pausa: '+bf.handle.name;due=true;ti='Clic per riprendere a salvare nel file';}
+  else{t=bf.handle.name+(bf.busy||bf.timer?' · salvo…':bf.lastAt?' · salvato '+hhmm(bf.lastAt):'');ti='Il libro si salva da solo in questo file. Clic: salva adesso';}
+  b.hidden=false;b.textContent=t;b.classList.toggle('due',due);b.title=ti;
+}
+function bfCard(){
+  if(store.mode!=='local')return '<p class="hint">Disponibile solo nel file locale aperto in Chrome o Edge. Qui su Claude i dati stanno nel database della pagina.</p>';
+  if(!bf.supported)return '<p class="hint">Questo browser non può scrivere file: serve Chrome o Edge. I dati restano nella memoria del browser.</p>';
+  const cur=bf.handle?`<p>Stai lavorando su <b>${esc(bf.handle.name)}</b>${bf.perm==='granted'?(bf.lastAt?' · salvato '+hhmm(bf.lastAt):''):' · <b>in pausa</b>, clicca il nome in alto per riprendere'}.</p>`:`<p><b>${isEmpty()?'Nessun libro aperto.':'Questo libro è solo nella memoria del browser.'}</b>${isEmpty()?'':' Salvalo in un file per non perderlo.'}</p>`;
+  const risk=!bf.handle&&!isEmpty();
+  return cur+`<p class="hint">Ogni libro è un file .json nella cartella che scegli. Si salva da solo un paio di secondi dopo ogni modifica, immagini comprese. Per cambiare libro apri un altro file. Alla riapertura della pagina basta un clic sul nome del file in alto.</p>
+  <div class="row">${bf.handle?'':`<button class="btn sm pri" data-act="bfSaveAs">Salva in un file…</button>`}
+  ${risk?confirmBtn('bfOpen','Apri libro…','Il libro attuale non è in un file: apri comunque','btn sm'):'<button class="btn sm" data-act="bfOpen">Apri libro…</button>'}
+  ${risk?confirmBtn('bfNew','Nuovo libro…','Il libro attuale non è in un file: crea comunque','btn sm'):'<button class="btn sm" data-act="bfNew">Nuovo libro…</button>'}
+  ${bf.handle?'<button class="btn sm" data-act="bfSaveAs" title="Salva una copia in un nuovo file e continua a lavorare su quella">Salva come…</button><button class="btn sm" data-act="bfClose">Scollega</button>':''}</div>
+  ${risk?'<p class="hint">Con il libro attuale ancora fuori da un file, Apri e Nuovo lo sostituiscono. Resta una copia di sicurezza interna in Dati.</p>':''}`;
+}
+
+/* ---------- backup su file ---------- */
+const BK_KEY='officina-romanzo:bk';
+const bk={min:15,handle:null,perm:'',lastAt:null,lastSig:'',lastPath:'',supported:false,busy:false};
+function lsGet(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('officina-romanzo',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
+async function idbGet(k){const d=await idb();return new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);});}
+async function idbSet(k,v){const d=await idb();return new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error);});}
+const pad2=n=>String(n).padStart(2,'0');
+const dayStr=d=>d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
+const timeStr=d=>pad2(d.getHours())+'-'+pad2(d.getMinutes());
+function hhmm(iso){const d=new Date(iso),t=pad2(d.getHours())+':'+pad2(d.getMinutes());return dayStr(d)===dayStr(new Date())?t:d.toLocaleDateString('it-IT')+' '+t;}
+function dataSig(){return (lastMod()||'')+'|'+COLLS.map(c=>Object.keys(S[c]).length).join(',');}
+function bkPersist(){lsSet(BK_KEY,{min:bk.min,lastAt:bk.lastAt,lastSig:bk.lastSig,lastPath:bk.lastPath});}
+async function bkInit(){
+  const st=lsGet(BK_KEY,{})||{};bk.min=Number(st.min)||15;bk.lastAt=st.lastAt||null;bk.lastSig=st.lastSig||'';bk.lastPath=st.lastPath||'';
+  bk.supported=!store.inViewer&&typeof window.showDirectoryPicker==='function';
+  if(bk.supported){try{bk.handle=(await idbGet('dir'))||null;if(bk.handle)bk.perm=await bk.handle.queryPermission({mode:'readwrite'});}catch(e){bk.handle=null;}}
+  renderBk();
+}
+function bkDue(){return !isEmpty()&&dataSig()!==bk.lastSig&&(!bk.lastAt||Date.now()-new Date(bk.lastAt).getTime()>=bk.min*60000);}
+function bkTick(){if(bk.handle&&bk.perm==='granted'&&bkDue())bkWrite(false);renderBk();}
+async function bkWrite(force){
+  if(bk.busy||!bk.handle)return;const sig=dataSig();if(!force&&sig===bk.lastSig)return;
+  bk.busy=true;
+  try{
+    const d=new Date(),slug=slugName(),day=dayStr(d),name=slug+'_'+timeStr(d)+'.md';
+    let dir=bk.handle;for(const p of ['backup',slug,day])dir=await dir.getDirectoryHandle(p,{create:true});
+    const fh=await dir.getFileHandle(name,{create:true}),w=await fh.createWritable();await w.write(backupMd(d));await w.close();
+    {const since=lsGet(BK_KEY+':img','')||'',news=Object.values(S.immagini).filter(r=>(r.agg||'')>since);
+     if(news.length){let idir=bk.handle;for(const p of ['backup',slug,'immagini'])idir=await idir.getDirectoryHandle(p,{create:true});
+       for(const r of news){const b64=String(r.data).split(',')[1]||'',bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+         const nm=(tx(S.scene[r.id]&&S.scene[r.id].titolo)||'scena').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)+'_'+r.id+'.jpg';
+         const f=await idir.getFileHandle(nm,{create:true}),iw=await f.createWritable();await iw.write(new Blob([u],{type:'image/jpeg'}));await iw.close();}
+       lsSet(BK_KEY+':img',news.reduce((m,r)=>(r.agg||'')>m?r.agg:m,since));}}
+    bk.lastAt=d.toISOString();bk.lastSig=sig;bk.lastPath=bk.handle.name+'/backup/'+slug+'/'+day+'/'+name;bkPersist();
+    if(force)flash('Backup salvato in '+bk.lastPath);
+  }catch(e){if(e&&e.name==='NotAllowedError')bk.perm='prompt';banner('Backup nella cartella non riuscito ('+(e&&e.message||e)+'). Riattivalo da Dati.');}
+  finally{bk.busy=false;renderBk();}
+}
+async function bkDownload(){
+  const d=new Date();
+  if(await offerFile(slugName()+'_'+dayStr(d)+'_'+timeStr(d)+'.md',backupMd(d,true))){bk.lastAt=d.toISOString();bk.lastSig=dataSig();bk.lastPath='Download';bkPersist();}
+  renderBk();if(ui.tab==='dati')render();
+}
+async function bkChoose(){
+  try{const h=await window.showDirectoryPicker({id:'officina-backup',mode:'readwrite'});bk.handle=h;bk.perm='granted';try{await idbSet('dir',h);}catch(e){}await bkWrite(true);}
+  catch(e){if(e&&e.name!=='AbortError')banner('Non riesco a usare quella cartella: '+(e.message||e));}
+  render();
+}
+async function bkReact(){try{bk.perm=await bk.handle.requestPermission({mode:'readwrite'});if(bk.perm==='granted')await bkWrite(false);}catch(e){}render();}
+async function bkOff(){bk.handle=null;bk.perm='';try{await idbSet('dir',null);}catch(e){}render();flash('Backup automatico disattivato');}
+function renderBk(){renderBf();
+  const b=$('#hBk');if(!b)return;let t,due=false;
+  if(bk.handle){if(bk.perm!=='granted'){t='Backup in pausa';due=true;}else t=bk.lastAt?'Backup '+hhmm(bk.lastAt):'Backup attivo';}
+  else{due=bkDue();t=due?'Backup da fare':bk.lastAt?'Backup '+hhmm(bk.lastAt):'Backup';}
+  b.hidden=false;b.textContent=t;b.classList.toggle('due',due);
+  b.title=bk.handle?(bk.perm==='granted'?'Automatico. Clic: salva ora'+(bk.lastPath?'\nUltimo: '+bk.lastPath:''):'Clic per riattivare'):'Clic per salvare un backup su file';
+}
+function bkCard(){
+  const intv=`<label class="f">Frequenza<select id="bkMin">${[5,10,15,30,60].map(m=>`<option value="${m}"${m===bk.min?' selected':''}>ogni ${m} minuti</option>`).join('')}</select></label>`;
+  const where='backup/'+slugName()+'/'+dayStr(new Date());
+  if(bk.supported){
+    if(!bk.handle)return `<p class="hint">Scegli una cartella del computer: dentro creo <b>${esc(where)}</b> e salvo lì un backup, solo quando ci sono modifiche e quando chiudi o lasci la pagina.</p>${intv}<div class="row"><button class="btn pri" data-act="bkChoose">Scegli cartella</button></div>`;
+    if(bk.perm!=='granted')return `<p class="hint">Il browser chiede di nuovo il permesso per la cartella <b>${esc(bk.handle.name)}</b>.</p><div class="row"><button class="btn pri" data-act="bkReact">Riattiva</button><button class="btn" data-act="bkChoose">Cambia cartella</button></div>`;
+    return `<p class="hint">Attivo in <b>${esc(bk.handle.name)}/${esc(where)}</b>. Ultimo: ${bk.lastAt?fmtDate(bk.lastAt):'mai'}.</p>${intv}<div class="row"><button class="btn pri" data-act="bkNow">Salva ora</button><button class="btn" data-act="bkChoose">Cambia cartella</button><button class="btn" data-act="bkOff">Disattiva</button></div>`;
+  }
+  return `<p class="hint">${store.inViewer?'Su Claude la pagina non può scrivere in una cartella del computer.':'Questo browser non può scrivere in una cartella: serve Chrome o Edge.'} Quando è ora, in alto compare «Backup da fare»: un clic e il file va nella cartella Download.${store.mode==='db'?' I dati restano comunque nel database di Claude.':''}</p>${intv}<div class="row"><button class="btn pri" data-act="bkDl">Salva backup ora</button></div><p class="hint">Ultimo: ${bk.lastAt?fmtDate(bk.lastAt):'mai'}</p>`;
+}
+function backupMd(d,withImages){
+  const fl=flow(),P=S.progetto,L=[],byN=k=>(a,b)=>tx(a[k]).localeCompare(tx(b[k]));
+  const block=pairs=>pairs.forEach(([k,v])=>{if(tx(v))L.push('- **'+k+'**: '+tx(v).replace(/\n+/g,'\n  '));});
+  L.push('# '+(tx(P.titolo)||'Romanzo senza titolo'),'','Backup del '+d.toLocaleDateString('it-IT')+' alle '+pad2(d.getHours())+':'+pad2(d.getMinutes())+' · Officina del Romanzo '+APP_VER,'','## Progetto','');
+  block([['Genere',P.genere],['Narratore e punto di vista',P.narratore],['Tempo verbale',P.tempo],['Registro',P.registro],['Lingua',P.lingua],['Obiettivo parole',P.obiettivoParole?nf(P.obiettivoParole):'']]);
+  [['Premessa',P.premessa],['Sinossi',P.sinossi],['Regole di stile',P.stile],['Paragrafo campione della voce',P.voce],['Istruzioni extra per l\'IA',P.istruzioni]].forEach(([k,v])=>{if(tx(v))L.push('','### '+k,'',tx(v));});
+  L.push('','## Personaggi','');
+  Object.values(S.personaggi).sort(byN('nome')).forEach(p=>{L.push('### '+pName(p.id)+(tx(p.ruolo)?' ('+tx(p.ruolo)+')':''),'');
+    block([['Altri nomi',p.alias],['Aspetto',p.aspetto],['Carattere',p.carattere],['Voce',p.voce],['Obiettivo',p.obiettivo],['Segreto',p.segreto],['Arco',p.arco],['Note',p.note]]);
+    const l=fl.last[p.id];if(l)block([['Ultimo stato noto (scena '+sceneRef(fl,l.sid)+')',l.text]]);L.push('');});
+  L.push('## Mondi','');
+  Object.values(S.mondi).sort(byN('nome')).forEach(w=>{L.push('### '+wName(w.id),'');block([['Ambientazione',w.descrizione],['Regole',w.regole],['Atmosfera',w.atmosfera],['Note',w.note]]);L.push('');});
+  L.push('## Luoghi','');
+  Object.values(S.mondo).filter(m=>m.tipo==='luogo').sort(byN('nome')).forEach(m=>{L.push('### '+mName(m.id)+(S.mondi[m.mondoId]?' ('+wName(m.mondoId)+')':''),'');block([['Descrizione',m.descrizione],['Dettagli sensoriali',m.sensoriale],['Note',m.note]]);L.push('');});
+  L.push('## Oggetti, organizzazioni e altro','');
+  TIPI_OGG.forEach(t=>{const g=Object.values(S.mondo).filter(m=>m.tipo!=='luogo'&&(TIPI_OGG.includes(m.tipo)?m.tipo:'altro')===t).sort(byN('nome'));if(!g.length)return;L.push('### '+t[0].toUpperCase()+t.slice(1),'');
+    g.forEach(m=>{L.push('#### '+mName(m.id)+(S.mondi[m.mondoId]?' ('+wName(m.mondoId)+')':''),'');block([['Descrizione',m.descrizione],['Dettagli',m.sensoriale],['Note',m.note]]);L.push('');});});
+  L.push('## Linee','');
+  Object.values(S.fili).sort(byN('titolo')).forEach(f=>{L.push('### '+(tx(f.titolo)||'senza titolo')+' ['+(f.tipo||'altro')+', '+(f.chiusura?'chiusa':'aperta')+']','');
+    block([['Descrizione',f.descrizione],['Si apre',f.apertura&&S.scene[f.apertura]?'scena '+sceneRef(fl,f.apertura):''],['Chiusura prevista',f.chiusuraPrevista],['Si chiude',f.chiusura&&S.scene[f.chiusura]?'scena '+sceneRef(fl,f.chiusura):''],['Personaggi',(f.personaggi||[]).map(pName).join(', ')]]);L.push('');});
+  L.push('## Scene','');
+  fl.items.forEach(x=>{
+    if(x.k==='capitoli'){const c=fl.chaps.find(c=>c.id===x.r.id);L.push('### Capitolo '+c.n+(tx(c.titolo)?': '+tx(c.titolo):''),'');return;}
+    const sc=x.r,r=fl.res[sc.id];L.push('#### '+sceneName(fl,sc)+' ['+(sc.stato||'idea')+']','');
+    block([['Flashback',sc.flashback?'sì':''],['In breve',sc.breve],['Svolta: da qui la situazione è',sc.situazione],['Prompt SDXL',sc.promptImg],['Prompt Nano Banana',sc.promptNB],['Immagine',S.immagini[sc.id]?'sì':''],['POV',sc.pov?pName(sc.pov):''],['Luogo',sc.luogo?mName(sc.luogo):''],['Quando',sc.quando],['Transizione',sc.transizione],['Ambiente',sc.ambiente],['Obiettivo',sc.obiettivo],['Ostacolo',sc.ostacolo],['Esito',sc.esito],['Svolgimento',sc.svolgimento],['Parole',Number(sc.parole)?nf(sc.parole)+(Number(sc.lunghezza)?' su '+nf(sc.lunghezza):''):''],['Elementi',(sc.elementi||[]).map(mName).join(', ')]]);
+    (sc.presenti||[]).forEach(pr=>{const e=r.ent[pr.pid]||{};L.push('- **'+pName(pr.pid)+'**');if(tx(e.eff))L.push('  - Entrata'+(e.manual?'':' (ereditata)')+': '+tx(e.eff).replace(/\n+/g,' '));if(tx(pr.uscita))L.push('  - Uscita: '+tx(pr.uscita).replace(/\n+/g,' '));});
+    block([['Riassunto',sc.riassunto],['Ultime righe',sc.chiusa],['Note',sc.note]]);L.push('');
+  });
+  L.push('---','','## Dati per il ripristino','','Questo blocco serve a reimportare il backup (Dati, Importa). Non modificarlo.','','<!-- OFFICINA-DATI-INIZIO -->','```json',JSON.stringify(exportObj({images:!!withImages})).replace(/</g,'\\u003c'),'```','<!-- OFFICINA-DATI-FINE -->','');
+  return L.join('\n');
+}
+
+document.addEventListener('click',e=>{
+  if(Date.now()-wdEndAt<350&&e.target.closest&&e.target.closest('#wall,#sctable'))return;
+  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,sc=S.scene[ui.sel.scene];
+  switch(a){
+    case 'tab':ui.tab=b.dataset.k;ui.wallNew=null;ui.confirm=null;ui.resetScroll=true;render();break;
+    case 'selScene':selScene(b.dataset.id);break;
+    case 'newScene':newScene();break;
+    case 'newCap':newCap();break;
+    case 'wallSel':{ui.sel.scene=b.dataset.id;ui.sel.capitolo=null;document.querySelectorAll('.cs[aria-current="true"],#sctable tr[aria-current="true"]').forEach(x=>x.setAttribute('aria-current','false'));b.setAttribute('aria-current','true');break;}
+    case 'wallNew':wallAdd();break;
+    case 'trash':trashKey(b.dataset.k);break;
+    case 'parOpen':openParas(b.dataset.k,b.dataset.lab);break;
+    case 'parClose':closeParas();break;
+    case 'parAdd':{const k=b.dataset.k;if(!parRec(k))break;const a=parsArr(k);if(tx(a[a.length-1]))a.push('');saveParas(k,a);refreshParas(k,a.length-1,0);break;}
+    case 'imgGen':imgGenerate(b.dataset.id);break;
+    case 'imgGenSel':{S.progetto.genImg=b.dataset.k;store.touch('progetto','main');render();break;}
+    case 'imgCopy':{const x=S.scene[b.dataset.id];if(x)copyText(imgCopyText(x),'Prompt '+GEN[curGen()].lab+' copiato');break;}
+    case 'imgReq':{const x=S.scene[b.dataset.id];if(x)copyText(imgRequest(x),'Richiesta copiata');break;}
+    case 'imgPrompt':{const x=S.scene[b.dataset.id];if(!x)break;if(tx(x[GEN[curGen()].f]))copyText(imgCopyText(x),'Prompt '+GEN[curGen()].lab+' copiato');else if(store.sample)imgGenerate(x.id);else{ui.tab='scene';ui.edTab='piano';selScene(x.id);setTimeout(()=>{const t=document.querySelector('textarea[data-f="'+GEN[curGen()].f+'"]');if(t){t.scrollIntoView({block:'center'});t.focus();}},40);}break;}
+    case 'imgView':imgView(b.dataset.id);break;
+    case 'imgDel':{const id=b.dataset.id;if(!S.immagini[id])break;const tid=trashEntity('immagini',id);requestRender();if(tid)flashUndo(S.cestino[tid].nome+' nel cestino',tid);break;}
+    case 'undoTrash':{const t=restoreTrash(b.dataset.id);$('#toast').classList.remove('on','act');if(t){selectRestored(t);render();flash(t.nome+' ripristinato');}break;}
+    case 'scView':ui.scView=b.dataset.k;ui.confirm=null;ui.resetScroll=true;render();break;
+    case 'restore':{const t=restoreTrash(b.dataset.id);if(t){render();flash(t.nome+' ripristinato');}break;}
+    case 'edTab':ui.edTab=b.dataset.k;ui.creating=null;ui.confirm=null;render();{const ed=$('#ed');if(ed)ed.scrollTop=0;}break;
+    case 'selCap':ui.sel.capitolo=b.dataset.id;ui.creating=null;ui.confirm=null;ui.resetScroll=true;render();break;
+    case 'newOk':createNew();break;
+    case 'newCancel':ui.creating=null;render();break;
+    case 'bfChip':if(!bf.handle){ui.tab='dati';render();}else if(bf.perm!=='granted')bfResume();else bfWrite().then(ok=>ok&&flash('Salvato in '+bf.handle.name));break;
+    case 'bfOpen':bfOpen();break;
+    case 'bfNew':bfNew();break;
+    case 'bfSaveAs':bfSaveAs();break;
+    case 'bfClose':bfClose();break;
+    case 'bkChip':if(bk.handle&&bk.perm!=='granted')bkReact();else if(bk.handle)bkWrite(true);else bkDownload();break;
+    case 'bkChoose':bkChoose();break;
+    case 'bkReact':bkReact();break;
+    case 'bkNow':bkWrite(true);break;
+    case 'bkOff':bkOff();break;
+    case 'bkDl':bkDownload();break;
+    case 'moveUp':move(-1);break;
+    case 'moveDown':move(1);break;
+    case 'addPres':{const s=$('#addPres');if(!sc||!s||!s.value)return;sc.presenti=sc.presenti||[];sc.presenti.push({pid:s.value});store.touch('scene',sc.id);render();break;}
+    case 'newPresChar':{if(!sc)return;const id=uid('p');S.personaggi[id]={id,nome:'Nuovo personaggio',creato:now()};store.touch('personaggi',id);sc.presenti=sc.presenti||[];sc.presenti.push({pid:id});store.touch('scene',sc.id);render();flash('Creato: rinominalo in Personaggi');break;}
+    case 'remPresId':{const t=S.scene[b.dataset.id];if(!t)return;t.presenti=(t.presenti||[]).filter(p=>p.pid!==b.dataset.v);store.touch('scene',t.id);render();break;}
+    case 'remPres':{if(!sc)return;sc.presenti.splice(Number(b.dataset.i),1);store.touch('scene',sc.id);render();break;}
+    case 'presOk':{if(!sc)return;const i=Number(b.dataset.i),pr=sc.presenti[i];pr.base=flow().res[sc.id].ent[pr.pid].inh;store.touch('scene',sc.id);render();break;}
+    case 'presInh':{if(!sc)return;const pr=sc.presenti[Number(b.dataset.i)];pr.entrata='';delete pr.base;store.touch('scene',sc.id);render();break;}
+    case 'chipRem':{const r=getRec(b.dataset.coll,b.dataset.id);if(!r)return;r[b.dataset.f]=(r[b.dataset.f]||[]).filter(x=>x!==b.dataset.v);store.touch(b.dataset.coll,b.dataset.id);render();break;}
+    case 'ask':ui.confirm=b.dataset.k;render();break;
+    case 'cancelAsk':ui.confirm=null;render();break;
+    case 'do':run(b.dataset.k);break;
+    case 'selEnt':ui.sel[b.dataset.tab]=b.dataset.id;ui.confirm=null;ui.resetScroll=true;render();break;
+    case 'goto':{const t=b.dataset.k;if(t==='capitoli'){ui.tab='scene';ui.sel.capitolo=b.dataset.id;ui.resetScroll=true;render();return;}ui.tab=t;if(t==='scene'){selScene(b.dataset.id);return;}ui.sel[t]=b.dataset.id;ui.resetScroll=true;render();break;}
+    case 'pmode':ui.pmode=b.dataset.k;render();break;
+    case 'copy':{const o=$('#pOut');if(!o)return;const t=o.value;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>flash('Prompt copiato')).catch(()=>{o.focus();o.select();flash('Seleziona e copia con Ctrl+C');});break;}
+    case 'patchParse':{if(!sc)return;try{const r=parsePatch(ui.patch,sc);ui.patchItems=r.items;ui.patchMsg=r.msgs.join(' ');}catch(err){ui.patchItems=null;ui.patchMsg=err.message||'JSON non valido';}const p=$('#patchPrev');if(p)p.innerHTML=patchPrevHtml();break;}
+    case 'patchClear':ui.patchItems=null;ui.patchMsg='';ui.patch='';render();break;
+    case 'patchApply':{if(!sc||!ui.patchItems)return;let n=0;ui.patchItems.forEach(it=>{if(!it.off&&!it.disabled&&it.apply){it.apply();n++;}});store.touch('scene',sc.id);
+      ui.patchItems=null;ui.patchMsg='';ui.patch='';ui.prose[sc.id]='';render();flash(n+' modifiche applicate');break;}
+    case 'exportJson':offerFile(slugName()+'_'+stamp()+'.json',JSON.stringify(exportObj(),null,1));break;
+    case 'exportMd':offerFile(slugName()+'_scaletta_'+stamp()+'.md',scalettaMd());break;
+    case 'impParse':parseImport(ui.impText);break;
+    case 'impCancel':ui.imp=null;ui.impText='';ui.impErr='';render();break;
+    case 'fbClose':ui.fallback=null;render();break;
+    case 'fbCopy':{const t=$('#fbText');(navigator.clipboard?navigator.clipboard.writeText(ui.fallback.text):Promise.reject()).then(()=>flash('Copiato')).catch(()=>{t.focus();t.select();});break;}
+    case 'dismissBanner':$('#banner').hidden=true;break;
+  }
+});
+
+function onField(el,isChange){
+  const {coll,id,f}=el.dataset,rec=getRec(coll,id);if(!rec)return;
+  let v=el.type==='checkbox'?el.checked:el.value;if(el.hasAttribute('data-num'))v=v===''?null:Number(v);
+  const m=f.match(/^presenti\.(\d+)\.entrata$/);
+  if(m){const pr=rec.presenti[Number(m[1])];if(pr){const inh=(flow().res[id].ent[pr.pid]||{}).inh||'';if(tx(v)){if(pr.base==null)pr.base=inh;}else delete pr.base;}}
+  setPath(rec,f,v);
+  if(coll==='scene'&&f==='pov'&&v)ensurePres(rec,v);
+  store.touch(coll,id);
+  if(coll==='progetto')renderHeader();
+  if(ui.tab==='scene'&&(coll==='scene'||coll==='capitoli')){const s=$('#side');if(s)s.innerHTML=sideHtml();if(m)updateBadge(id,Number(m[1]));updatePrompt();}
+  if(ENT[ui.tab]&&(f==='nome'||f==='titolo'||f==='ruolo'||f==='tipo')){const l=document.querySelector('[data-scroll="el"]');if(l)l.innerHTML=entList(ui.tab);}
+  if(isChange&&(el.tagName==='SELECT'||el.type==='checkbox'||(ui.tab==='scaletta'&&el.hasAttribute('data-num'))))render();
+}
+document.addEventListener('input',e=>{
+  const el=e.target;
+  if(el.tagName==='SELECT')return;
+  if(el.classList&&el.classList.contains('bt')){const {k,vals}=parsOf(el);saveParas(k,vals);return;}
+  if(el.dataset.f&&el.dataset.coll){onField(el,false);return;}
+  if(el.id==='pProse'){ui.prose[ui.sel.scene]=el.value;updatePrompt();return;}
+  if(el.id==='pPatch'){ui.patch=el.value;return;}
+  if(el.id==='impText'){ui.impText=el.value;return;}
+});
+document.addEventListener('change',e=>{
+  const el=e.target;
+  if(el.tagName==='SELECT'&&el.value==='__new__'){
+    if(el.dataset.addpresSc)ui.creating={coll:'scene',id:el.dataset.addpresSc,f:'__pres',kind:'personaggi',mode:'pres'};
+    else if(el.dataset.addpres)ui.creating={coll:'scene',id:ui.sel.scene,f:'__pres',kind:'personaggi',mode:'pres'};
+    else if(el.dataset.add){const [c,id,f]=el.dataset.add.split('|');ui.creating={coll:c,id,f,kind:el.dataset.kind,mode:'multi'};}
+    else ui.creating={coll:el.dataset.coll,id:el.dataset.id,f:el.dataset.f,kind:el.dataset.kind,mode:'field'};
+    render();focusSoon('newName');return;
+  }
+  if(el.dataset.addpresSc){const sc=S.scene[el.dataset.addpresSc];if(sc&&el.value){ensurePres(sc,el.value);store.touch('scene',sc.id);render();}return;}
+  if(el.dataset.addpres){const sc=S.scene[ui.sel.scene];if(sc&&el.value){ensurePres(sc,el.value);store.touch('scene',sc.id);render();}return;}
+  if(el.dataset.wall){ui.wall[el.dataset.wall]=el.checked;lsSet(WALL_KEY,ui.wall);render();return;}
+  if(el.id==='bkMin'){bk.min=Number(el.value)||15;bkPersist();renderBk();return;}
+  if(el.dataset.f&&el.dataset.coll){onField(el,true);return;}
+  if(el.dataset.tog){ui.tog[el.dataset.tog]=el.checked;updatePrompt();return;}
+  if(el.dataset.pi!=null&&ui.patchItems){ui.patchItems[Number(el.dataset.pi)].off=!el.checked;el.closest('.pvi').classList.toggle('off',!el.checked);return;}
+  if(el.dataset.add){const [c,id,f]=el.dataset.add.split('|'),r=getRec(c,id);if(!r||!el.value)return;r[f]=[...(r[f]||[]),el.value];store.touch(c,id);render();return;}
+  if(el.id==='impFile'&&el.files&&el.files[0]){const fr=new FileReader();fr.onload=()=>{ui.impText=String(fr.result);parseImport(ui.impText);};fr.readAsText(el.files[0]);}
+});
+document.addEventListener('keydown',e=>{
+  const el=e.target;
+  if(el.classList&&el.classList.contains('sc-num')&&(e.key==='Enter'||e.key==='Escape')){e.preventDefault();el.blur();const r=cardOf(el);if(r)r.focus({preventScroll:true});return;}
+  if(!$('#lb').hidden){if(e.key==='Escape'){e.preventDefault();$('#lb').hidden=true;}return;}
+  if(ui.parBig){if(e.key==='Escape'){e.preventDefault();closeParas();return;}if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();return;}}
+  if(el.classList&&el.classList.contains('bt')){if(parKeyDown(e,el))return;if(!(e.key==='Enter'&&(e.ctrlKey||e.metaKey)))return;}
+  if(wd.on){if(e.key==='Escape'){e.preventDefault();wdEnd(false);}return;}
+  const inCard=isCardField(el);
+  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){
+    if(ui.tab==='bacheca'||ui.tab==='scaletta'){e.preventDefault();
+      if(inCard){const id=cardOf(el).dataset.id,sc=S.scene[id];if(id===ui.fresh&&sc&&!tx(sc.titolo)&&!tx(sc.breve))return;if(id===ui.fresh)ui.fresh=null;}
+      wallAdd();return;}
+    if(ui.tab==='scene'){e.preventDefault();newScene();return;}
+  }
+  if(inCard){
+    if(e.key==='Tab'){e.preventDefault();const o=cardOf(el).querySelector(el.matches('.cs-t,input.sc-in')?'.cs-bt,textarea.sc-in':'.cs-t,input.sc-in');if(o){o.focus();const n=o.value.length;try{o.setSelectionRange(n,n);}catch(_){}}return;}
+    if((e.key==='Enter'&&!e.shiftKey)||e.key==='Escape'){e.preventDefault();exitEdit(el);}
+    return;
+  }
+  if(el.id==='newName'){if(e.key==='Enter'){e.preventDefault();createNew();}else if(e.key==='Escape'){ui.creating=null;render();}return;}
+  if(el.id==='quickAdd'){if(e.key==='Enter'){e.preventDefault();quickAdd(el);}else if(e.key==='Escape'){el.value='';}return;}
+  const typing=isField(el)||el.tagName==='SELECT'||el.isContentEditable;
+  if(!typing&&(e.key==='z'||e.key==='Z')&&(e.ctrlKey||e.metaKey)&&!e.shiftKey){e.preventDefault();undoLast();return;}
+  if(!typing&&(e.key==='Delete'||e.key==='Backspace')&&!e.ctrlKey&&!e.metaKey&&!e.altKey){const k=deleteTarget(el);if(k){e.preventDefault();trashKey(k);}return;}
+  if((ui.tab==='bacheca'||ui.tab==='scaletta')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&(el===document.body||el===document.documentElement||(el.classList&&el.classList.contains('cs'))||(el.matches&&el.matches('#sctable tr[data-id]'))||(el.dataset&&(el.dataset.scroll==='wall'||el.dataset.scroll==='sc')))){
+    const cur=ui.sel.scene&&S.scene[ui.sel.scene]?ui.sel.scene:null;
+    if((ui.tab==='scaletta'?['ArrowUp','ArrowDown']:['ArrowLeft','ArrowRight','ArrowUp','ArrowDown']).includes(e.key)){e.preventDefault();const n=wallNeighbor(cur,e.key);if(n)focusCard(n);return;}
+    if(cur&&e.key==='Enter'){e.preventDefault();editCard(cur,'t');return;}
+    if(cur&&(e.key==='e'||e.key==='E')){e.preventDefault();openKey('scene:'+cur);return;}
+  }
+  if(e.key==='Enter'&&el.dataset&&el.dataset.dbl){e.preventDefault();openKey(el.dataset.dbl);return;}
+  if((e.key==='Enter'||e.key===' ')&&el.getAttribute&&el.getAttribute('role')==='button'&&el.dataset.act){e.preventDefault();el.click();}
+});
+document.addEventListener('dblclick',e=>{if(e.target.closest&&e.target.closest('input,textarea,select'))return;const t=e.target.closest&&e.target.closest('[data-dbl]');if(t){e.preventDefault();openKey(t.dataset.dbl);}});
+document.addEventListener('focusin',e=>{if(isCardField(e.target))selectCard(cardOf(e.target));});
+document.addEventListener('focusout',e=>{
+  if(!isCardField(e.target)||cardOf(e.target).dataset.id!==ui.fresh)return;
+  setTimeout(()=>{const id=ui.fresh;if(!id)return;const c=cardEl(id);if(c&&c.contains(document.activeElement))return;if(dropFresh())render();},0);
+});
+
+/* --- trascinamento nell'elenco delle scene --- */
+let dragKey=null;
+const dndOf=t=>t&&t.closest?t.closest('[data-dnd]'):null;
+function clearDrop(){document.querySelectorAll('.drop-before,.drop-after').forEach(x=>x.classList.remove('drop-before','drop-after'));}
+document.addEventListener('dragstart',e=>{const t=dndOf(e.target);if(!t)return;dragKey=t.dataset.dnd;t.classList.add('dragging');try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',dragKey);}catch(_){}});
+const isBefore=(t,e)=>{const r=t.getBoundingClientRect();return t.dataset.axis==='x'?e.clientX<r.left+r.width/2:e.clientY<r.top+r.height/2;};
+const inWall=t=>!!(t&&t.closest&&t.closest('.wall'));
+document.addEventListener('dragover',e=>{if(!dragKey)return;const t=dndOf(e.target);if(!t){if(inWall(e.target)){e.preventDefault();clearDrop();}return;}e.preventDefault();const before=isBefore(t,e);clearDrop();if(t.dataset.dnd!==dragKey)t.classList.add(before?'drop-before':'drop-after');});
+document.addEventListener('drop',e=>{
+  if(!dragKey)return;const t=dndOf(e.target);
+  if(!t){if(inWall(e.target)){e.preventDefault();const key=dragKey;dragKey=null;clearDrop();placeAt(key,itemKeys().length);render();}return;}
+  e.preventDefault();
+  const key=dragKey,tk=t.dataset.dnd,before=isBefore(t,e);dragKey=null;clearDrop();if(tk===key)return;
+  const rest=itemKeys().filter(k=>k!==key),i=rest.indexOf(tk);if(i<0)return;placeAt(key,before?i:i+1);render();
+});
+document.addEventListener('dragend',()=>{dragKey=null;clearDrop();document.querySelectorAll('.dragging').forEach(x=>x.classList.remove('dragging'));});
+
+document.addEventListener('paste',e=>{
+  const el=e.target;
+  if(el&&el.classList&&el.classList.contains('bt')){const txt=e.clipboardData&&e.clipboardData.getData('text/plain');if(txt&&/\n/.test(txt.trim())){e.preventDefault();const {k,vals}=parsOf(el),i=+el.dataset.bi,pos=el.selectionStart,end=el.selectionEnd,parts=txt.replace(/\r/g,'').split('\n').map(x=>x.trim()).filter(Boolean);
+    const before=el.value.slice(0,pos),after=el.value.slice(end),add=parts.slice();add[0]=before+add[0];add[add.length-1]=add[add.length-1]+after;const a=vals.slice();a.splice(i,1,...add);saveParas(k,a);refreshParas(k,i+add.length-1,add[add.length-1].length-after.length);return;}}
+  const it=[...((e.clipboardData&&e.clipboardData.items)||[])].find(i=>i.kind==='file'&&/^image\//.test(i.type));if(!it)return;
+  const id=imgTarget();if(!id){flash('Seleziona prima una scena');return;}e.preventDefault();setImage(id,it.getAsFile());
+});
+const fileTarget=t=>t&&t.closest?t.closest('[data-imgdrop],#wall .cs[data-id]'):null;
+const hasFiles=e=>!!(e.dataTransfer&&[...e.dataTransfer.types].includes('Files'));
+document.addEventListener('dragover',e=>{if(!hasFiles(e))return;const t=fileTarget(e.target);document.querySelectorAll('.file-over').forEach(x=>{if(x!==t)x.classList.remove('file-over');});if(!t)return;e.preventDefault();e.dataTransfer.dropEffect='copy';t.classList.add('file-over');});
+document.addEventListener('dragleave',e=>{const t=fileTarget(e.target);if(t&&!t.contains(e.relatedTarget))t.classList.remove('file-over');});
+document.addEventListener('drop',e=>{if(!hasFiles(e))return;const t=fileTarget(e.target);document.querySelectorAll('.file-over').forEach(x=>x.classList.remove('file-over'));if(!t)return;e.preventDefault();const f=[...e.dataTransfer.files].find(f=>/^image\//.test(f.type));const id=t.dataset.imgdrop||t.dataset.id;if(f&&id){ui.sel.scene=id;setImage(id,f);}else flash('Non è un\'immagine');});
+$('#lb').addEventListener('click',()=>{$('#lb').hidden=true;});
+
+document.addEventListener('focusout',e=>{
+  const el=e.target;if(!el.classList||!el.classList.contains('bt')||ui.parBig)return;const c=el.closest('[data-pk]'),k=c&&c.dataset.pk;
+  setTimeout(()=>{const a=document.activeElement;if(a&&a.closest&&a.closest(`[data-pk="${CSS.escape(k)}"]`))return;cleanParas(k);},0);
+});
+$('#beatModal').addEventListener('mousedown',e=>{if(e.target.id==='beatModal')closeParas();});
+
+/* ---------- avvio ---------- */
+async function boot(){
+  store.inViewer=!!(window.claude&&typeof window.claude.use==='function');
+  Object.assign(ui.wall,lsGet(WALL_KEY,{})||{});
+  render();
+  if(store.inViewer){
+    ui.loading=true;render();
+    const [db,dl,sm]=await Promise.all([window.claude.use('db').catch(()=>null),window.claude.use('downloads').catch(()=>null),window.claude.use('sample').catch(()=>null)]);
+    store.dl=dl;store.sample=sm;
+    if(db){store.db=db;store.mode='db';store.subscribe();}
+    else{store.mode='local';ui.loading=false;store.loadLocal();await imgLoadAll();banner('Il database di questa pagina non è disponibile in questa vista: i dati restano solo in questo browser.');}
+  }else{store.mode='local';store.loadLocal();await imgLoadAll();}
+  render();setStatus(store.mode==='db'?'':'ok');
+  await bfInit();
+  await bkInit();
+  setInterval(bkTick,60000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){if(bf.timer)bfWrite();if(bk.handle&&bk.perm==='granted')bkWrite(false);}});
+  window.addEventListener('beforeunload',e=>{if(bfOn()&&(bf.timer||bf.busy)){bfWrite();e.preventDefault();e.returnValue='';}});
+}
+boot();
+</script>
+</body>
+</html>

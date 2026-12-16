@@ -24,6 +24,10 @@ Il programma non si collega a internet: niente server, niente statistiche, carat
 
 La versione corrente è indicata in alto accanto al titolo e nella costante `APP_VER` nel file. `index.html` è una copia identica di `officina-romanzo.html`, serve per la pagina pubblicata.
 
+## Licenza
+
+Licenza MIT (file `LICENSE`): puoi usare, copiare, modificare e ridistribuire il programma liberamente, anche per scopi commerciali, mantenendo la nota di copyright. Quello che scrivi con il programma è tuo. Il programma è fornito così com'è, senza garanzie: tieni sempre un backup del tuo libro.
+
 ## Licenze dei caratteri
 
 Il file incorpora i caratteri IBM Plex Sans, IBM Plex Mono e Literata, distribuiti con licenza SIL Open Font License 1.1. I testi delle licenze sono nella cartella `licenze-caratteri`.

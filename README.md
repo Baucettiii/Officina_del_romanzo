@@ -1,6 +1,8 @@
 # Officina del Romanzo
 
-Strumento in un solo file HTML per tenere traccia di un romanzo: progetto, personaggi, luoghi, oggetti, mondi, linee narrative, scene, scaletta e bacheca. Genera i prompt per far scrivere, aggiornare e rivedere le scene da un'IA. La prosa resta fuori dallo strumento.
+(Sorry guys, Italian only so far)
+
+Strumento in un solo file HTML per pianificare e tenere traccia di un racconto o romanzo: progetto, personaggi, luoghi, oggetti, mondi, linee narrative, scene, scaletta e bacheca. Genera i prompt per far scrivere, aggiornare e rivedere le scene da un'IA. La prosa resta fuori dallo strumento.
 
 ## Installazione, si fa per dire
 
@@ -14,9 +16,10 @@ Pensato per Chrome o Edge su computer.
 
 Non c'è ancora un manuale, ma per avere qualche indizio su come funziona, al primo avvio si può scegliere di caricare dei dati di prova (DEMO) liberamente tratti da "L'Isola del Tesoro"
 
-La UI è cresciuta a strati e non è ancora completamente ottimizzata
+## Limitazioni
 
-Sorry guys, Italian only so far.
+- La UI è cresciuta a strati e non è ancora completamente ottimizzata
+- Leggete bene qua sotto dove e come sono memorizzati i dati: tutti i backup sono a carico vostro
 
 ## Dove sono memorizzati i tuoi dati
 

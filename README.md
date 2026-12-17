@@ -2,7 +2,7 @@
 
 Strumento in un solo file HTML per tenere traccia di un romanzo: progetto, personaggi, luoghi, oggetti, mondi, linee narrative, scene, scaletta e bacheca. Genera i prompt per far scrivere, aggiornare e rivedere le scene da un'IA. La prosa resta fuori dallo strumento.
 
-## Usalo subito*
+## Installazione, si fa per dire
 
 **[Apri l'Officina del Romanzo](https://baucettiii.github.io/Officina_del_romanzo/)** (CTRL+click per aprire in un nuovo TAB)
 
@@ -10,7 +10,15 @@ Oppure **[scarica il file](https://baucettiii.github.io/Officina_del_romanzo/sca
 
 Pensato per Chrome o Edge su computer.
 
-## *Dove sono memorizzati i tuoi dati
+## Uso
+
+Non c'è ancora un manuale, ma al primo avvio si può scegliere di daricare dei dati di prova (demo).
+
+La UI è cresciuta a strati e non è ancora completamente ottimizzata
+
+Sorry guys, Italian only so far.
+
+## Dove sono memorizzati i tuoi dati
 
 I dati sono salvati sul tuo computer, e da nessun'altra parte.
 

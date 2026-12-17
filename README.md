@@ -2,23 +2,23 @@
 
 Strumento in un solo file HTML per tenere traccia di un romanzo: progetto, personaggi, luoghi, oggetti, mondi, linee narrative, scene, scaletta e bacheca. Genera i prompt per far scrivere, aggiornare e rivedere le scene da un'IA. La prosa resta fuori dallo strumento.
 
-## Usalo subito
+## Usalo subito*
 
 **[Apri l'Officina del Romanzo](https://baucettiii.github.io/Officina_del_romanzo/)** (CTRL+click per aprire in un nuovo TAB)
 
-Oppure **[scarica il file](https://baucettiii.github.io/Officina_del_romanzo/scarica.html)** e aprilo dal tuo computer: il download parte da solo.
+Oppure **[scarica il file](https://baucettiii.github.io/Officina_del_romanzo/scarica.html)** e aprilo dal tuo computer come una normale pagina web.
 
 Pensato per Chrome o Edge su computer.
 
-## Dove finiscono i dati
+## *Dove sono memorizzati i tuoi dati
 
-Sul tuo computer, e da nessun'altra parte.
+I dati sono salvati sul tuo computer, e da nessun'altra parte.
 
 - Il programma salva nella memoria del tuo browser.
 - Da Dati → File del libro puoi salvare ogni libro in un file `.json` nella cartella che scegli: si aggiorna da solo a ogni modifica. Per cambiare libro apri un altro file.
 - Da Dati → Backup su file puoi far salvare copie periodiche in `.md`, leggibili, in una cartella a scelta.
 
-Il programma non si collega a internet: niente server, niente statistiche, caratteri incorporati nel file.
+Il programma è tutto contenuto in un file: una volta caricato nel tuo browser come una normale pagina web e lì rimane: niente server, niente statistiche o cookies.
 
 ## Licenza
 

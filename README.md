@@ -12,7 +12,7 @@ Pensato per Chrome o Edge su computer.
 
 ## Uso
 
-Non c'è ancora un manuale, ma al primo avvio si può scegliere di daricare dei dati di prova (demo).
+Non c'è ancora un manuale, ma per avere qualche indizio su come funziona, al primo avvio si può scegliere di caricare dei dati di prova (DEMO) liberamente tratti da "L'Isola del Tesoro"
 
 La UI è cresciuta a strati e non è ancora completamente ottimizzata
 

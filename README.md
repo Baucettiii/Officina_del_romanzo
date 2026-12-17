@@ -20,15 +20,6 @@ Sul tuo computer, e da nessun'altra parte.
 
 Il programma non si collega a internet: niente server, niente statistiche, caratteri incorporati nel file.
 
-## Versioni
-
-Numerazione `0.MINORE.CORREZIONE` (per esempio 0.33.1):
-- l'ultima cifra sale per correzioni e ritocchi;
-- quella centrale per funzioni nuove;
-- si passerà a 1.0.0 quando il programma sarà considerato stabile.
-
-La versione corrente è indicata in alto accanto al titolo e nella costante `APP_VER` nel file. Ogni versione è un commit che inizia con il suo numero, per esempio "0.33.1: …". `index.html` è una copia identica di `officina-romanzo.html`, serve per la pagina pubblicata.
-
 ## Licenza
 
 [Creative Commons Attribuzione 4.0 (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/deed.it), vedi il file `LICENSE`.

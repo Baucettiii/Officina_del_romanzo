@@ -217,6 +217,12 @@ label.fbk{display:flex;gap:8px;align-items:baseline;margin:14px 0 2px;cursor:poi
 .wbtn{display:flex;flex-direction:column;gap:6px;text-align:left;padding:18px 20px;border:1px solid var(--line);border-radius:10px;background:var(--panel);cursor:pointer;font:inherit;color:var(--ink)}
 .wbtn b{font-size:16px}.wbtn span{color:var(--muted);font-size:13px;line-height:1.5}
 .wbtn:hover,.wbtn:focus-visible{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);outline:none}
+.delzone{margin-top:48px;padding-top:12px;border-top:1px dashed var(--line);display:flex;justify-content:flex-end}
+.btn.del{color:var(--muted);background:transparent}.btn.del:hover{color:var(--err);border-color:var(--err)}
+#delModal{position:fixed;inset:0;z-index:200;background:rgba(20,22,30,.45);display:flex;align-items:center;justify-content:center}
+#delModal[hidden]{display:none}
+.dbox{background:var(--panel);color:var(--ink);border-radius:12px;padding:22px 24px 18px;max-width:480px;width:calc(100% - 40px);box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.dbox h3{margin:0 0 10px;font-size:17px}.dbox p{margin:0 0 18px;line-height:1.5;color:var(--muted)}.dbox .row{gap:8px}
 .sc-tags{display:flex;flex-wrap:wrap;gap:3px;align-items:center}
 .sc-tags .tag{font-size:11.5px;padding:0 2px 0 7px}
 #sctable tr[aria-current="true"] .sc-tags .tag{background:var(--panel)}
@@ -354,10 +360,11 @@ td.num,th.num{text-align:right;white-space:nowrap}
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="lb" hidden title="Clic o Esc per chiudere"><img id="lbImg" alt="Immagine della scena"></div>
 <div id="beatModal" hidden></div>
+<div id="delModal" hidden data-act="delNo"></div>
 
 <script>
 "use strict";
-const APP_VER='0.34.2';
+const APP_VER='0.35.0';
 /* ---------- costanti e utilità ---------- */
 const LKEY='officina-romanzo:dati', BKEY='officina-romanzo:backup';
 const COLLS=['personaggi','mondo','mondi','scene','fili','capitoli','cestino','immagini'];
@@ -953,9 +960,10 @@ function chapterHtml(){
   return `<div class="ed-head"><div class="row"><span class="lab" style="font-family:var(--f-mono);color:var(--muted)">Cap. ${c.n}</span><input class="titlein" id="${FID('capitoli',id,'titolo')}" ${DA('capitoli',id,'titolo')} value="${esc(S.capitoli[id].titolo)}" placeholder="Titolo del capitolo" aria-label="Titolo del capitolo" style="flex:1;min-width:160px"></div></div>
   <p class="hint">${c.scene.length} scene, ${nf(ws)} parole. Il capitolo comprende le scene che lo seguono nell'elenco, fino al capitolo successivo. Trascinalo per spostarne l'inizio.</p>
   <h3 class="sec">Scene</h3>${c.scene.length?c.scene.map(s=>`<div class="app"><button class="lnk" data-act="selScene" data-id="${esc(s)}">${esc(sceneName(fl,S.scene[s]))}</button>${tx(S.scene[s].riassunto)?`<div class="s">${esc(short(S.scene[s].riassunto,200))}</div>`:''}</div>`).join(''):'<p class="hint">Nessuna scena: trascina delle scene sotto il capitolo.</p>'}
-  <div class="row end" style="margin-top:14px"><button class="btn sm" data-act="trash" data-k="capitoli:${esc(id)}" title="Sposta nel cestino (Canc). Le scene restano.">Elimina capitolo</button></div>`;
+  ${delZone('capitoli:'+id,'Elimina capitolo')}`;
 }
-function editorHtml(){
+function editorHtml(){const h=editorHtmlIn(),sc=S.scene[ui.sel.scene];return sc?h+delZone('scene:'+sc.id,'Elimina scena'):h;}
+function editorHtmlIn(){
   const sc=S.scene[ui.sel.scene];
   if(!sc)return `<div class="empty">${ui.loading?'Caricamento dati':'Seleziona o crea una scena.'}</div>`;
   const fl=flow(),r=fl.res[sc.id],id=sc.id,C='scene';
@@ -965,7 +973,7 @@ function editorHtml(){
   const TB=[['piano','Scena',false],['pers','Personaggi · '+(sc.presenti||[]).length,flagP],['ogg','Oggetti · '+(sc.elementi||[]).filter(e=>S.mondo[e]).length,false],['dopo','Dopo la stesura',flagD]];
   const chapTxt=r.chap?'Cap. '+r.chap.n+(tx(r.chap.titolo)?' · '+r.chap.titolo:''):'Senza capitolo';
   let h=`<div class="ed-head"><div class="row">${r.lab?`<span class="lab" style="font-family:var(--f-mono);color:var(--muted)">${r.lab}</span>`:''}
-    <input class="titlein" id="${FID(C,id,'titolo')}" ${DA(C,id,'titolo')} value="${esc(sc.titolo)}" placeholder="Titolo della scena" aria-label="Titolo della scena" style="flex:1;min-width:160px"><button class="btn sm" data-act="trash" data-k="scene:${esc(id)}" title="Sposta nel cestino (Canc)">Elimina</button></div>
+    <input class="titlein" id="${FID(C,id,'titolo')}" ${DA(C,id,'titolo')} value="${esc(sc.titolo)}" placeholder="Titolo della scena" aria-label="Titolo della scena" style="flex:1;min-width:160px"></div>
     ${ta(C,id,'breve',sc.breve,'In breve · scaletta, solo per te','Una o due righe per riconoscere la scena. Non va nei prompt.',2)}
     <div class="grid3">${sel(C,id,'stato',sc.stato||'idea','Stato',STATI.map(s=>[s,s]))}${sel(C,id,'pov',sc.pov||'','Punto di vista',persOpts(),'nessuno','personaggi')}<div class="f">Capitolo<span class="capinfo" title="${esc(chapTxt)}">${esc(chapTxt)}</span></div></div></div>
   <div class="subtabs" role="tablist" aria-label="Sezioni della scena">${TB.map(([k,l,f])=>`<button role="tab" data-act="edTab" data-k="${k}" aria-selected="${ui.edTab===k}">${esc(l)}${f?'<span class="warnmark" title="Da completare">!</span>':''}</button>`).join('')}</div>`;
@@ -1124,7 +1132,7 @@ function viewEntity(tab){
       if(k==='mondo')return sel(coll,id,f,r[f]||'',l,mondiOpts(),'nessuno','mondi');
       if(k==='scene')return sel(coll,id,f,r[f]||'',l,sceneOpts(),'nessuna','scene');
       if(k==='multi')return multi(coll,id,f,r[f],l,persOpts(),pName,'personaggi');
-      return '';}).join('')+`</div><div class="row end" style="margin-top:14px"><button class="btn sm" data-act="trash" data-k="${esc(coll)}:${esc(id)}" title="Sposta nel cestino (Canc)">Elimina</button></div>`;
+      return '';}).join('')+`</div>${delZone(coll+':'+id,'Elimina')}`;
     right=appearances(tab,r);
   }
   return `<div class="v2"><aside class="col" data-scroll="el">${entList(tab)}</aside><section class="col" data-scroll="ef">${form}</section><section class="col" data-scroll="ea">${right||'<div class="empty">Apparizioni nelle scene</div>'}</section></div>`;
@@ -1210,7 +1218,7 @@ function imgSection(sc){
   const C='scene',id=sc.id,g=curGen(),G=GEN[g],im=S.immagini[id]&&/^data:image\/(jpeg|png|webp);base64,/.test(S.immagini[id].data)?S.immagini[id]:null,busy=ui.genBusy===id;
   return `<h3 class="sec">Immagine</h3>
   <div class="edimg">
-    <div class="imgdrop" data-imgdrop="${esc(id)}">${im?`<img src="${im.data}" alt="" data-act="imgView" data-id="${esc(id)}"><button class="cs-x" data-act="imgDel" data-id="${esc(id)}" title="Togli l'immagine (va nel cestino)" aria-label="Togli l'immagine">×</button>`:`<span>Incolla con Ctrl+V<br>o trascina qui l'immagine</span>`}</div>
+    <div class="imgdrop" data-imgdrop="${esc(id)}">${im?`<img src="${im.data}" alt="" data-act="imgView" data-id="${esc(id)}"><button class="cs-x" tabindex="-1" data-act="askDel" data-k="immagini:${esc(id)}" title="Togli l'immagine (va nel cestino)" aria-label="Togli l'immagine">×</button>`:`<span>Incolla con Ctrl+V<br>o trascina qui l'immagine</span>`}</div>
     <div class="stack" style="flex:1">
       <div class="row">${genSeg()}</div>
       ${ta(C,id,G.f,sc[G.f],g==='nb'?'Prompt Nano Banana · descrizione in inglese':'Prompt SDXL · parole chiave in inglese',G.ph,g==='nb'?4:2,'mono')}
@@ -1321,7 +1329,7 @@ function viewBacheca(){
     const im=W.immagini&&S.immagini[sc.id]&&/^data:image\/(jpeg|png|webp);base64,/.test(S.immagini[sc.id].data)?S.immagini[sc.id]:null;
     h+=`<div class="cs" style="--st:var(--s-${esc(st)})" data-wd="scene:${esc(sc.id)}" data-dbl="scene:${esc(sc.id)}" data-act="wallSel" data-id="${esc(sc.id)}" tabindex="0" aria-current="${sc.id===ui.sel.scene}" title="Doppio clic o E per aprire la scena · Ctrl+V incolla un'immagine">
       <div class="cs-tools"><button class="cs-tb" data-act="imgPrompt" data-id="${esc(sc.id)}" title="${tx(sc[GEN[curGen()].f])?GEN[curGen()].copy:'Prompt '+GEN[curGen()].lab+' ancora da fare'}">${ui.genBusy===sc.id?'Genero…':tx(sc[GEN[curGen()].f])?'Prompt '+GEN[curGen()].lab:store.sample?'Genera prompt':'Scrivi prompt'}</button></div>
-      ${im?`<div class="cs-img"><img src="${im.data}" alt="" draggable="false" data-act="imgView" data-id="${esc(sc.id)}"><button class="cs-x" data-act="imgDel" data-id="${esc(sc.id)}" title="Togli l'immagine (va nel cestino)" aria-label="Togli l'immagine">×</button></div>`:''}
+      ${im?`<div class="cs-img"><img src="${im.data}" alt="" draggable="false" data-act="imgView" data-id="${esc(sc.id)}"><button class="cs-x" tabindex="-1" data-act="askDel" data-k="immagini:${esc(sc.id)}" title="Togli l'immagine (va nel cestino)" aria-label="Togli l'immagine">×</button></div>`:''}
       <div class="cs-h">${r.lab?`<span class="lab">${r.lab}</span>`:''}${sc.flashback?`<span class="svolta fb" title="Flashback${tx(sc.quando)?': '+esc(tx(sc.quando)):''}">flashback</span>`:''}${tx(sc.situazione)?`<span class="svolta" title="Svolta: ${esc(tx(sc.situazione))}">svolta</span>`:''}<input class="cs-t" id="${FID('scene',sc.id,'titolo')}-w" ${DA('scene',sc.id,'titolo')} value="${esc(sc.titolo)}" placeholder="Titolo" aria-label="Titolo della scena"></div>
       <textarea class="cs-bt" id="${FID('scene',sc.id,'breve')}-w" ${DA('scene',sc.id,'breve')} rows="2" placeholder="In breve…" aria-label="In breve">${esc(sc.breve)}</textarea>${meta.join('')}</div>`;
   });
@@ -1450,7 +1458,7 @@ function scTrashView(fl,TR){
     h+=`<tr><td class="hint" style="margin:0">${isC?'Capitolo':'Scena'}</td><td><b style="font-family:var(--f-book)">${esc(tx(r.titolo)||'senza titolo')}</b></td><td class="r">${isC?'':esc(short(r.breve,200))}</td>
       <td class="r">${isC?'':esc((r.presenti||[]).map(p=>pName(p.pid)).join(', '))}</td><td class="r">${isC?'':esc((r.elementi||[]).map(mName).join(', '))}</td>
       <td class="r">${where(r)}</td><td style="white-space:nowrap">${fmtDate(t.quando)}</td>
-      <td><div class="row" style="justify-content:flex-end;flex-wrap:nowrap"><button class="btn sm" data-act="restore" data-id="${esc(t.id)}">Ripristina</button>${confirmBtn('purge:'+t.id,'Elimina per sempre','Conferma: elimina per sempre')}</div></td></tr>`;});
+      <td><div class="row" style="justify-content:flex-end;flex-wrap:nowrap"><button class="btn sm" data-act="restore" data-id="${esc(t.id)}">Ripristina</button><button class="btn sm dng" tabindex="-1" data-act="askDel" data-k="purge:${esc(t.id)}">Elimina per sempre</button></div></td></tr>`;});
   return h+'</tbody></table></div>';
 }
 function viewScaletta(){
@@ -1595,6 +1603,32 @@ function deleteTarget(el){
   const cfg=ENT[ui.tab];if(cfg){const id=ui.sel[ui.tab],r=id&&S[cfg.coll][id];if(r&&(!cfg.filter||cfg.filter(r)))return keyOf(cfg.coll,id);}
   return null;
 }
+function delZone(k,label){return `<div class="delzone"><button class="btn sm del" tabindex="-1" data-act="askDel" data-k="${esc(k)}">${esc(label)}</button></div>`;}
+function delInfo(k){
+  const CEST=(f)=>'Finirà nel cestino (Dati → Cestino): potrai ripristinar'+(f?'la':'lo')+', con i suoi collegamenti, finché non svuoti il cestino o non '+(f?'la':'lo')+' elimini definitivamente.';
+  if(k==='purgeAll'){const n=Object.keys(S.cestino).length;return {t:'Svuotare il cestino?',d:n===1?'1 elemento verrà eliminato per sempre. Non si potrà più recuperare.':`${n} elementi verranno eliminati per sempre. Non si potranno più recuperare.`,ok:'Svuota il cestino'};}
+  const [c,id]=splitKey(k);
+  if(c==='purge'){const t=S.cestino[id];const nm=t?t.nome:'';return {t:'Eliminare definitivamente '+(/«/.test(nm)?nm:'«'+nm+'»')+'?',d:'Uscirà dal cestino e non si potrà più recuperare.',ok:'Elimina per sempre'};}
+  if(c==='immagini'){const sc=S.scene[id];return {t:'Togliere l\'immagine di «'+(sc?sceneName(flow(),sc):'')+'»?',d:'L\'immagine f'+CEST(true).slice(1),ok:'Sposta nel cestino'};}
+  const r=getRec(c,id);if(!r)return null;let what,nome,extra='',fem=c==='scene'||c==='fili';
+  if(c==='scene'){what='la scena';nome=sceneName(flow(),r);}
+  else if(c==='capitoli'){what='il capitolo';nome=tx(r.titolo)||'senza titolo';extra='Le sue scene restano: passano al capitolo precedente.';}
+  else if(c==='personaggi'){what='il personaggio';nome=tx(r.nome)||'senza nome';const n=Object.values(S.scene).filter(s=>s.pov===id||(s.presenti||[]).some(p=>p.pid===id)).length;if(n)extra=`È presente in ${n} ${n===1?'scena':'scene'}: verrà tolto ${n===1?'da quella scena':'da quelle scene'}.`;}
+  else if(c==='mondo'){what=r.tipo==='luogo'?'il luogo':'l\'oggetto';nome=tx(r.nome)||'senza nome';const n=Object.values(S.scene).filter(s=>s.luogo===id||(s.elementi||[]).includes(id)).length;if(n)extra=`È usato in ${n} ${n===1?'scena':'scene'}: verrà tolto ${n===1?'da quella scena':'da quelle scene'}.`;}
+  else if(c==='mondi'){what='il mondo';nome=tx(r.nome)||'senza nome';const n=Object.values(S.mondo).filter(m=>m.mondoId===id).length;if(n)extra=`${n} tra luoghi e oggetti ${n===1?'verrà scollegato':'verranno scollegati'} da questo mondo.`;}
+  else if(c==='fili'){what='la linea';nome=tx(r.titolo)||'senza titolo';}
+  else{what='l\'elemento';nome=tx(r.nome||r.titolo)||'senza nome';}
+  return {t:'Eliminare '+what+' «'+nome+'»?',d:[extra,CEST(fem)+(c==='scene'?' Le scene cancellate si vedono anche in Scaletta → Cancellate.':'')].filter(Boolean).join(' '),ok:'Sposta nel cestino'};
+}
+function askDel(k){const i=delInfo(k);if(!i)return;ui.delK=k;const m=$('#delModal');
+  m.innerHTML=`<div class="dbox" data-act="noop" role="alertdialog" aria-modal="true" aria-labelledby="delT" aria-describedby="delD"><h3 id="delT">${esc(i.t)}</h3><p id="delD">${esc(i.d)}</p><div class="row end"><button class="btn" data-act="delNo" id="delNoBtn">Annulla</button><button class="btn dng" data-act="delOk">${esc(i.ok)}</button></div></div>`;
+  m.hidden=false;ui.delFocus=document.activeElement;$('#delNoBtn').focus();}
+function closeDel(){const m=$('#delModal');m.hidden=true;m.innerHTML='';const f=ui.delFocus;ui.delK=null;ui.delFocus=null;if(f&&document.contains(f))try{f.focus({preventScroll:true});}catch(_){}}
+function doDel(){const k=ui.delK;closeDel();if(!k)return;
+  if(k==='purgeAll'||k.startsWith('purge:')){run(k);return;}
+  const [c,id]=splitKey(k);
+  if(c==='immagini'){if(!S.immagini[id])return;const tid=trashEntity('immagini',id);requestRender();if(tid)flashUndo(S.cestino[tid].nome+' nel cestino',tid);return;}
+  trashKey(k);}
 function trashKey(k){
   const [c,id]=splitKey(k);let next=null;
   if(c==='scene'||c==='capitoli'){const it=itemKeys(),i=it.indexOf(k);const sc=it.filter(x=>x.startsWith('scene:')&&x!==k),after=it.slice(i+1).find(x=>x.startsWith('scene:')),before=it.slice(0,i).reverse().find(x=>x.startsWith('scene:'));if(c==='scene')next=(after||before||'').slice(6)||null;}
@@ -1608,7 +1642,7 @@ function trashKey(k){
 function trashCard(){
   const T=Object.values(S.cestino).sort((a,b)=>tx(b.quando).localeCompare(tx(a.quando)));
   if(!T.length)return '<p class="hint">Vuoto. Quello che elimini finisce qui e si può ripristinare.</p>';
-  return `<div class="trash">${T.map(t=>`<div class="trow"><span class="tx"><b>${esc(t.nome)}</b><br><small>${fmtDate(t.quando)}</small></span><button class="btn sm" data-act="restore" data-id="${esc(t.id)}">Ripristina</button>${confirmBtn('purge:'+t.id,'Elimina per sempre','Conferma')}</div>`).join('')}</div><div class="row end" style="margin-top:8px">${confirmBtn('purgeAll','Svuota cestino','Conferma: elimina tutto per sempre')}</div>`;
+  return `<div class="trash">${T.map(t=>`<div class="trow"><span class="tx"><b>${esc(t.nome)}</b><br><small>${fmtDate(t.quando)}</small></span><button class="btn sm" data-act="restore" data-id="${esc(t.id)}">Ripristina</button><button class="btn sm dng" tabindex="-1" data-act="askDel" data-k="purge:${esc(t.id)}">Elimina per sempre</button></div>`).join('')}</div><div class="row end" style="margin-top:8px"><button class="btn sm dng" tabindex="-1" data-act="askDel" data-k="purgeAll">Svuota cestino</button></div>`;
 }
 function selScene(id){ui.sel.scene=id;ui.sel.capitolo=null;ui.creating=null;ui.patchItems=null;ui.patchMsg='';ui.patch='';ui.resetScroll=true;ui.confirm=null;render();}
 function focusSoon(id){setTimeout(()=>{const e=document.getElementById(id);if(e)e.focus();},30);}
@@ -1887,6 +1921,10 @@ document.addEventListener('click',e=>{
     case 'wallSel':{ui.sel.scene=b.dataset.id;ui.sel.capitolo=null;document.querySelectorAll('.cs[aria-current="true"],#sctable tr[aria-current="true"]').forEach(x=>x.setAttribute('aria-current','false'));b.setAttribute('aria-current','true');break;}
     case 'wallNew':wallAdd();break;
     case 'trash':trashKey(b.dataset.k);break;
+    case 'askDel':askDel(b.dataset.k);break;
+    case 'delOk':doDel();break;
+    case 'delNo':closeDel();break;
+    case 'noop':break;
     case 'parOpen':openParas(b.dataset.k,b.dataset.lab);break;
     case 'parClose':closeParas();break;
     case 'parAdd':{const k=b.dataset.k;if(!parRec(k))break;const a=parsArr(k);if(tx(a[a.length-1]))a.push('');saveParas(k,a);refreshParas(k,a.length-1,0);break;}
@@ -1992,6 +2030,7 @@ document.addEventListener('change',e=>{
 document.addEventListener('keydown',e=>{
   const el=e.target;
   if(el.classList&&el.classList.contains('sc-num')&&(e.key==='Enter'||e.key==='Escape')){e.preventDefault();el.blur();const r=cardOf(el);if(r)r.focus({preventScroll:true});return;}
+  if(!$('#delModal').hidden){if(e.key==='Escape'){e.preventDefault();closeDel();}else if(e.key==='Tab'){const bs=[...$('#delModal').querySelectorAll('button')],i=bs.indexOf(document.activeElement);e.preventDefault();bs[(i+(e.shiftKey?bs.length-1:1))%bs.length].focus();}return;}
   if(!$('#lb').hidden){if(e.key==='Escape'){e.preventDefault();$('#lb').hidden=true;}return;}
   if(ui.parBig){if(e.key==='Escape'){e.preventDefault();closeParas();return;}if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();return;}}
   if(el.classList&&el.classList.contains('bt')){if(parKeyDown(e,el))return;if(!(e.key==='Enter'&&(e.ctrlKey||e.metaKey)))return;}

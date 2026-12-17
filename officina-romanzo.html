@@ -110,6 +110,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 /* indice scene */
 .side-tools{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px}
 .side-tools .btn.sm{padding:2px 7px}
+.side-tools.qa{display:flex!important;flex-wrap:nowrap}.side-tools.qa input{flex:1;min-width:0}.side-tools.qa .btn{flex:none;white-space:nowrap}
 .chap{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:12px 0 3px;font-weight:600;display:flex;justify-content:space-between;gap:6px}
 .chap span:last-child{font-variant-numeric:tabular-nums;font-weight:400}
 .chap.dnd{cursor:grab;border-radius:6px;padding:5px 6px;margin:10px 0 2px;border-top:1px solid var(--line)}
@@ -180,7 +181,7 @@ body.wd-on,body.wd-on *{cursor:grabbing!important}
 .bn{flex:none;min-width:1.6em;text-align:right;font-family:var(--f-mono);font-size:11px;color:var(--muted);padding-top:6px;font-variant-numeric:tabular-nums}
 .bt{flex:1;width:auto;border:0!important;background:transparent!important;outline:0!important;resize:none;field-sizing:content;min-height:0;padding:3px 0;font-family:var(--f-book);font-size:14px;line-height:1.5;overflow:hidden}
 .beat-add{align-self:flex-start;margin-top:2px;display:none}
-.beats:hover .beat-add,.beats:focus-within .beat-add,.beats.big .beat-add,.beats.svol .beat-add{display:inline-block}
+.beats.big .beat-add{display:inline-block}
 .beats.nonum .beat{padding-left:9px}
 .flab{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .flab-b{border:0;background:none;padding:0;font-size:11px;text-transform:none;letter-spacing:0;font-weight:500;color:var(--muted);cursor:pointer}
@@ -356,7 +357,7 @@ td.num,th.num{text-align:right;white-space:nowrap}
 
 <script>
 "use strict";
-const APP_VER='0.34.0';
+const APP_VER='0.34.1';
 /* ---------- costanti e utilità ---------- */
 const LKEY='officina-romanzo:dati', BKEY='officina-romanzo:backup';
 const COLLS=['personaggi','mondo','mondi','scene','fili','capitoli','cestino','immagini'];
@@ -1063,17 +1064,17 @@ function updateBadge(sid,i){const sc=S.scene[sid],el=$('#pb-'+i);if(!sc||!el)ret
 
 /* --- viste entità --- */
 const ENT={
-  personaggi:{coll:'personaggi',nome:'nome',ph:'Nuovo personaggio: nome e Invio',vuoto:'Nessun personaggio.',fields:[
+  personaggi:{coll:'personaggi',nome:'nome',ph:'Nome, poi Invio',vuoto:'Nessun personaggio.',fields:[
     ['nome','Nome','in'],['alias','Altri nomi','in','Soprannomi, come lo chiamano gli altri'],['ruolo','Ruolo','in','Protagonista, antagonista, alleato'],
     ['aspetto','Aspetto','ta','Tre tratti fissi'],['carattere','Carattere','ta','Temperamento, valori, paure, come reagisce sotto pressione'],['voce','Voce','ta','Come parla, con una frase tipica'],['obiettivo','Obiettivo','ta','Cosa vuole'],
     ['segreto','Segreto','ta','Ciò che il lettore non sa ancora'],['arco','Arco','ta','Da dove parte, dove arriva'],['note','Note','ta']]},
-  luoghi:{coll:'mondo',nome:'nome',filter:r=>r.tipo==='luogo',defaults:()=>({tipo:'luogo',mondoId:defaultWorld()}),ph:'Nuovo luogo: nome e Invio',vuoto:'Nessun luogo.',fields:[
+  luoghi:{coll:'mondo',nome:'nome',filter:r=>r.tipo==='luogo',defaults:()=>({tipo:'luogo',mondoId:defaultWorld()}),ph:'Nome, poi Invio',vuoto:'Nessun luogo.',fields:[
     ['nome','Nome','in'],['mondoId','Mondo','mondo'],['descrizione','Descrizione','ta','Com\'è fatto, ciò che non cambia'],['sensoriale','Dettagli sensoriali','ta','Suoni, odori, luce, materiali'],['note','Note','ta']]},
-  oggetti:{coll:'mondo',nome:'nome',filter:r=>r.tipo!=='luogo',defaults:()=>({tipo:'oggetto',mondoId:''}),ph:'Nuovo oggetto: nome e Invio',vuoto:'Nessun oggetto, organizzazione o altro.',fields:[
+  oggetti:{coll:'mondo',nome:'nome',filter:r=>r.tipo!=='luogo',defaults:()=>({tipo:'oggetto',mondoId:''}),ph:'Nome, poi Invio',vuoto:'Nessun oggetto, organizzazione o altro.',fields:[
     ['nome','Nome','in'],['tipo','Tipo','sel',TIPI_OGG],['mondoId','Mondo (facoltativo)','mondo'],['descrizione','Descrizione','ta','Cos\'è, com\'è fatto, a cosa serve'],['sensoriale','Dettagli','ta','Materiali, segni particolari, odori, suoni'],['note','Note','ta']]},
-  mondi:{coll:'mondi',nome:'nome',ph:'Nuovo mondo: nome e Invio',vuoto:'Nessun mondo.',fields:[
+  mondi:{coll:'mondi',nome:'nome',ph:'Nome, poi Invio',vuoto:'Nessun mondo.',fields:[
     ['nome','Nome','in'],['descrizione','Ambientazione','ta','Epoca, geografia, società, tono generale'],['regole','Regole','ta','Una regola per riga: cosa è possibile e cosa no'],['atmosfera','Atmosfera','ta','Dettagli sensoriali e sensazioni ricorrenti'],['note','Note','ta']]},
-  fili:{coll:'fili',nome:'titolo',defaults:()=>({tipo:'mistero',personaggi:[]}),ph:'Nuova linea: titolo e Invio',vuoto:'Nessuna linea narrativa.',fields:[
+  fili:{coll:'fili',nome:'titolo',defaults:()=>({tipo:'mistero',personaggi:[]}),ph:'Titolo, poi Invio',vuoto:'Nessuna linea narrativa.',fields:[
     ['titolo','Titolo','in','La domanda in poche parole'],['tipo','Tipo','sel',TIPI_FILO],['descrizione','Descrizione','ta','Cosa si porta dietro il lettore'],
     ['apertura','Si apre nella scena','scene'],['chiusuraPrevista','Chiusura prevista','in','Es. capitolo 12, al faro'],['chiusura','Si chiude nella scena','scene'],
     ['personaggi','Personaggi coinvolti','multi']]}
@@ -1082,6 +1083,14 @@ function defaultWorld(){const w=Object.keys(S.mondi);return w.length===1?w[0]:''
 function mondiOpts(){return Object.values(S.mondi).sort((a,b)=>tx(a.nome).localeCompare(tx(b.nome))).map(w=>[w.id,tx(w.nome)||'Senza nome']);}
 function wName(id){const w=S.mondi[id];return w?(tx(w.nome)||'Senza nome'):'';}
 function entRecs(tab){const c=ENT[tab];return Object.values(S[c.coll]).filter(r=>!c.filter||c.filter(r));}
+const ENT_ADD={personaggi:'Personaggio',luoghi:'Luogo',oggetti:'Oggetto',mondi:'Mondo',fili:'Linea'};
+function entAdd(tab){
+  const q=$('#quickAdd');if(q&&tx(q.value)){quickAdd(q);return;}
+  const cfg=ENT[tab];if(!cfg)return;
+  const id=uid(cfg.coll==='mondi'?'w':cfg.coll[0]),r=Object.assign({id,creato:now()},cfg.defaults?cfg.defaults():{});r[cfg.nome]='';
+  S[cfg.coll][id]=r;store.touch(cfg.coll,id);ui.sel[tab]=id;render();
+  const f=document.getElementById(FID(cfg.coll,id,cfg.nome));if(f)f.focus();
+}
 function quickAdd(el){
   const tab=el.dataset.tab,cfg=ENT[tab],name=tx(el.value);if(!cfg||!name)return;
   const id=uid(cfg.coll==='mondi'?'w':cfg.coll[0]),r=Object.assign({id,creato:now()},cfg.defaults?cfg.defaults():{});r[cfg.nome]=name;
@@ -1089,7 +1098,7 @@ function quickAdd(el){
 }
 function entList(tab){
   const cfg=ENT[tab],arr=entRecs(tab);
-  let h=`<div class="side-tools" style="display:block"><input id="quickAdd" data-tab="${tab}" placeholder="${esc(cfg.ph)}" aria-label="${esc(cfg.ph)}"></div>`;
+  let h=`<div class="side-tools qa"><input id="quickAdd" data-tab="${tab}" placeholder="${esc(cfg.ph)}" aria-label="${esc(cfg.ph)}"><button class="btn sm pri" data-act="entAdd" data-tab="${tab}" title="Aggiunge con il nome scritto a sinistra, oppure senza nome da completare">+ ${ENT_ADD[tab]}</button></div>`;
   if(!arr.length)return h+`<div class="empty">${ui.loading?'Caricamento dati':cfg.vuoto}</div>`;
   const item=r=>{let extra='';
     if(tab==='personaggi')extra=tx(r.ruolo);
@@ -1896,6 +1905,7 @@ document.addEventListener('click',e=>{
     case 'newOk':createNew();break;
     case 'newCancel':ui.creating=null;render();break;
     case 'bfChip':if(!bf.handle){ui.tab='dati';render();}else if(bf.perm!=='granted')bfResume();else bfWrite().then(ok=>ok&&flash('Salvato in '+bf.handle.name));break;
+    case 'entAdd':entAdd(b.dataset.tab);break;
     case 'bfOpen':bfOpen();break;
     case 'demoOpen':demoOpen();break;
     case 'welcomeStart':ui.welcomeOff=true;ui.tab='progetto';render();break;

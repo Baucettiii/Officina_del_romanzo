@@ -2,9 +2,9 @@
 
 (Sorry guys, Italian only so far)
 
-Strumento in un solo file HTML per pianificare e tenere traccia di un racconto o romanzo: progetto, personaggi, luoghi, oggetti, mondi, linee narrative, scene, scaletta e bacheca. Genera i prompt per far scrivere, aggiornare e rivedere le scene da un'IA. La prosa resta fuori dallo strumento.
+Utilty per pianificare e tenere traccia di un racconto o romanzo: progetto, personaggi, luoghi, oggetti, mondi, linee narrative, scene, scaletta e bacheca. Genera i prompt per far scrivere, aggiornare e rivedere le scene da un'IA.
 
-## Installazione, si fa per dire
+## Installazione
 
 **[Apri l'Officina del Romanzo](https://baucettiii.github.io/Officina_del_romanzo/)** (CTRL+click per aprire in un nuovo TAB)
 

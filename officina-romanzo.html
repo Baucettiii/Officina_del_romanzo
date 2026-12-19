@@ -234,6 +234,7 @@ body.prose-full .prose-exit{display:block;position:fixed;top:12px;right:16px;z-i
 .vitem{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:7px 10px;border:1px solid var(--line);border-radius:7px;background:var(--panel);cursor:pointer;font:inherit;color:var(--ink)}
 .vitem small{color:var(--muted);font-size:11.5px}.vitem.on{border-color:var(--accent);background:var(--accent-soft)}
 .vprev{overflow:auto;border:1px solid var(--line);border-radius:7px;padding:12px 16px}.vprev pre{white-space:pre-wrap;font-family:var(--f-book);font-size:15px;line-height:1.6;margin:0}
+#pOut.short{height:170px!important;min-height:0!important;flex:none!important}
 .phint{margin:6px 0 8px;font-size:12px;line-height:1.45}
 details.pdet{margin-top:8px}details.pdet>summary{cursor:pointer;font-size:12.5px;color:var(--muted);padding:4px 0;user-select:none}details.pdet>summary:hover{color:var(--ink)}
 .aibox{margin:6px 0 4px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--panel)}
@@ -386,7 +387,7 @@ td.num,th.num{text-align:right;white-space:nowrap}
 
 <script>
 "use strict";
-const APP_VER='0.38.0';
+const APP_VER='0.38.1';
 /* ---------- costanti e utilità ---------- */
 const LKEY='officina-romanzo:dati', BKEY='officina-romanzo:backup';
 const COLLS=['personaggi','mondo','mondi','scene','fili','capitoli','cestino','immagini'];
@@ -1063,7 +1064,7 @@ function promptHtml(){
   const m=ui.pmode;
   const AI=!!store.sample,pk=pbKind(),ai=ui.ai&&ui.ai.id===sc.id&&ui.ai.kind===m?ui.ai:null;
   const HINT={stesura:AI?'Il prompt per scrivere la scena. «Scrivi con Claude» la fa scrivere qui; oppure copia il prompt per un\'altra IA.':'Il prompt per scrivere la scena: copialo, incollalo nella tua IA e metti il risultato nella Stesura.',
-    aggiorna:AI?'Dopo aver scritto la scena: Claude la legge e propone gli aggiornamenti delle schede, da accettare uno per uno.':'Dopo aver scritto la scena: copia il prompt nella tua IA, poi incolla qui la risposta per vedere gli aggiornamenti delle schede.',
+    aggiorna:AI?'Dopo aver scritto la scena: Claude la legge e propone gli aggiornamenti delle schede, da accettare uno per uno.':'Dopo aver scritto la scena: 1) copia il prompt nella tua IA; 2) incolla la sua risposta nel riquadro in fondo; 3) premi «Mostra le modifiche» e scegli quali applicare.',
     revisione:AI?'Un parere da editor sulla scena: segnala i problemi, non riscrive.':'Un parere da editor sulla scena: copia il prompt nella tua IA. Segnala i problemi, non riscrive.'};
   let h=`<div class="row"><div class="seg" role="group" aria-label="Tipo di prompt">${[['stesura','Prompt','Il prompt per scrivere la scena'],['aggiorna','Aggiornamento','Aggiorna le schede dopo aver scritto la scena'],['revisione','Revisione','Un parere da editor sulla scena']].map(([k,l,ti])=>`<button data-act="pmode" data-k="${k}" aria-pressed="${m===k}" title="${ti}">${l}</button>`).join('')}</div></div>
     <p class="hint phint">${HINT[m]}</p>`;
@@ -1078,11 +1079,11 @@ function promptHtml(){
   if(AI){const L={stesura:['Scrivi con Claude','Claude scrive la scena; poi scegli tu se metterla nella Stesura'],aggiorna:['Analizza con Claude','Claude legge la scena e propone gli aggiornamenti delle schede'],revisione:['Chiedi a Claude','Claude rilegge la scena e segnala i problemi']}[m];
     h+=`<div class="row" style="margin:8px 0">${ai&&ai.busy?`<button class="btn" data-act="aiStop">Interrompi</button><span class="hint" style="margin:0">Claude sta ${m==='stesura'?'scrivendo':m==='aggiorna'?'leggendo':'rileggendo'}…</span>`:`<button class="btn pri" data-act="aiRun" data-k="${m}" title="${L[1]}"${noText?' disabled':''}>${L[0]}</button>`}</div>`;
     if(ai&&(ai.text||ai.err)&&m!=='aggiorna')h+=aiBoxHtml(sc,ai);}
-  h+=`<details class="pdet"${AI?'':' open'}><summary>${AI?'Mostra il prompt (per usarlo con un\'altra IA)':'Il prompt'}</summary><textarea id="pOut" class="mono" readonly aria-label="Prompt generato"></textarea>
+  h+=`<details class="pdet"${AI?'':' open'}><summary>${AI?'Mostra il prompt (per usarlo con un\'altra IA)':'Il prompt'}</summary><textarea id="pOut" class="mono${m==='aggiorna'?' short':''}" readonly aria-label="Prompt generato"></textarea>
     <div class="row" style="margin-top:6px"><span class="tok" id="pTok"></span><span class="spacer"></span><button class="btn${AI?'':' pri'}" data-act="copy">Copia prompt</button></div></details>`;
   if(m==='aggiorna'){
-    h+=`<details class="pdet"${AI&&!ui.patch?'':' open'}><summary>Risposta ${AI?'(si compila da sola con Claude)':'dell\'IA da incollare'}</summary><textarea id="pPatch" class="mono" rows="5" placeholder="Il blocco JSON restituito">${esc(ui.patch)}</textarea>
-    <div class="row" style="margin-top:6px"><span class="spacer"></span><button class="btn" data-act="patchParse">Mostra le modifiche</button></div></details><div id="patchPrev">${patchPrevHtml()}</div>`;
+    h+=`<div class="step">${AI?'Oppure incolla qui la risposta di un\'altra IA':'Incolla qui la risposta dell\'IA'}</div><textarea id="pPatch" class="mono" rows="5" placeholder="Il blocco di dati che inizia con { e finisce con }. Va bene anche incollare tutta la risposta: il programma trova il blocco da solo.">${esc(ui.patch)}</textarea>
+    <div class="row" style="margin-top:6px"><span class="spacer"></span><button class="btn${AI?'':' pri'}" data-act="patchParse">Mostra le modifiche</button></div><div id="patchPrev">${patchPrevHtml()}</div>`;
   }
   if(m==='stesura')h+=`<p class="hint" style="margin-top:10px">Riassunti dettagliati delle ultime ${Number(S.progetto.recapN??3)} scene, una riga per le altre. Si cambia in Progetto.${pk?' Le ultime righe della scena precedente, se non le hai scritte, sono prese dalla sua Stesura.':''}</p>`;
   return h;

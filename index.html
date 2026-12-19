@@ -19,25 +19,25 @@
 <style>
 /* Layout: banco di lavoro a tre colonne (indice delle scene, scheda scena, prompt) che riempie lo schermo; sotto i 1000px le colonne si impilano */
 :root{
-  --bg:#F2F3F6; --panel:#FFFFFF; --ink:#1B2130; --muted:#5B6476; --line:#DADEE7; --line2:#ECEEF3; --paper:#FFFCF2;
-  --accent:#2C43A3; --accent-ink:#FFFFFF; --accent-soft:#E6E9F8;
-  --ok:#2D7A4E; --warn:#93600A; --err:#B3261E; --warn-soft:#FFF4DE; --err-soft:#FDE9E7;
-  --s-idea:#7D8496; --s-scaletta:#3566BA; --s-bozza:#A06E0E; --s-rivista:#7148B0; --s-finale:#2D7A4E;
+  --bg:#F2F2F2; --panel:#FFFFFF; --ink:#1E1E1E; --muted:#5F5F5F; --line:#DADADA; --line2:#ECECEC; --paper:#FCFCFC;
+  --accent:#2B2B2B; --accent-ink:#FFFFFF; --accent-soft:#E6E6E6;
+  --ok:#4A4A4A; --warn:#93600A; --err:#B3261E; --warn-soft:#FFF4DE; --err-soft:#FDE9E7;
+  --s-idea:#BDBDBD; --s-scaletta:#969696; --s-bozza:#727272; --s-rivista:#4E4E4E; --s-finale:#262626;
   --f-ui:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --f-book:"Literata",Georgia,"Times New Roman",serif;
   --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#12151C; --panel:#1A1E27; --ink:#E5E8EF; --muted:#9AA1B2; --line:#2C3242; --line2:#232835; --paper:#232733;
-  --accent:#8FA0F0; --accent-ink:#11152B; --accent-soft:#252C49;
-  --ok:#6CC08E; --warn:#E2A944; --err:#F08A80; --warn-soft:#382D15; --err-soft:#3D201D;
-  --s-idea:#9097A8; --s-scaletta:#80A6E8; --s-bozza:#DFAD4B; --s-rivista:#B396E6; --s-finale:#6CC08E;
+  --bg:#141414; --panel:#1C1C1C; --ink:#E8E8E8; --muted:#A2A2A2; --line:#343434; --line2:#262626; --paper:#222222;
+  --accent:#D9D9D9; --accent-ink:#141414; --accent-soft:#2F2F2F;
+  --ok:#BDBDBD; --warn:#E2A944; --err:#F08A80; --warn-soft:#382D15; --err-soft:#3D201D;
+  --s-idea:#5E5E5E; --s-scaletta:#7E7E7E; --s-bozza:#A0A0A0; --s-rivista:#C4C4C4; --s-finale:#ECECEC;
   color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#12151C; --panel:#1A1E27; --ink:#E5E8EF; --muted:#9AA1B2; --line:#2C3242; --line2:#232835; --paper:#232733;
-  --accent:#8FA0F0; --accent-ink:#11152B; --accent-soft:#252C49;
-  --ok:#6CC08E; --warn:#E2A944; --err:#F08A80; --warn-soft:#382D15; --err-soft:#3D201D;
-  --s-idea:#9097A8; --s-scaletta:#80A6E8; --s-bozza:#DFAD4B; --s-rivista:#B396E6; --s-finale:#6CC08E;
+  --bg:#141414; --panel:#1C1C1C; --ink:#E8E8E8; --muted:#A2A2A2; --line:#343434; --line2:#262626; --paper:#222222;
+  --accent:#D9D9D9; --accent-ink:#141414; --accent-soft:#2F2F2F;
+  --ok:#BDBDBD; --warn:#E2A944; --err:#F08A80; --warn-soft:#382D15; --err-soft:#3D201D;
+  --s-idea:#5E5E5E; --s-scaletta:#7E7E7E; --s-bozza:#A0A0A0; --s-rivista:#C4C4C4; --s-finale:#ECECEC;
   color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -133,7 +133,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .wall-chap{flex:0 0 100%;display:flex;justify-content:space-between;gap:8px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-weight:600;color:var(--muted);border-bottom:1px solid var(--line);padding:12px 2px 5px;cursor:grab}
 .wall-chap:first-child{padding-top:0}
 .wall-chap span:last-child{font-weight:400;font-variant-numeric:tabular-nums}
-.cs{flex:0 0 220px;max-width:100%;min-height:118px;background:var(--paper);border:1px solid var(--line);border-top:4px solid var(--st,var(--line));border-radius:4px 4px 6px 6px;padding:9px 11px 10px;display:flex;flex-direction:column;gap:6px;cursor:grab;box-shadow:0 1px 2px rgba(20,25,40,.07),0 4px 10px rgba(20,25,40,.05)}
+.cs{flex:0 0 220px;max-width:100%;min-height:118px;background:var(--paper);border:1px solid var(--line);border-top:4px solid var(--st,var(--line));border-radius:4px 4px 6px 6px;padding:9px 11px 10px;display:flex;flex-direction:column;gap:6px;cursor:grab;box-shadow:0 1px 2px rgba(0,0,0,.07),0 4px 10px rgba(0,0,0,.05)}
 .cs:hover{outline:1px solid var(--accent)}
 .cs[aria-current="true"]{outline:2px solid var(--accent);outline-offset:1px}
 .cs:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -156,7 +156,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .cs:focus{outline:2px solid var(--accent);outline-offset:1px}
 .wall-ph{flex:0 0 auto;border:2px dashed var(--accent);border-radius:6px;background:var(--accent-soft)}
 .wall-ph.chap{flex:0 0 100%}
-.wd-float{position:fixed;z-index:60;pointer-events:none;margin:0;transform:rotate(1.5deg);box-shadow:0 14px 30px rgba(20,25,40,.24),0 3px 8px rgba(20,25,40,.12)}
+.wd-float{position:fixed;z-index:60;pointer-events:none;margin:0;transform:rotate(1.5deg);box-shadow:0 14px 30px rgba(0,0,0,.24),0 3px 8px rgba(0,0,0,.12)}
 .wall-chap.wd-float{background:var(--panel);padding:8px 10px;border:1px solid var(--line);border-radius:6px}
 body.wd-on,body.wd-on *{cursor:grabbing!important}
 .cs{position:relative}
@@ -166,14 +166,14 @@ body.wd-on,body.wd-on *{cursor:grabbing!important}
 .cs-tb:hover{border-color:var(--accent);color:var(--accent)}
 .cs-img{position:relative;margin:-9px -11px 2px}
 .cs-img img{display:block;width:100%;height:auto;border-bottom:1px solid var(--line);cursor:zoom-in}
-.cs-x{position:absolute;top:5px;right:5px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(15,18,26,.65);color:#fff;font-size:14px;line-height:22px;padding:0;opacity:0;transition:opacity .15s}
+.cs-x{position:absolute;top:5px;right:5px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:14px;line-height:22px;padding:0;opacity:0;transition:opacity .15s}
 .cs-img:hover .cs-x,.imgdrop:hover .cs-x{opacity:1}
 .file-over{outline:2px dashed var(--accent)!important;outline-offset:3px}
 .edimg{display:flex;gap:14px;align-items:flex-start}
 .imgdrop{position:relative;flex:0 0 180px;min-height:120px;border:2px dashed var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--muted);font-size:12.5px;background:var(--bg);overflow:hidden}
 .imgdrop img{display:block;width:100%;height:auto;cursor:zoom-in}
 .chkl{display:inline-flex;gap:6px;align-items:center;font-size:13px;cursor:pointer}
-#lb{position:fixed;inset:0;z-index:80;background:rgba(10,12,18,.82);display:flex;align-items:center;justify-content:center;cursor:zoom-out;padding:24px}
+#lb{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;cursor:zoom-out;padding:24px}
 #lb img{max-width:min(92vw,1024px);max-height:90vh;box-shadow:0 20px 50px rgba(0,0,0,.5);border-radius:4px;background:#fff}
 .beats{display:flex;flex-direction:column;gap:4px}
 .beat{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line2);border-radius:6px;padding:2px 8px 2px 6px;background:var(--bg)}
@@ -190,7 +190,7 @@ body.wd-on,body.wd-on *{cursor:grabbing!important}
 .beats.big .beat{padding:6px 12px 6px 8px}
 .beats.big .bt{font-size:17px;line-height:1.6}
 .beats.big .bn{font-size:12.5px;padding-top:7px;min-width:2em}
-#beatModal{position:fixed;inset:0;z-index:70;background:rgba(10,12,18,.55);display:flex;align-items:center;justify-content:center;padding:24px}
+#beatModal{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:24px}
 .bm-box{background:var(--panel);color:var(--ink);border-radius:10px;width:min(960px,94vw);height:min(86vh,900px);display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,.35)}
 .bm-head{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line)}
 .bm-head b{font-family:var(--f-book);font-size:17px}
@@ -206,8 +206,8 @@ input.sc-num{width:100%;min-width:0;height:24px;padding:0 4px;text-align:right;f
 input.sc-num::-webkit-inner-spin-button,input.sc-num::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 #sctable tr:hover input.sc-num,input.sc-num:focus{border-color:var(--line);background:var(--panel)}
 p.hint.warn{color:var(--warn,#9a6700)}p.hint.warn:empty{display:none}
-.svolta{flex:none;font:600 10px/1 var(--f-ui,inherit);letter-spacing:.04em;text-transform:uppercase;color:var(--warn);background:var(--warn-soft);border:1px solid var(--warn);border-radius:999px;padding:3px 6px;cursor:help;align-self:center}
-.svolta.fb{color:var(--accent);background:var(--accent-soft);border-color:var(--accent)}
+.svolta{flex:none;font:600 10px/1 var(--f-ui,inherit);letter-spacing:.04em;text-transform:uppercase;color:var(--ink);background:var(--accent-soft);border:1px solid var(--muted);border-radius:999px;padding:3px 6px;cursor:help;align-self:center}
+.svolta.fb{color:var(--ink);background:transparent;border-style:dashed}
 label.fbk{display:flex;gap:8px;align-items:baseline;margin:14px 0 2px;cursor:pointer}
 #demoBar{display:flex;gap:12px;align-items:center;justify-content:center;padding:7px 16px;background:var(--accent-soft);color:var(--ink);font-size:13px;border-bottom:1px solid var(--line)}
 #demoBar[hidden]{display:none}
@@ -227,7 +227,7 @@ body.prose-full .prose-wrap{position:fixed;inset:0;z-index:150;background:var(--
 body.prose-full textarea.prose{max-width:760px;height:100%;min-height:0;resize:none;border:none;background:transparent;font-size:19px;box-shadow:none}
 body.prose-full .prose-exit{display:block;position:fixed;top:12px;right:16px;z-index:151}
 .conflict{margin-top:12px;padding:10px 12px;border:1px solid var(--warn);background:var(--warn-soft);border-radius:8px}.conflict .row{margin-top:8px;gap:8px}
-#srvModal{position:fixed;inset:0;z-index:200;background:rgba(20,22,30,.45);display:flex;align-items:center;justify-content:center}#srvModal[hidden]{display:none}
+#srvModal{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center}#srvModal[hidden]{display:none}
 .dbox.wide{max-width:980px;width:calc(100% - 60px)}
 .vers{display:grid;grid-template-columns:260px 1fr;gap:14px;height:60vh;margin-bottom:14px}
 .vlist{overflow:auto;display:flex;flex-direction:column;gap:4px}
@@ -236,7 +236,7 @@ body.prose-full .prose-exit{display:block;position:fixed;top:12px;right:16px;z-i
 .vprev{overflow:auto;border:1px solid var(--line);border-radius:7px;padding:12px 16px}.vprev pre{white-space:pre-wrap;font-family:var(--f-book);font-size:15px;line-height:1.6;margin:0}
 .delzone{margin-top:48px;padding-top:12px;border-top:1px dashed var(--line);display:flex;justify-content:flex-end}
 .btn.del{color:var(--muted);background:transparent}.btn.del:hover{color:var(--err);border-color:var(--err)}
-#delModal{position:fixed;inset:0;z-index:200;background:rgba(20,22,30,.45);display:flex;align-items:center;justify-content:center}
+#delModal{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center}
 #delModal[hidden]{display:none}
 .dbox{background:var(--panel);color:var(--ink);border-radius:12px;padding:22px 24px 18px;max-width:480px;width:calc(100% - 40px);box-shadow:0 20px 50px rgba(0,0,0,.3)}
 .dbox h3{margin:0 0 10px;font-size:17px}.dbox p{margin:0 0 18px;line-height:1.5;color:var(--muted)}.dbox .row{gap:8px}
@@ -382,7 +382,7 @@ td.num,th.num{text-align:right;white-space:nowrap}
 
 <script>
 "use strict";
-const APP_VER='0.36.0';
+const APP_VER='0.37.0';
 /* ---------- costanti e utilità ---------- */
 const LKEY='officina-romanzo:dati', BKEY='officina-romanzo:backup';
 const COLLS=['personaggi','mondo','mondi','scene','fili','capitoli','cestino','immagini'];
@@ -988,7 +988,7 @@ function editorHtmlIn(){
   const presIds=(sc.presenti||[]).map(p=>p.pid),addable=persOpts().filter(([k])=>!presIds.includes(k));
   const stale=Object.values(r.ent).some(e=>e.stale),written=SCRITTE.includes(sc.stato);
   const flagP=stale||(written&&(sc.presenti||[]).some(p=>!tx(p.uscita))),flagD=written&&(!tx(sc.riassunto)||!tx(sc.chiusa));
-  const TB=[['piano','Scena',false],...(srv.on?[['testo','Testo · '+nf(Number(sc.parole)||0),false]]:[]),['pers','Personaggi · '+(sc.presenti||[]).length,flagP],['ogg','Oggetti · '+(sc.elementi||[]).filter(e=>S.mondo[e]).length,false],['dopo','Dopo la stesura',flagD]];
+  const TB=[['piano','Scena',false],...(pbKind()||srv.on?[['testo','Testo · '+nf(Number(sc.parole)||0),false]]:[]),['pers','Personaggi · '+(sc.presenti||[]).length,flagP],['ogg','Oggetti · '+(sc.elementi||[]).filter(e=>S.mondo[e]).length,false],['dopo','Dopo la stesura',flagD]];
   const chapTxt=r.chap?'Cap. '+r.chap.n+(tx(r.chap.titolo)?' · '+r.chap.titolo:''):'Senza capitolo';
   let h=`<div class="ed-head"><div class="row">${r.lab?`<span class="lab" style="font-family:var(--f-mono);color:var(--muted)">${r.lab}</span>`:''}
     <input class="titlein" id="${FID(C,id,'titolo')}" ${DA(C,id,'titolo')} value="${esc(sc.titolo)}" placeholder="Titolo della scena" aria-label="Titolo della scena" style="flex:1;min-width:160px"></div>
@@ -1011,7 +1011,7 @@ function editorHtmlIn(){
   <h3 class="sec">Svolgimento</h3>
   ${ta(C,id,'svolgimento',sc.svolgimento,'Un beat per riquadro · Invio crea il successivo, Alt+↑↓ lo sposta','Alice entra, chiude la porta, lascia cadere lo zaino',6)}
   <p class="hint" style="margin-top:6px">Da 5 a 10 beat nelle scene chiave, 2 o 3 in quelle di passaggio. Per l'IA sono momenti da attraversare, non frasi da tradurre.</p>
-  <div class="grid2" style="margin-top:6px">${inp(C,id,'lunghezza',sc.lunghezza,'Lunghezza prevista (parole)','1.500','number')}${srvC()&&srv.mt[id]?`<div class="f"><label class="f">Parole scritte</label><input value="${nf(Number(sc.parole)||0)}" readonly title="Calcolate dal testo della scena"></div>`:inp(C,id,'parole',sc.parole,'Parole scritte','','number')}</div>
+  <div class="grid2" style="margin-top:6px">${inp(C,id,'lunghezza',sc.lunghezza,'Lunghezza prevista (parole)','1.500','number')}${(srvC()&&srv.mt[id])||(pbKind()==='db'&&prose[id]&&prose[id].file)?`<div class="f"><label class="f">Parole scritte</label><input value="${nf(Number(sc.parole)||0)}" readonly title="Calcolate dal testo della scena"></div>`:inp(C,id,'parole',sc.parole,'Parole scritte','','number')}</div>
   <p class="hint warn" id="lenWarn" style="margin-top:6px">${lenWarn(sc)}</p>
   ${imgSection(sc)}`;
     return h;
@@ -1565,7 +1565,7 @@ function viewDati(){
    <div class="card"><h4>File del libro</h4>${bfCard()}</div>
    <div class="card"><h4>Cestino · ${Object.keys(S.cestino).length}</h4>${trashCard()}</div>
    <div class="card"><h4>Backup su file</h4>${bkCard()}</div>
-   <div class="card"><h4>Esporta</h4><p class="hint">Il backup è un file .md leggibile (progetto, personaggi, mondo, linee, scene) che contiene anche i dati per reimportarlo. Ultima modifica: ${fmtDate(cur)}</p><div class="row"><button class="btn pri" data-act="bkDl">Esporta backup (.md)</button><button class="btn" data-act="exportMd">Solo scaletta (.md)</button></div></div>
+   <div class="card"><h4>Esporta</h4><p class="hint">Il backup è un file .md leggibile (progetto, personaggi, mondo, linee, scene) che contiene anche i dati per reimportarlo. Ultima modifica: ${fmtDate(cur)}</p><div class="row"><button class="btn pri" data-act="bkDl">Esporta backup (.md)</button><button class="btn" data-act="exportMd">Solo scaletta (.md)</button>${pbKind()?'<button class="btn" data-act="exportMs" title="Tutto il testo delle scene, in ordine di scaletta, con i capitoli">Manoscritto (.md)</button>':''}</div>${pbKind()?'<p class="hint">Il backup contiene anche il testo delle scene: importandolo su Claude o nella versione locale con il server, la prosa arriva con il resto.</p>':''}</div>
    <div class="card"><h4>Importa</h4><p class="hint">Accetta i backup .md e i file .json esportati prima. Sostituisce tutti i dati, dopo una copia di sicurezza interna.</p>
      <input type="file" id="impFile" accept=".md,.json,.txt,text/markdown,application/json,text/plain">
      <textarea id="impText" class="mono" rows="3" placeholder="Oppure incolla qui il contenuto del file">${esc(ui.impText)}</textarea>
@@ -1703,8 +1703,8 @@ function run(k){
   if(act==='bfOpen'){bfOpen();return;}
   if(act==='bfNew'){bfNew();return;}
   if(act==='tag'){const [scId,kind,v]=rest,t=S.scene[scId];if(!t)return;if(kind==='pres')t.presenti=(t.presenti||[]).filter(p=>p.pid!==v);else t.elementi=(t.elementi||[]).filter(x=>x!==v);store.touch('scene',scId);render();return;}
-  if(act==='purge'){const t=S.cestino[rest[0]];if(t&&t.coll==='scene'&&S.immagini[t.rec.id])store.removeDoc('immagini',t.rec.id);store.removeDoc('cestino',rest[0]);ui.undo=ui.undo.filter(x=>x!==rest[0]);render();flash('Eliminato per sempre');return;}
-  if(act==='purgeAll'){Object.values(S.cestino).forEach(t=>{if(t.coll==='scene'&&S.immagini[t.rec.id])store.removeDoc('immagini',t.rec.id);store.removeDoc('cestino',t.id);});ui.undo=[];render();flash('Cestino svuotato');return;}
+  if(act==='purge'){const t0=S.cestino[rest[0]];if(t0&&t0.coll==='scene')prosePurge(t0.rec.id);const t=S.cestino[rest[0]];if(t&&t.coll==='scene'&&S.immagini[t.rec.id])store.removeDoc('immagini',t.rec.id);store.removeDoc('cestino',rest[0]);ui.undo=ui.undo.filter(x=>x!==rest[0]);render();flash('Eliminato per sempre');return;}
+  if(act==='purgeAll'){Object.values(S.cestino).forEach(t=>{if(t.coll==='scene')prosePurge(t.rec.id);if(t.coll==='scene'&&S.immagini[t.rec.id])store.removeDoc('immagini',t.rec.id);store.removeDoc('cestino',t.id);});ui.undo=[];render();flash('Cestino svuotato');return;}
   if(act==='delCap'){store.removeDoc('capitoli',rest[0]);ui.sel.capitolo=null;render();flash('Capitolo eliminato, le scene restano');}
   if(act==='delScene'){const id=rest[0];Object.values(S.fili).forEach(f=>{let ch=false;if(f.apertura===id){f.apertura='';ch=true;}if(f.chiusura===id){f.chiusura='';ch=true;}if(ch)store.touch('fili',f.id);});store.removeDoc('scene',id);ui.sel.scene=null;render();flash('Scena eliminata');}
   if(act==='delEnt'){const [coll,id]=rest;
@@ -1713,7 +1713,7 @@ function run(k){
     if(coll==='mondi')Object.values(S.mondo).forEach(m=>{if(m.mondoId===id){m.mondoId='';store.touch('mondo',m.id);}});
     if(coll==='mondo')Object.values(S.scene).forEach(s=>{let ch=false;if(s.luogo===id){s.luogo='';ch=true;}if((s.elementi||[]).includes(id)){s.elementi=s.elementi.filter(x=>x!==id);ch=true;}if(ch)store.touch('scene',s.id);});
     store.removeDoc(coll,id);ui.sel[coll]=null;render();flash('Eliminato');}
-  if(act==='import'){const d=ui.imp;store.replaceAll(d).then(()=>{ui.imp=null;ui.impText='';ui.sel={scene:null,capitolo:null,personaggi:null,luoghi:null,oggetti:null,mondi:null,fili:null};render();flash('Dati importati');}).catch(e=>{ui.impErr=e.message;render();});}
+  if(act==='import'){const d=ui.imp;store.replaceAll(d).then(async()=>{let msg='Dati importati';const T=Array.isArray(d.testi)?d.testi:[];if(T.length){if(pbKind()){const n=await proseImport(T);msg+=', con il testo di '+n+' scene';}else banner('Il file contiene il testo di '+T.length+' scene, ma qui la prosa non si può salvare: importalo su Claude o con il server locale.');}ui.imp=null;ui.impText='';ui.sel={scene:null,capitolo:null,personaggi:null,luoghi:null,oggetti:null,mondi:null,fili:null};render();flash(msg);}).catch(e=>{ui.impErr=e.message;render();});}
   if(act==='wipe'){store.replaceAll({progetto:{},immagini:[]}).then(()=>{ui.sel={scene:null,capitolo:null,personaggi:null,luoghi:null,oggetti:null,mondi:null,fili:null};render();flash('Dati svuotati. Il backup è in Dati.');}).catch(e=>{banner(e.message);render();});}
   if(act==='restore'){store.readBackup().then(b=>{if(!b||!b.json){flash('Nessun backup disponibile');render();return;}
     const d=JSON.parse(b.json);return store.replaceAll(d).then(()=>{ui.sel={scene:null,capitolo:null,personaggi:null,luoghi:null,oggetti:null,mondi:null,fili:null};render();flash('Backup del '+fmtDate(b.quando)+' ripristinato');});}).catch(e=>{banner(e.message||'Ripristino non riuscito');render();});}
@@ -1752,7 +1752,7 @@ function scalettaMd(){
 }
 
 /* ---------- server locale (officina_server.py) ---------- */
-const SRV_KEY='officina-romanzo:srv-libro',SRV_VER='1';
+const SRV_KEY='officina-romanzo:srv-libro',SRV_VER='2';
 const srv={on:false,info:null,mt:{},poll:null,renameT:{},versioni:null};
 const prose={};
 async function srvApi(method,path,body){
@@ -1799,31 +1799,66 @@ function srvCard(){
   ${keep?`<p class="hint">I dati attuali non sono in nessun libro: puoi salvarli come libro nuovo.</p>${srvNewHtml(true)}`:''}
   ${cur&&srv.orfani&&srv.orfani.length?`<h5 class="mini">File senza scena</h5><p class="hint">Nel manoscritto ci sono file che non corrispondono a nessuna scena (manca il codice tra parentesi, o la scena non esiste più): ${srv.orfani.map(f=>'<b>'+esc(f)+'</b>').join(', ')}. Il programma non li tocca.</p>`:''}
   ${cur?`<h5 class="mini">Storico delle versioni</h5><p class="hint">${srv.info&&srv.info.git?'Il server salva da solo una versione ogni 10 minuti e a ogni avvio: quello che scrivi dopo l\'ultimo salvataggio entra nello storico al riavvio successivo. Da ogni scena, nella scheda Testo, vedi e ripristini le versioni precedenti.':'Git non è installato: lo storico non è disponibile.'}</p>${srv.info&&srv.info.git?'<button class="btn sm" data-act="srvSnap">Salva una versione adesso</button>':''}`:''}`;}
-/* ---- prosa ---- */
+/* ---- prosa (server locale: un file per scena · Claude: database della pagina) ---- */
+const pbKind=()=>srvC()?'srv':(store.mode==='db'&&store.db?'db':null);
+const VER_MAX=20,VER_GAP=10*60*1000;
 function wordsOf(t){const m=String(t||'').match(/\S+/g);return m?m.length:0;}
 function proseLoad(id,force){
-  const c=srvC();if(!c)return Promise.resolve(null);
+  const k=pbKind();if(!k)return Promise.resolve(null);
   const p=prose[id];if(p&&p.loading)return p.loading;if(p&&p.loaded&&!force)return Promise.resolve(p);
   const q=prose[id]=p||{testo:'',loaded:false};
-  q.loading=srvApi('GET','testo?c='+enc(c)+'&id='+enc(id)).then(j=>{Object.assign(q,{testo:j.testo||'',mtime:j.mtime||0,file:j.file,dirty:false,conflict:null,loaded:true,loading:null});if(j.file)srv.mt[id]=j.mtime;return q;},e=>{q.loading=null;throw e;});
+  const get=k==='srv'?srvApi('GET','testo?c='+enc(srvC())+'&id='+enc(id)).then(j=>({testo:j.testo||'',mtime:j.mtime||0,file:j.file}))
+    :store.db.doc('testi/'+id).get().then(sn=>{const d=sn.exists?sn.data():null;return {testo:d?d.testo||'':'',mtime:d?Date.parse(d.agg)||0:0,file:d?'db':null,lastVer:d&&d.ultimaVersione?Date.parse(d.ultimaVersione)||0:0};});
+  q.loading=get.then(j=>{Object.assign(q,j,{dirty:false,conflict:null,loaded:true,loading:null});if(k==='srv'&&j.file)srv.mt[id]=j.mtime;return q;},e=>{q.loading=null;throw e;});
   return q.loading;}
 function proseInput(id,val){
   const p=prose[id];if(!p)return;p.testo=val;p.dirty=true;clearTimeout(p.timer);p.timer=setTimeout(()=>proseSave(id),1200);
   const w=$('#prWords');if(w)w.textContent=nf(wordsOf(val));proseStatus(id,'modificato');}
 function proseStatus(id,t){const el=$('#prStat');if(el&&ui.sel.scene===id)el.textContent=t;}
+async function dbVersions(id){const sn=await store.db.collection('versioni').where('sid','==',id).get();const L=[];(sn.docs||[]).forEach(d=>{const x=d.data();L.push({key:d.id,data:x.quando,messaggio:x.tipo==='mano'?'Versione salvata a mano':'Salvataggio automatico',testo:x.testo||''});});return L.sort((a,b)=>String(b.data).localeCompare(String(a.data)));}
+async function dbSnap(id,testo,tipo){const t=now();await store.db.doc('versioni/'+id+'__'+Date.now().toString(36)).set({sid:id,testo,quando:t,tipo});
+  const L=await dbVersions(id);for(const v of L.slice(VER_MAX))await store.db.doc('versioni/'+v.key).delete();return t;}
 async function proseSave(id,forza){
-  const c=srvC(),p=prose[id],sc=S.scene[id];if(!c||!p||!sc)return;clearTimeout(p.timer);p.timer=null;
+  const k=pbKind(),p=prose[id],sc=S.scene[id];if(!k||!p||!sc)return;clearTimeout(p.timer);p.timer=null;
   if(p.saving){p.again=true;return;}p.saving=true;proseStatus(id,'salvo…');
-  try{const j=await srvApi('PUT','testo?c='+enc(c)+'&id='+enc(id),{testo:p.testo,titolo:tx(sc.titolo),base:p.mtime,forza:!!forza});
-    p.mtime=j.mtime;p.file=j.file;p.dirty=false;p.conflict=null;srv.mt[id]=j.mtime;
-    if(Number(sc.parole)!==j.parole){sc.parole=j.parole;store.touch('scene',id);}
+  try{let n;
+    if(k==='srv'){const j=await srvApi('PUT','testo?c='+enc(srvC())+'&id='+enc(id),{testo:p.testo,titolo:tx(sc.titolo),base:p.mtime,forza:!!forza});
+      p.mtime=j.mtime;p.file=j.file;srv.mt[id]=j.mtime;n=j.parole;}
+    else{n=wordsOf(p.testo);const t=now(),snap=!!forza||Date.now()-(p.lastVer||0)>VER_GAP;let uv=p.lastVer?new Date(p.lastVer).toISOString():'';
+      if(snap&&tx(p.testo)){uv=await dbSnap(id,p.testo,forza?'mano':'auto');p.lastVer=Date.parse(uv);}
+      await store.db.doc('testi/'+id).set({id,testo:p.testo,parole:n,agg:t,ultimaVersione:uv});p.mtime=Date.parse(t);p.file='db';}
+    p.dirty=false;p.conflict=null;
+    if(Number(sc.parole)!==n){sc.parole=n;store.touch('scene',id);}
     proseStatus(id,'salvato '+hhmm(now()));}
   catch(e){if(e.status===409&&e.data){p.conflict={testo:e.data.testo,mtime:e.data.mtime};requestRender();}else{proseStatus(id,'non salvato');banner('Non riesco a salvare il testo di «'+tx(sc.titolo)+'»: '+(e.message||e));}}
   finally{p.saving=false;if(p.again){p.again=false;proseSave(id);}}}
+async function proseSnapNow(id){const k=pbKind();if(!k)return;
+  if(k==='srv'){const j=await srvApi('POST','storico?c='+enc(srvC()),{});flash(j.salvato?'Versione salvata':'Nessuna modifica da salvare');return;}
+  const p=prose[id]||await proseLoad(id);if(p.dirty)await proseSave(id);if(!tx(p.testo)){flash('Niente da salvare: il testo è vuoto');return;}
+  await dbSnap(id,p.testo,'mano');p.lastVer=Date.now();flash('Versione salvata');}
 function proseRenameSoon(id){const c=srvC();if(!c||!srv.mt[id])return;clearTimeout(srv.renameT[id]);srv.renameT[id]=setTimeout(()=>{const sc=S.scene[id];if(sc)srvApi('POST','testo?c='+enc(c)+'&id='+enc(id)+'&azione=rinomina',{titolo:tx(sc.titolo)}).then(j=>{if(prose[id])prose[id].file=j.file;}).catch(e=>flash('File non rinominato: '+(e.message||e)));},1500);}
 function proseTrash(id){const c=srvC();if(c)srvApi('POST','testo?c='+enc(c)+'&id='+enc(id)+'&azione=cestino').then(()=>{delete srv.mt[id];delete prose[id];}).catch(()=>{});}
 function proseRestore(id){const c=srvC();if(c)srvApi('POST','testo?c='+enc(c)+'&id='+enc(id)+'&azione=ripristina').then(()=>{delete prose[id];srvPollNow();}).catch(e=>flash('Testo non ripristinato: '+(e.message||e)));}
-function srvPollStart(){clearInterval(srv.poll);srv.poll=setInterval(()=>{if(document.visibilityState==='visible')srvPollNow();},3000);srvPollNow();}
+async function prosePurge(id){if(pbKind()!=='db')return;try{await store.db.doc('testi/'+id).delete();for(const v of await dbVersions(id))await store.db.doc('versioni/'+v.key).delete();delete prose[id];}catch(e){}}
+async function proseAll(){
+  const k=pbKind();if(!k)return [];
+  const ok=new Set([...Object.keys(S.scene),...Object.values(S.cestino).filter(t=>t.coll==='scene').map(t=>t.rec.id)]);let L=[];
+  if(k==='srv'){const j=await srvApi('GET','manoscritto?c='+enc(srvC()));L=j.testi||[];}
+  else{const sn=await store.db.collection('testi').get();(sn.docs||[]).forEach(d=>{const x=d.data();L.push({id:d.id,testo:x.testo||''});});}
+  Object.values(prose).forEach(()=>{});
+  return L.filter(t=>t.id&&ok.has(t.id)&&tx(t.testo)).map(t=>({id:t.id,testo:prose[t.id]&&prose[t.id].dirty?prose[t.id].testo:t.testo}));}
+async function proseImport(arr){
+  const k=pbKind();if(!k)return 0;let n=0;
+  for(const t of arr){if(!t||!t.id||typeof t.testo!=='string')continue;
+    if(k==='srv'){const sc=S.scene[t.id];if(!sc)continue;await srvApi('PUT','testo?c='+enc(srvC())+'&id='+enc(t.id),{testo:t.testo,titolo:tx(sc.titolo),forza:true});}
+    else await store.db.doc('testi/'+t.id).set({id:t.id,testo:t.testo,parole:wordsOf(t.testo),agg:now(),ultimaVersione:''});
+    n++;}
+  proseClear();if(k==='srv')srvPollNow();return n;}
+async function manuscriptMd(){
+  const T={};(await proseAll()).forEach(t=>T[t.id]=t.testo);const fl=flow(),P=S.progetto,L=['# '+(tx(P.titolo)||'Romanzo senza titolo'),''];
+  fl.items.forEach(x=>{if(x.k==='capitoli'){const c=fl.chaps.find(c=>c.id===x.r.id);L.push('## Capitolo '+c.n+(tx(c.titolo)?': '+tx(c.titolo):''),'');return;}
+    const sc=x.r;L.push('### '+(tx(sc.titolo)||'Scena senza titolo'),'',tx(T[sc.id])?T[sc.id].trim():'*(scena non ancora scritta)*','');});
+  return L.join('\n');}
 async function srvPollNow(){
   const c=srvC();if(!c)return;let j;try{j=await srvApi('GET','testi?c='+enc(c));}catch(e){return;}
   let changed=false;const seen={};
@@ -1837,35 +1872,39 @@ async function srvPollNow(){
   Object.keys(srv.mt).forEach(id=>{if(!seen[id])delete srv.mt[id];});
   srv.orfani=(j.testi||[]).filter(t=>!t.id||!S.scene[t.id]).map(t=>t.file);
   if(changed)requestRender();}
+function srvPollStart(){clearInterval(srv.poll);srv.poll=setInterval(()=>{if(document.visibilityState==='visible')srvPollNow();},3000);srvPollNow();}
 function proseUpdateTa(id){const ta=$('#proseTa');const p=prose[id];if(!ta||!p)return;const a=ta.selectionStart,b=ta.selectionEnd,st=ta.scrollTop;ta.value=p.testo;try{ta.setSelectionRange(Math.min(a,p.testo.length),Math.min(b,p.testo.length));}catch(e){}ta.scrollTop=st;const w=$('#prWords');if(w)w.textContent=nf(wordsOf(p.testo));proseStatus(id,'aggiornato '+hhmm(now()));}
 function proseTab(id,sc){
-  const c=srvC();
-  if(!c)return `<p class="hint" style="margin-top:14px">La prosa si scrive qui solo quando il programma è aperto con il server locale (avvia_officina.bat). Il testo resta in un file per scena nella cartella del libro.</p>`;
+  const k=pbKind();
+  if(!k)return `<p class="hint" style="margin-top:14px">La prosa si scrive qui solo nella versione su Claude oppure con il server locale (avvia_officina.bat). Il file aperto da solo nel browser non la conserva.</p>`;
   const p=prose[id];
   if(!p||!p.loaded){if(!p||!p.loading)proseLoad(id).then(()=>{if(ui.sel.scene===id&&ui.edTab==='testo')render();}).catch(e=>banner('Non riesco a leggere il testo: '+(e.message||e)));return '<div class="empty">Carico il testo…</div>';}
-  const L=Number(sc.lunghezza);
+  const L=Number(sc.lunghezza),c=srvC(),canVer=k==='db'||(srv.info&&srv.info.git);
   return `${p.conflict?`<div class="conflict"><b>Il file è stato modificato fuori dal programma</b> mentre scrivevi qui.<div class="row"><button class="btn sm" data-act="proseTheirs" data-id="${esc(id)}">Carica il testo del file</button><button class="btn sm dng" data-act="proseMine" data-id="${esc(id)}">Tieni il mio e sovrascrivi il file</button></div></div>`:''}
   <div class="prose-bar"><span><b id="prWords">${nf(wordsOf(p.testo))}</b> parole${L?' / '+nf(L)+' previste':''}</span><span class="hint" style="margin:0" id="prStat">${p.dirty?'modificato':p.file?'salvato':'nessun testo'}</span><span class="spacer"></span>
-    ${srv.info&&srv.info.git?`<button class="btn sm" data-act="proseVers" data-id="${esc(id)}">Versioni</button>`:''}<button class="btn sm" data-act="proseFull" title="Scrivi a tutto schermo (Esc per uscire)">Schermo intero</button></div>
-  <div class="prose-wrap"><textarea id="proseTa" class="prose" data-prose="${esc(id)}" spellcheck="true" lang="it" placeholder="Scrivi qui la scena, oppure incolla il testo prodotto dall'IA. Si salva da solo nel file ${esc(p.file||nomeFileScena(sc))}.">${esc(p.testo)}</textarea>
+    ${canVer?`<button class="btn sm" data-act="proseSnap" data-id="${esc(id)}" title="Salva adesso una versione da poter ripristinare">Salva versione</button><button class="btn sm" data-act="proseVers" data-id="${esc(id)}">Versioni</button>`:''}<button class="btn sm" data-act="proseFull" title="Scrivi a tutto schermo (Esc per uscire)">Schermo intero</button></div>
+  <div class="prose-wrap"><textarea id="proseTa" class="prose" data-prose="${esc(id)}" spellcheck="true" lang="it" placeholder="Scrivi qui la scena, oppure incolla il testo prodotto dall'IA. Si salva da solo.">${esc(p.testo)}</textarea>
   <button class="btn sm prose-exit" data-act="proseFull">Esci (Esc)</button></div>
-  <p class="hint">File: <b>libri/${esc(c)}/manoscritto/${esc(p.file||nomeFileScena(sc))}</b>. Puoi aprirlo anche con Obsidian: il programma si accorge delle modifiche.</p>`;}
+  <p class="hint">${k==='srv'?`File: <b>libri/${esc(c)}/manoscritto/${esc(p.file||nomeFileScena(sc))}</b>. Puoi aprirlo anche con Obsidian: il programma si accorge delle modifiche.`:`Il testo è salvato nel database di questa pagina su Claude. Ogni 10 minuti di scrittura il programma tiene una versione da poter ripristinare (le ultime ${VER_MAX}). Per portarlo nella versione locale: Dati, Esporta, poi Importa dall'altra parte.`}</p>`;}
 function nomeFileScena(sc){return (tx(sc.titolo).replace(/[<>:"/\\|?*\x00-\x1f]+/g,' ').replace(/\s+/g,' ').trim().slice(0,80)||'Scena')+' ('+sc.id+').md';}
 async function proseVersions(id){
-  const c=srvC();if(!c)return;let j;try{j=await srvApi('GET','storico?c='+enc(c)+'&id='+enc(id));}catch(e){banner('Storico non disponibile: '+(e.message||e));return;}
-  srv.versioni={id,list:j.versioni||[],sel:null,testo:null};srvModalRender();}
+  const k=pbKind();if(!k)return;let list;
+  try{list=k==='srv'?((await srvApi('GET','storico?c='+enc(srvC())+'&id='+enc(id))).versioni||[]):await dbVersions(id);}catch(e){banner('Storico non disponibile: '+(e.message||e));return;}
+  srv.versioni={id,list,sel:null,testo:null};srvModalRender();}
 function fmtDT(iso){const d=new Date(iso);if(isNaN(d))return iso;const z=n=>String(n).padStart(2,'0');return `${z(d.getDate())}/${z(d.getMonth()+1)}/${d.getFullYear()} ${z(d.getHours())}:${z(d.getMinutes())}`;}
 function srvModalRender(){
   const m=$('#srvModal'),v=srv.versioni;if(!v){m.hidden=true;m.innerHTML='';return;}
   const sc=S.scene[v.id];
   m.innerHTML=`<div class="dbox wide" data-act="noop" role="dialog" aria-modal="true" aria-label="Versioni del testo"><h3>Versioni di «${esc(sc?tx(sc.titolo):'')}»</h3>
     ${v.list.length?`<div class="vers"><div class="vlist">${v.list.map((x,i)=>`<button class="vitem${v.sel===i?' on':''}" data-act="proseVer" data-k="${i}"><b>${fmtDT(x.data)}</b><small>${esc(x.messaggio)}</small></button>`).join('')}</div>
-      <div class="vprev">${v.testo==null?'<p class="hint">Scegli una versione a sinistra per vederla.</p>':`<pre>${esc(v.testo)}</pre>`}</div></div>`:'<p>Nessuna versione salvata per questa scena. Il server ne salva una ogni 10 minuti di lavoro; puoi salvarne una adesso da Dati.</p>'}
+      <div class="vprev">${v.testo==null?'<p class="hint">Scegli una versione a sinistra per vederla.</p>':`<pre>${esc(v.testo)}</pre>`}</div></div>`:'<p>Nessuna versione salvata per questa scena. Usa «Salva versione», oppure continua a scrivere: le versioni si salvano anche da sole ogni 10 minuti.</p>'}
     <div class="row end">${v.testo!=null?'<button class="btn dng" data-act="proseVerRestore">Ripristina questa versione</button>':''}<button class="btn" data-act="srvModalClose">Chiudi</button></div></div>`;
   m.hidden=false;}
-async function proseVerPick(i){const v=srv.versioni,c=srvC();if(!v||!c)return;v.sel=i;v.testo=null;srvModalRender();
-  try{const j=await srvApi('GET','storico?c='+enc(c)+'&id='+enc(v.id)+'&hash='+enc(v.list[i].hash));if(srv.versioni===v&&v.sel===i){v.testo=j.testo;srvModalRender();}}catch(e){banner('Versione non leggibile: '+(e.message||e));}}
-async function proseVerRestore(){const v=srv.versioni;if(!v||v.testo==null)return;const p=prose[v.id]||await proseLoad(v.id);p.testo=v.testo;p.dirty=true;srv.versioni=null;srvModalRender();await proseSave(v.id,true);render();flash('Versione ripristinata. Quella che c\'era prima resta nello storico.');}
+async function proseVerPick(i){const v=srv.versioni;if(!v)return;v.sel=i;const x=v.list[i];
+  if(x.testo!=null){v.testo=x.testo;srvModalRender();return;}
+  v.testo=null;srvModalRender();const c=srvC();if(!c)return;
+  try{const j=await srvApi('GET','storico?c='+enc(c)+'&id='+enc(v.id)+'&hash='+enc(x.hash));if(srv.versioni===v&&v.sel===i){v.testo=j.testo;srvModalRender();}}catch(e){banner('Versione non leggibile: '+(e.message||e));}}
+async function proseVerRestore(){const v=srv.versioni;if(!v||v.testo==null)return;const p=prose[v.id]||await proseLoad(v.id);p.testo=v.testo;p.dirty=true;srv.versioni=null;srvModalRender();await proseSave(v.id,true);render();flash('Versione ripristinata. Quella che c\'era prima resta tra le versioni.');}
 
 /* ---------- file del libro (solo locale, Chrome/Edge) ---------- */
 const bf={handle:null,perm:'',supported:false,busy:false,timer:null,lastAt:null,again:false,err:''};
@@ -1990,8 +2029,8 @@ async function bkWrite(force){
   finally{bk.busy=false;renderBk();}
 }
 async function bkDownload(){
-  const d=new Date();
-  if(await offerFile(slugName()+'_'+dayStr(d)+'_'+timeStr(d)+'.md',backupMd(d,true))){bk.lastAt=d.toISOString();bk.lastSig=dataSig();bk.lastPath='Download';bkPersist();}
+  const d=new Date();let testi=[];if(pbKind()){try{testi=await proseAll();}catch(e){banner('Prosa non inclusa nel backup: '+(e.message||e));}}
+  if(await offerFile(slugName()+'_'+dayStr(d)+'_'+timeStr(d)+'.md',backupMd(d,true,testi))){bk.lastAt=d.toISOString();bk.lastSig=dataSig();bk.lastPath='Download';bkPersist();}
   renderBk();if(ui.tab==='dati')render();
 }
 async function bkChoose(){
@@ -2018,7 +2057,7 @@ function bkCard(){
   }
   return `<p class="hint">${store.inViewer?'Su Claude la pagina non può scrivere in una cartella del computer.':'Questo browser non può scrivere in una cartella: serve Chrome o Edge.'} Quando è ora, in alto compare «Backup da fare»: un clic e il file va nella cartella Download.${store.mode==='db'?' I dati restano comunque nel database di Claude.':''}</p>${intv}<div class="row"><button class="btn pri" data-act="bkDl">Salva backup ora</button></div><p class="hint">Ultimo: ${bk.lastAt?fmtDate(bk.lastAt):'mai'}</p>`;
 }
-function backupMd(d,withImages){
+function backupMd(d,withImages,testi){
   const fl=flow(),P=S.progetto,L=[],byN=k=>(a,b)=>tx(a[k]).localeCompare(tx(b[k]));
   const block=pairs=>pairs.forEach(([k,v])=>{if(tx(v))L.push('- **'+k+'**: '+tx(v).replace(/\n+/g,'\n  '));});
   L.push('# '+(tx(P.titolo)||'Romanzo senza titolo'),'','Backup del '+d.toLocaleDateString('it-IT')+' alle '+pad2(d.getHours())+':'+pad2(d.getMinutes())+' · Officina del Romanzo '+APP_VER,'','## Progetto','');
@@ -2046,7 +2085,7 @@ function backupMd(d,withImages){
     (sc.presenti||[]).forEach(pr=>{const e=r.ent[pr.pid]||{};L.push('- **'+pName(pr.pid)+'**');if(tx(e.eff))L.push('  - Entrata'+(e.manual?'':' (ereditata)')+': '+tx(e.eff).replace(/\n+/g,' '));if(tx(pr.uscita))L.push('  - Uscita: '+tx(pr.uscita).replace(/\n+/g,' '));});
     block([['Riassunto',sc.riassunto],['Ultime righe',sc.chiusa],['Note',sc.note]]);L.push('');
   });
-  L.push('---','','## Dati per il ripristino','','Questo blocco serve a reimportare il backup (Dati, Importa). Non modificarlo.','','<!-- OFFICINA-DATI-INIZIO -->','```json',JSON.stringify(exportObj({images:!!withImages})).replace(/</g,'\\u003c'),'```','<!-- OFFICINA-DATI-FINE -->','');
+  L.push('---','','## Dati per il ripristino','','Questo blocco serve a reimportare il backup (Dati, Importa). Non modificarlo.','','<!-- OFFICINA-DATI-INIZIO -->','```json',JSON.stringify(Object.assign(exportObj({images:!!withImages}),testi&&testi.length?{testi}:{})).replace(/</g,'\\u003c'),'```','<!-- OFFICINA-DATI-FINE -->','');
   return L.join('\n');
 }
 
@@ -2065,6 +2104,8 @@ document.addEventListener('click',e=>{
     case 'srvOpen':srvOpenBook(b.dataset.k);break;
     case 'srvNew':{const i=b.parentElement.querySelector('#srvNewName');srvNewBook(i?i.value:'',!!b.dataset.keep);break;}
     case 'srvSnap':srvApi('POST','storico?c='+enc(srvC()),{}).then(j=>flash(j.salvato?'Versione salvata':'Nessuna modifica da salvare')).catch(e=>banner(e.message));break;
+    case 'proseSnap':proseSnapNow(b.dataset.id).catch(e=>banner('Versione non salvata: '+(e.message||e)));break;
+    case 'exportMs':manuscriptMd().then(t=>offerFile(slugName()+'_manoscritto_'+stamp()+'.md',t)).catch(e=>banner('Manoscritto non esportato: '+(e.message||e)));break;
     case 'proseFull':document.body.classList.toggle('prose-full');{const ta=$('#proseTa');if(ta)ta.focus();}break;
     case 'proseVers':proseVersions(b.dataset.id);break;
     case 'proseVer':proseVerPick(+b.dataset.k);break;
@@ -2126,7 +2167,7 @@ document.addEventListener('click',e=>{
     case 'patchClear':ui.patchItems=null;ui.patchMsg='';ui.patch='';render();break;
     case 'patchApply':{if(!sc||!ui.patchItems)return;let n=0;ui.patchItems.forEach(it=>{if(!it.off&&!it.disabled&&it.apply){it.apply();n++;}});store.touch('scene',sc.id);
       ui.patchItems=null;ui.patchMsg='';ui.patch='';ui.prose[sc.id]='';render();flash(n+' modifiche applicate');break;}
-    case 'exportJson':offerFile(slugName()+'_'+stamp()+'.json',JSON.stringify(exportObj(),null,1));break;
+    case 'exportJson':(async()=>{const o=exportObj();if(pbKind())o.testi=await proseAll();offerFile(slugName()+'_'+stamp()+'.json',JSON.stringify(o,null,1));})().catch(e=>banner(e.message));break;
     case 'exportMd':offerFile(slugName()+'_scaletta_'+stamp()+'.md',scalettaMd());break;
     case 'impParse':parseImport(ui.impText);break;
     case 'impCancel':ui.imp=null;ui.impText='';ui.impErr='';render();break;

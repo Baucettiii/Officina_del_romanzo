@@ -20,6 +20,7 @@ Con un piccolo server Python che gira sul tuo computer, l'Officina gestisce anch
 - scrivi nella scheda **Testo** di ogni scena (anche a schermo intero) oppure con **Obsidian** o qualsiasi editor: il programma si accorge delle modifiche;
 - le parole si contano da sole;
 - con **Git** installato, uno **storico delle versioni** per ogni scena, da consultare e ripristinare.
+- per spostare un libro, prosa compresa, tra questa versione e un'altra: **Dati → Esporta backup**, poi **Importa** dall'altra parte.
 
 **[Scarica Officina.zip](https://github.com/Baucettiii/Officina_del_romanzo/raw/main/Officina.zip)**, scompattalo dove vuoi e fai doppio clic su `avvia_officina.bat`. Serve Python 3; Git è facoltativo. Le istruzioni sono nel file `LEGGIMI.txt`.
 

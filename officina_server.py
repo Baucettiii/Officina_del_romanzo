@@ -14,7 +14,7 @@ Per chiuderlo chiudi questa finestra (o Ctrl+C).
 """
 import datetime, http.server, json, os, re, shutil, socket, subprocess, sys, threading, time, urllib.parse, urllib.request, webbrowser
 
-VERSIONE_SERVER = "1"
+VERSIONE_SERVER = "2"
 PORTA = int(os.environ.get("OFFICINA_PORTA", "8765"))
 BASE = os.path.dirname(os.path.abspath(__file__))
 LIBRI = os.path.join(BASE, "libri")
@@ -355,6 +355,16 @@ class Gestore(http.server.BaseHTTPRequestHandler):
         if via == "testi" and metodo == "GET":
             f = file_libro(p)
             return {"testi": elenco_testi(p), "libro_mtime": mtime(f) if os.path.isfile(f) else 0}
+
+        if via == "manoscritto" and metodo == "GET":
+            out = []
+            for d in (man(p), man(p, True)):
+                for n in sorted(os.listdir(d)):
+                    f = os.path.join(d, n)
+                    m = RX_ID.search(n)
+                    if m and os.path.isfile(f) and not any(x["id"] == m.group(1) for x in out):
+                        out.append({"id": m.group(1), "testo": leggi(f)})
+            return {"testi": out}
 
         if via == "testo":
             sid = q.get("id") or ""

@@ -6,7 +6,7 @@ Utility per pianificare, tenere traccia e scrivere un racconto o un romanzo: pro
 
 ## Cosa fa
 
-- **Scene e capitoli** in una scheda dettagliata, in una **scaletta** modificabile al volo e in una **bacheca** di foglietti da trascinare.
+- **Scene e capitoli** in una scheda dettagliata, in **scaletta** o in **bacheca**.
 - **Personaggi, luoghi, oggetti e mondi**, con lo stato di ogni personaggio che passa da una scena alla successiva.
 - **Linee narrative**: le domande aperte per il lettore, dove si aprono e dove si chiudono.
 - **Svolte e flashback**: il contesto che cambia da un punto della storia in poi, le scene ambientate nel passato.
@@ -24,7 +24,7 @@ Oppure **[scarica il file](https://baucettiii.github.io/Officina_del_romanzo/sca
 
 Hai tutto tranne la prosa: schede, scaletta, bacheca, prompt. Pensato per Chrome o Edge su computer.
 
-### Con il server locale (Windows), anche la prosa
+### Con il server locale (Windows) puoi scrivere anche la prosa
 
 **[Scarica Officina.zip](https://github.com/Baucettiii/Officina_del_romanzo/raw/main/Officina.zip)**, scompattalo dove vuoi e fai doppio clic su `avvia_officina.bat`. Serve Python 3; Git è facoltativo. Le istruzioni sono nel file `LEGGIMI.txt`.
 

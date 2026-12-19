@@ -217,6 +217,23 @@ label.fbk{display:flex;gap:8px;align-items:baseline;margin:14px 0 2px;cursor:poi
 .wbtn{display:flex;flex-direction:column;gap:6px;text-align:left;padding:18px 20px;border:1px solid var(--line);border-radius:10px;background:var(--panel);cursor:pointer;font:inherit;color:var(--ink)}
 .wbtn b{font-size:16px}.wbtn span{color:var(--muted);font-size:13px;line-height:1.5}
 .wbtn:hover,.wbtn:focus-visible{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);outline:none}
+.srv-books{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+h5.mini{margin:14px 0 4px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.prose-bar{display:flex;gap:12px;align-items:center;margin:14px 0 8px;font-size:13px}
+.prose-wrap{position:relative}
+textarea.prose{width:100%;min-height:calc(100vh - 330px);resize:vertical;font-family:var(--f-book);font-size:17px;line-height:1.75;padding:18px 22px;border-radius:8px}
+.prose-exit{display:none}
+body.prose-full .prose-wrap{position:fixed;inset:0;z-index:150;background:var(--bg);display:flex;justify-content:center;padding:40px 20px}
+body.prose-full textarea.prose{max-width:760px;height:100%;min-height:0;resize:none;border:none;background:transparent;font-size:19px;box-shadow:none}
+body.prose-full .prose-exit{display:block;position:fixed;top:12px;right:16px;z-index:151}
+.conflict{margin-top:12px;padding:10px 12px;border:1px solid var(--warn);background:var(--warn-soft);border-radius:8px}.conflict .row{margin-top:8px;gap:8px}
+#srvModal{position:fixed;inset:0;z-index:200;background:rgba(20,22,30,.45);display:flex;align-items:center;justify-content:center}#srvModal[hidden]{display:none}
+.dbox.wide{max-width:980px;width:calc(100% - 60px)}
+.vers{display:grid;grid-template-columns:260px 1fr;gap:14px;height:60vh;margin-bottom:14px}
+.vlist{overflow:auto;display:flex;flex-direction:column;gap:4px}
+.vitem{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:7px 10px;border:1px solid var(--line);border-radius:7px;background:var(--panel);cursor:pointer;font:inherit;color:var(--ink)}
+.vitem small{color:var(--muted);font-size:11.5px}.vitem.on{border-color:var(--accent);background:var(--accent-soft)}
+.vprev{overflow:auto;border:1px solid var(--line);border-radius:7px;padding:12px 16px}.vprev pre{white-space:pre-wrap;font-family:var(--f-book);font-size:15px;line-height:1.6;margin:0}
 .delzone{margin-top:48px;padding-top:12px;border-top:1px dashed var(--line);display:flex;justify-content:flex-end}
 .btn.del{color:var(--muted);background:transparent}.btn.del:hover{color:var(--err);border-color:var(--err)}
 #delModal{position:fixed;inset:0;z-index:200;background:rgba(20,22,30,.45);display:flex;align-items:center;justify-content:center}
@@ -361,10 +378,11 @@ td.num,th.num{text-align:right;white-space:nowrap}
 <div id="lb" hidden title="Clic o Esc per chiudere"><img id="lbImg" alt="Immagine della scena"></div>
 <div id="beatModal" hidden></div>
 <div id="delModal" hidden data-act="delNo"></div>
+<div id="srvModal" hidden data-act="srvModalClose"></div>
 
 <script>
 "use strict";
-const APP_VER='0.35.0';
+const APP_VER='0.36.0';
 /* ---------- costanti e utilità ---------- */
 const LKEY='officina-romanzo:dati', BKEY='officina-romanzo:backup';
 const COLLS=['personaggi','mondo','mondi','scene','fili','capitoli','cestino','immagini'];
@@ -871,7 +889,7 @@ function viewWelcome(){
     <p>Qui tieni in ordine il tuo romanzo: personaggi, luoghi, oggetti, linee narrative, scene e scaletta. Per ogni scena il programma prepara il prompt da dare a un'IA per scriverla, e quelli per aggiornare le schede e rivedere il testo.</p>
     <div class="welcome-b">
       <button class="wbtn" data-act="demoOpen"><b>Guarda la demo</b><span>Un assaggio dell'<i>Isola del tesoro</i> già compilato: scene, capitoli, personaggi, linee, una svolta e un flashback. La cancelli quando vuoi.</span></button>
-      <button class="wbtn" data-act="welcomeStart"><b>Inizia il tuo libro</b><span>Parti da zero: titolo, genere e narratore in Progetto, poi le scene.${bf.supported&&store.mode==='local'?' Per salvarlo in un file vai in Dati.':''}</span></button>
+      ${srv.on?`<div class="wbtn" style="cursor:default"><b>I tuoi libri</b><span>Nella cartella <b>libri</b> accanto al programma.</span>${srvBooksHtml()}${srvNewHtml(false)}</div>`:`<button class="wbtn" data-act="welcomeStart"><b>Inizia il tuo libro</b><span>Parti da zero: titolo, genere e narratore in Progetto, poi le scene.${bf.supported&&store.mode==='local'?' Per salvarlo in un file vai in Dati.':''}</span></button>`}
     </div></div></div></div>`;
 }
 async function demoOpen(){
@@ -970,13 +988,14 @@ function editorHtmlIn(){
   const presIds=(sc.presenti||[]).map(p=>p.pid),addable=persOpts().filter(([k])=>!presIds.includes(k));
   const stale=Object.values(r.ent).some(e=>e.stale),written=SCRITTE.includes(sc.stato);
   const flagP=stale||(written&&(sc.presenti||[]).some(p=>!tx(p.uscita))),flagD=written&&(!tx(sc.riassunto)||!tx(sc.chiusa));
-  const TB=[['piano','Scena',false],['pers','Personaggi · '+(sc.presenti||[]).length,flagP],['ogg','Oggetti · '+(sc.elementi||[]).filter(e=>S.mondo[e]).length,false],['dopo','Dopo la stesura',flagD]];
+  const TB=[['piano','Scena',false],...(srv.on?[['testo','Testo · '+nf(Number(sc.parole)||0),false]]:[]),['pers','Personaggi · '+(sc.presenti||[]).length,flagP],['ogg','Oggetti · '+(sc.elementi||[]).filter(e=>S.mondo[e]).length,false],['dopo','Dopo la stesura',flagD]];
   const chapTxt=r.chap?'Cap. '+r.chap.n+(tx(r.chap.titolo)?' · '+r.chap.titolo:''):'Senza capitolo';
   let h=`<div class="ed-head"><div class="row">${r.lab?`<span class="lab" style="font-family:var(--f-mono);color:var(--muted)">${r.lab}</span>`:''}
     <input class="titlein" id="${FID(C,id,'titolo')}" ${DA(C,id,'titolo')} value="${esc(sc.titolo)}" placeholder="Titolo della scena" aria-label="Titolo della scena" style="flex:1;min-width:160px"></div>
     ${ta(C,id,'breve',sc.breve,'In breve · scaletta, solo per te','Una o due righe per riconoscere la scena. Non va nei prompt.',2)}
     <div class="grid3">${sel(C,id,'stato',sc.stato||'idea','Stato',STATI.map(s=>[s,s]))}${sel(C,id,'pov',sc.pov||'','Punto di vista',persOpts(),'nessuno','personaggi')}<div class="f">Capitolo<span class="capinfo" title="${esc(chapTxt)}">${esc(chapTxt)}</span></div></div></div>
   <div class="subtabs" role="tablist" aria-label="Sezioni della scena">${TB.map(([k,l,f])=>`<button role="tab" data-act="edTab" data-k="${k}" aria-selected="${ui.edTab===k}">${esc(l)}${f?'<span class="warnmark" title="Da completare">!</span>':''}</button>`).join('')}</div>`;
+  if(ui.edTab==='testo'){h+=proseTab(id,sc);return h;}
   if(ui.edTab==='piano'){
     {const fl=flow(),r=fl.res[id],prev=r?situAt(fl,r.idx-1):null;
     h+=`<h3 class="sec">Svolta</h3>
@@ -992,7 +1011,7 @@ function editorHtmlIn(){
   <h3 class="sec">Svolgimento</h3>
   ${ta(C,id,'svolgimento',sc.svolgimento,'Un beat per riquadro · Invio crea il successivo, Alt+↑↓ lo sposta','Alice entra, chiude la porta, lascia cadere lo zaino',6)}
   <p class="hint" style="margin-top:6px">Da 5 a 10 beat nelle scene chiave, 2 o 3 in quelle di passaggio. Per l'IA sono momenti da attraversare, non frasi da tradurre.</p>
-  <div class="grid2" style="margin-top:6px">${inp(C,id,'lunghezza',sc.lunghezza,'Lunghezza prevista (parole)','1.500','number')}${inp(C,id,'parole',sc.parole,'Parole scritte','','number')}</div>
+  <div class="grid2" style="margin-top:6px">${inp(C,id,'lunghezza',sc.lunghezza,'Lunghezza prevista (parole)','1.500','number')}${srvC()&&srv.mt[id]?`<div class="f"><label class="f">Parole scritte</label><input value="${nf(Number(sc.parole)||0)}" readonly title="Calcolate dal testo della scena"></div>`:inp(C,id,'parole',sc.parole,'Parole scritte','','number')}</div>
   <p class="hint warn" id="lenWarn" style="margin-top:6px">${lenWarn(sc)}</p>
   ${imgSection(sc)}`;
     return h;
@@ -1552,7 +1571,7 @@ function viewDati(){
      <textarea id="impText" class="mono" rows="3" placeholder="Oppure incolla qui il contenuto del file">${esc(ui.impText)}</textarea>
      <div class="row"><button class="btn sm" data-act="impParse">Controlla</button></div>${impBox}</div>
    <div class="card"><h4>Copia di sicurezza interna</h4><p class="hint">Copia dei dati presa prima dell'ultima importazione, svuotamento o ripristino. Ripristinarla scambia backup e dati attuali.</p><div class="row">${confirmBtn('restore','Ripristina backup','Conferma ripristino','btn sm dng')}</div></div>
-   <div class="card"><h4>Demo</h4><p class="hint">Un assaggio dell'<i>Isola del tesoro</i> già compilato, per vedere come funziona il programma.${isDemo()?' È aperta adesso.':''}</p><div class="row">${isDemo()?'':(isEmpty()||(store.mode==='local'&&bf.handle)?'<button class="btn sm" data-act="demoOpen">Apri la demo</button>':confirmBtn('demoOpen','Apri la demo','Conferma: sostituisci i dati con la demo','btn sm dng'))}</div>${!isDemo()&&!isEmpty()&&!(store.mode==='local'&&bf.handle)?'<p class="hint">Sostituisce i dati attuali. Resta una copia di sicurezza interna.</p>':''}${!isDemo()&&store.mode==='local'&&bf.handle?'<p class="hint">Il tuo libro resta nel suo file: per tornarci usa Apri libro.</p>':''}</div>
+   <div class="card"><h4>Demo</h4><p class="hint">Un assaggio dell'<i>Isola del tesoro</i> già compilato, per vedere come funziona il programma.${isDemo()?' È aperta adesso.':''}</p><div class="row">${isDemo()?'':(isEmpty()||(store.mode==='local'&&bf.handle)?'<button class="btn sm" data-act="demoOpen">Apri la demo</button>':confirmBtn('demoOpen','Apri la demo','Conferma: sostituisci i dati con la demo','btn sm dng'))}</div>${!isDemo()&&!isEmpty()&&!(store.mode==='local'&&bf.handle)?'<p class="hint">Sostituisce i dati attuali. Resta una copia di sicurezza interna.</p>':''}${!isDemo()&&store.mode==='local'&&bf.handle?(srv.on?'<p class="hint">Il tuo libro resta nella sua cartella: per tornarci sceglilo tra i libri.</p>':'<p class="hint">Il tuo libro resta nel suo file: per tornarci usa Apri libro.</p>'):''}</div>
    <div class="card"><h4>Svuota</h4><p class="hint">Cancella tutto per iniziare un romanzo nuovo. Prima viene salvato un backup.</p><div class="row">${confirmBtn('wipe','Svuota tutto','Conferma: svuota','btn sm dng')}</div></div>
    <div class="card" style="grid-column:1/-1"><p class="hint" style="margin:0"><b>Officina del Romanzo</b> di Baucettiii · versione ${APP_VER} · licenza <a href="https://creativecommons.org/licenses/by/4.0/deed.it" target="_blank" rel="noopener">CC BY 4.0</a> · codice e aggiornamenti su <a href="https://github.com/Baucettiii/Officina_del_romanzo" target="_blank" rel="noopener">GitHub</a>. I collegamenti si aprono solo se li clicchi.</p></div>
   </div></div></div>`;
@@ -1564,6 +1583,7 @@ const TRASH_LAB={scene:'Scena',capitoli:'Capitolo',personaggi:'Personaggio',mond
 function trashName(coll,r){if(coll==='immagini'){const sc=S.scene[r.id];return 'Immagine di «'+(tx(sc&&sc.titolo)||'scena senza titolo')+'»';}const lab=coll==='mondo'?(r.tipo==='luogo'?'Luogo':(r.tipo||'oggetto').replace(/^./,c=>c.toUpperCase())):TRASH_LAB[coll]||coll;const n=tx(r.titolo||r.nome);return lab+' «'+(n||'senza nome')+'»';}
 function trashEntity(coll,id){
   const rec=getRec(coll,id);if(!rec||coll==='progetto'||coll==='cestino')return null;
+  if(coll==='scene'&&srvC()&&srv.mt[id])proseTrash(id);
   const refs=[],T=(c,x)=>store.touch(c,x.id);
   if(coll==='scene')Object.values(S.fili).forEach(f=>{let ch=false;['apertura','chiusura'].forEach(k=>{if(f[k]===id){refs.push({coll:'fili',id:f.id,op:'set',f:k,v:id});f[k]='';ch=true;}});if(ch)T('fili',f);});
   if(coll==='personaggi'){
@@ -1580,6 +1600,7 @@ function trashEntity(coll,id){
 }
 function restoreTrash(tid){
   const t=S.cestino[tid];if(!t)return null;const {coll,rec}=t;
+  if(coll==='scene'&&srvC())proseRestore(rec.id);
   if(!S[coll][rec.id]){S[coll][rec.id]=clone(rec);store.touch(coll,rec.id);}
   (t.refs||[]).forEach(r=>{const x=getRec(r.coll,r.id);if(!x)return;
     if(r.op==='set'){if(x[r.f])return;x[r.f]=r.v;}
@@ -1730,11 +1751,129 @@ function scalettaMd(){
   return L.join('\n');
 }
 
+/* ---------- server locale (officina_server.py) ---------- */
+const SRV_KEY='officina-romanzo:srv-libro',SRV_VER='1';
+const srv={on:false,info:null,mt:{},poll:null,renameT:{},versioni:null};
+const prose={};
+async function srvApi(method,path,body){
+  const r=await fetch('/api/'+path,{method,cache:'no-store',headers:{'X-Officina':'1','Content-Type':'application/json'},body:body==null?undefined:(typeof body==='string'?body:JSON.stringify(body))});
+  let j={};try{j=await r.json();}catch(e){}
+  if(!r.ok){const e=new Error(j.errore||('Errore '+r.status));e.status=r.status;e.data=j;throw e;}return j;}
+async function srvDetect(){
+  if(store.inViewer||!/^https?:$/.test(location.protocol)||!/^(127\.0\.0\.1|localhost)$/.test(location.hostname))return false;
+  try{srv.info=await srvApi('GET','info');srv.on=!!(srv.info&&srv.info.app==='officina');}catch(e){srv.on=false;}
+  if(srv.on&&srv.info.versione!==SRV_VER)banner('Il server (versione '+srv.info.versione+') non corrisponde a questo programma (si aspetta la '+SRV_VER+'). Scarica insieme officina-romanzo.html e officina_server.py.');
+  return srv.on;}
+const srvC=()=>srv.on&&bf.handle&&bf.handle.srv?bf.handle.name:null;
+const enc=encodeURIComponent;
+function srvHandle(c){return {kind:'file',srv:true,name:c,
+  async getFile(){const j=await srvApi('GET','libro?c='+enc(c));return new File([j.dati||''],c+'.json');},
+  async createWritable(){let buf='';return {async write(x){buf+=typeof x==='string'?x:await x.text();},async close(){await srvApi('PUT','libro?c='+enc(c),buf);}};},
+  async queryPermission(){return 'granted';},async requestPermission(){return 'granted';}};}
+async function srvRefresh(){try{srv.info=await srvApi('GET','info');}catch(e){}}
+function proseClear(){Object.keys(prose).forEach(k=>delete prose[k]);srv.mt={};}
+async function srvLink(c){bf.handle=srvHandle(c);bf.perm='granted';bf.err='';lsSet(SRV_KEY,c);proseClear();srvPollStart();}
+async function srvOpenBook(c){
+  try{const j=await srvApi('GET','libro?c='+enc(c));let d=null;if(j.dati){d=JSON.parse(j.dati);}
+    await bfLeave();await store.replaceAll(d||{progetto:{titolo:c},immagini:[]},{skipBackup:isEmpty()||isDemo()});await srvLink(c);if(!d)await bfWrite();
+    ui.welcomeOff=true;resetSel();ui.tab=d?'scene':'progetto';ui.resetScroll=true;render();flash('Ora lavori su '+c);}
+  catch(e){banner('Non riesco ad aprire il libro '+c+': '+(e.message||e));}
+}
+async function srvNewBook(nome,keep){
+  nome=tx(nome);if(!nome){flash('Scrivi un nome per il libro');return;}
+  try{const {cartella}=await srvApi('POST','libri',{nome});
+    if(keep){await srvLink(cartella);if(!tx(S.progetto.titolo)){S.progetto.titolo=nome;store.touch('progetto','main');}await bfWrite();}
+    else{await bfLeave();await store.replaceAll({progetto:{titolo:nome},immagini:[]},{skipBackup:isEmpty()||isDemo()});await srvLink(cartella);await bfWrite();ui.tab='progetto';resetSel();}
+    await srvRefresh();ui.welcomeOff=true;ui.resetScroll=true;render();flash('Libro creato: libri/'+cartella);}
+  catch(e){banner('Non riesco a creare il libro: '+(e.message||e));}
+}
+function srvBooksHtml(){
+  const L=(srv.info&&srv.info.libri)||[],cur=srvC();
+  return L.length?`<div class="srv-books">${L.map(l=>`<button class="btn sm${l.cartella===cur?' pri':''}" data-act="srvOpen" data-k="${esc(l.cartella)}" ${l.cartella===cur?'disabled':''} title="libri/${esc(l.cartella)}">${esc(l.titolo||l.cartella)}</button>`).join('')}</div>`:'<p class="hint">Nessun libro nella cartella libri.</p>';}
+function srvNewHtml(keep){return `<div class="row" style="flex-wrap:nowrap"><input id="srvNewName" placeholder="Nome del nuovo libro" aria-label="Nome del nuovo libro" style="flex:1;min-width:0"><button class="btn sm pri" data-act="srvNew"${keep?' data-keep="1"':''}>${keep?'Crea con i dati attuali':'+ Nuovo libro'}</button></div>`;}
+function srvCard(){
+  const cur=srvC(),keep=!cur&&!isEmpty()&&!isDemo();
+  return `<p>${cur?`Stai lavorando su <b>libri/${esc(cur)}</b>. Schede in <b>${esc(cur)}.json</b>, prosa in <b>manoscritto/</b>, un file per scena.`:'<b>Nessun libro aperto.</b>'}</p>
+  <h5 class="mini">Libri nella cartella</h5>${srvBooksHtml()}
+  <h5 class="mini">Nuovo libro</h5>${srvNewHtml(false)}
+  ${keep?`<p class="hint">I dati attuali non sono in nessun libro: puoi salvarli come libro nuovo.</p>${srvNewHtml(true)}`:''}
+  ${cur&&srv.orfani&&srv.orfani.length?`<h5 class="mini">File senza scena</h5><p class="hint">Nel manoscritto ci sono file che non corrispondono a nessuna scena (manca il codice tra parentesi, o la scena non esiste più): ${srv.orfani.map(f=>'<b>'+esc(f)+'</b>').join(', ')}. Il programma non li tocca.</p>`:''}
+  ${cur?`<h5 class="mini">Storico delle versioni</h5><p class="hint">${srv.info&&srv.info.git?'Il server salva da solo una versione ogni 10 minuti e a ogni avvio: quello che scrivi dopo l\'ultimo salvataggio entra nello storico al riavvio successivo. Da ogni scena, nella scheda Testo, vedi e ripristini le versioni precedenti.':'Git non è installato: lo storico non è disponibile.'}</p>${srv.info&&srv.info.git?'<button class="btn sm" data-act="srvSnap">Salva una versione adesso</button>':''}`:''}`;}
+/* ---- prosa ---- */
+function wordsOf(t){const m=String(t||'').match(/\S+/g);return m?m.length:0;}
+function proseLoad(id,force){
+  const c=srvC();if(!c)return Promise.resolve(null);
+  const p=prose[id];if(p&&p.loading)return p.loading;if(p&&p.loaded&&!force)return Promise.resolve(p);
+  const q=prose[id]=p||{testo:'',loaded:false};
+  q.loading=srvApi('GET','testo?c='+enc(c)+'&id='+enc(id)).then(j=>{Object.assign(q,{testo:j.testo||'',mtime:j.mtime||0,file:j.file,dirty:false,conflict:null,loaded:true,loading:null});if(j.file)srv.mt[id]=j.mtime;return q;},e=>{q.loading=null;throw e;});
+  return q.loading;}
+function proseInput(id,val){
+  const p=prose[id];if(!p)return;p.testo=val;p.dirty=true;clearTimeout(p.timer);p.timer=setTimeout(()=>proseSave(id),1200);
+  const w=$('#prWords');if(w)w.textContent=nf(wordsOf(val));proseStatus(id,'modificato');}
+function proseStatus(id,t){const el=$('#prStat');if(el&&ui.sel.scene===id)el.textContent=t;}
+async function proseSave(id,forza){
+  const c=srvC(),p=prose[id],sc=S.scene[id];if(!c||!p||!sc)return;clearTimeout(p.timer);p.timer=null;
+  if(p.saving){p.again=true;return;}p.saving=true;proseStatus(id,'salvo…');
+  try{const j=await srvApi('PUT','testo?c='+enc(c)+'&id='+enc(id),{testo:p.testo,titolo:tx(sc.titolo),base:p.mtime,forza:!!forza});
+    p.mtime=j.mtime;p.file=j.file;p.dirty=false;p.conflict=null;srv.mt[id]=j.mtime;
+    if(Number(sc.parole)!==j.parole){sc.parole=j.parole;store.touch('scene',id);}
+    proseStatus(id,'salvato '+hhmm(now()));}
+  catch(e){if(e.status===409&&e.data){p.conflict={testo:e.data.testo,mtime:e.data.mtime};requestRender();}else{proseStatus(id,'non salvato');banner('Non riesco a salvare il testo di «'+tx(sc.titolo)+'»: '+(e.message||e));}}
+  finally{p.saving=false;if(p.again){p.again=false;proseSave(id);}}}
+function proseRenameSoon(id){const c=srvC();if(!c||!srv.mt[id])return;clearTimeout(srv.renameT[id]);srv.renameT[id]=setTimeout(()=>{const sc=S.scene[id];if(sc)srvApi('POST','testo?c='+enc(c)+'&id='+enc(id)+'&azione=rinomina',{titolo:tx(sc.titolo)}).then(j=>{if(prose[id])prose[id].file=j.file;}).catch(e=>flash('File non rinominato: '+(e.message||e)));},1500);}
+function proseTrash(id){const c=srvC();if(c)srvApi('POST','testo?c='+enc(c)+'&id='+enc(id)+'&azione=cestino').then(()=>{delete srv.mt[id];delete prose[id];}).catch(()=>{});}
+function proseRestore(id){const c=srvC();if(c)srvApi('POST','testo?c='+enc(c)+'&id='+enc(id)+'&azione=ripristina').then(()=>{delete prose[id];srvPollNow();}).catch(e=>flash('Testo non ripristinato: '+(e.message||e)));}
+function srvPollStart(){clearInterval(srv.poll);srv.poll=setInterval(()=>{if(document.visibilityState==='visible')srvPollNow();},3000);srvPollNow();}
+async function srvPollNow(){
+  const c=srvC();if(!c)return;let j;try{j=await srvApi('GET','testi?c='+enc(c));}catch(e){return;}
+  let changed=false;const seen={};
+  (j.testi||[]).forEach(t=>{if(!t.id||!S.scene[t.id])return;seen[t.id]=1;const sc=S.scene[t.id],p=prose[t.id];
+    if(srv.mt[t.id]!==t.mtime){const known=srv.mt[t.id];srv.mt[t.id]=t.mtime;
+      if(p&&p.loaded&&known&&t.mtime>p.mtime&&!p.saving){
+        if(p.dirty)p.conflict={testo:null,mtime:t.mtime};
+        else{proseLoad(t.id,true).then(()=>{if(ui.sel.scene===t.id){proseUpdateTa(t.id);flash('Testo aggiornato: il file è stato modificato fuori dal programma');}});}}
+      changed=true;}
+    if(!(p&&p.dirty)&&Number(sc.parole)!==t.parole){sc.parole=t.parole;store.touch('scene',t.id);changed=true;}});
+  Object.keys(srv.mt).forEach(id=>{if(!seen[id])delete srv.mt[id];});
+  srv.orfani=(j.testi||[]).filter(t=>!t.id||!S.scene[t.id]).map(t=>t.file);
+  if(changed)requestRender();}
+function proseUpdateTa(id){const ta=$('#proseTa');const p=prose[id];if(!ta||!p)return;const a=ta.selectionStart,b=ta.selectionEnd,st=ta.scrollTop;ta.value=p.testo;try{ta.setSelectionRange(Math.min(a,p.testo.length),Math.min(b,p.testo.length));}catch(e){}ta.scrollTop=st;const w=$('#prWords');if(w)w.textContent=nf(wordsOf(p.testo));proseStatus(id,'aggiornato '+hhmm(now()));}
+function proseTab(id,sc){
+  const c=srvC();
+  if(!c)return `<p class="hint" style="margin-top:14px">La prosa si scrive qui solo quando il programma è aperto con il server locale (avvia_officina.bat). Il testo resta in un file per scena nella cartella del libro.</p>`;
+  const p=prose[id];
+  if(!p||!p.loaded){if(!p||!p.loading)proseLoad(id).then(()=>{if(ui.sel.scene===id&&ui.edTab==='testo')render();}).catch(e=>banner('Non riesco a leggere il testo: '+(e.message||e)));return '<div class="empty">Carico il testo…</div>';}
+  const L=Number(sc.lunghezza);
+  return `${p.conflict?`<div class="conflict"><b>Il file è stato modificato fuori dal programma</b> mentre scrivevi qui.<div class="row"><button class="btn sm" data-act="proseTheirs" data-id="${esc(id)}">Carica il testo del file</button><button class="btn sm dng" data-act="proseMine" data-id="${esc(id)}">Tieni il mio e sovrascrivi il file</button></div></div>`:''}
+  <div class="prose-bar"><span><b id="prWords">${nf(wordsOf(p.testo))}</b> parole${L?' / '+nf(L)+' previste':''}</span><span class="hint" style="margin:0" id="prStat">${p.dirty?'modificato':p.file?'salvato':'nessun testo'}</span><span class="spacer"></span>
+    ${srv.info&&srv.info.git?`<button class="btn sm" data-act="proseVers" data-id="${esc(id)}">Versioni</button>`:''}<button class="btn sm" data-act="proseFull" title="Scrivi a tutto schermo (Esc per uscire)">Schermo intero</button></div>
+  <div class="prose-wrap"><textarea id="proseTa" class="prose" data-prose="${esc(id)}" spellcheck="true" lang="it" placeholder="Scrivi qui la scena, oppure incolla il testo prodotto dall'IA. Si salva da solo nel file ${esc(p.file||nomeFileScena(sc))}.">${esc(p.testo)}</textarea>
+  <button class="btn sm prose-exit" data-act="proseFull">Esci (Esc)</button></div>
+  <p class="hint">File: <b>libri/${esc(c)}/manoscritto/${esc(p.file||nomeFileScena(sc))}</b>. Puoi aprirlo anche con Obsidian: il programma si accorge delle modifiche.</p>`;}
+function nomeFileScena(sc){return (tx(sc.titolo).replace(/[<>:"/\\|?*\x00-\x1f]+/g,' ').replace(/\s+/g,' ').trim().slice(0,80)||'Scena')+' ('+sc.id+').md';}
+async function proseVersions(id){
+  const c=srvC();if(!c)return;let j;try{j=await srvApi('GET','storico?c='+enc(c)+'&id='+enc(id));}catch(e){banner('Storico non disponibile: '+(e.message||e));return;}
+  srv.versioni={id,list:j.versioni||[],sel:null,testo:null};srvModalRender();}
+function fmtDT(iso){const d=new Date(iso);if(isNaN(d))return iso;const z=n=>String(n).padStart(2,'0');return `${z(d.getDate())}/${z(d.getMonth()+1)}/${d.getFullYear()} ${z(d.getHours())}:${z(d.getMinutes())}`;}
+function srvModalRender(){
+  const m=$('#srvModal'),v=srv.versioni;if(!v){m.hidden=true;m.innerHTML='';return;}
+  const sc=S.scene[v.id];
+  m.innerHTML=`<div class="dbox wide" data-act="noop" role="dialog" aria-modal="true" aria-label="Versioni del testo"><h3>Versioni di «${esc(sc?tx(sc.titolo):'')}»</h3>
+    ${v.list.length?`<div class="vers"><div class="vlist">${v.list.map((x,i)=>`<button class="vitem${v.sel===i?' on':''}" data-act="proseVer" data-k="${i}"><b>${fmtDT(x.data)}</b><small>${esc(x.messaggio)}</small></button>`).join('')}</div>
+      <div class="vprev">${v.testo==null?'<p class="hint">Scegli una versione a sinistra per vederla.</p>':`<pre>${esc(v.testo)}</pre>`}</div></div>`:'<p>Nessuna versione salvata per questa scena. Il server ne salva una ogni 10 minuti di lavoro; puoi salvarne una adesso da Dati.</p>'}
+    <div class="row end">${v.testo!=null?'<button class="btn dng" data-act="proseVerRestore">Ripristina questa versione</button>':''}<button class="btn" data-act="srvModalClose">Chiudi</button></div></div>`;
+  m.hidden=false;}
+async function proseVerPick(i){const v=srv.versioni,c=srvC();if(!v||!c)return;v.sel=i;v.testo=null;srvModalRender();
+  try{const j=await srvApi('GET','storico?c='+enc(c)+'&id='+enc(v.id)+'&hash='+enc(v.list[i].hash));if(srv.versioni===v&&v.sel===i){v.testo=j.testo;srvModalRender();}}catch(e){banner('Versione non leggibile: '+(e.message||e));}}
+async function proseVerRestore(){const v=srv.versioni;if(!v||v.testo==null)return;const p=prose[v.id]||await proseLoad(v.id);p.testo=v.testo;p.dirty=true;srv.versioni=null;srvModalRender();await proseSave(v.id,true);render();flash('Versione ripristinata. Quella che c\'era prima resta nello storico.');}
+
 /* ---------- file del libro (solo locale, Chrome/Edge) ---------- */
 const bf={handle:null,perm:'',supported:false,busy:false,timer:null,lastAt:null,again:false,err:''};
 const BF_TYPES=[{description:'Libro dell\'Officina',accept:{'application/json':['.json']}}];
 function bfOn(){return !!(bf.handle&&bf.perm==='granted');}
 async function bfInit(){
+  if(await srvDetect()){bf.supported=true;const libs=(srv.info.libri||[]).map(l=>l.cartella);let c=lsGet(SRV_KEY,null);if(!libs.includes(c))c=libs.length===1?libs[0]:null;
+    if(c){await srvLink(c);await bfSync();}renderBf();render();return;}
   bf.supported=!store.inViewer&&typeof window.showOpenFilePicker==='function'&&typeof window.showSaveFilePicker==='function';
   if(bf.supported){try{bf.handle=(await idbGet('book'))||null;if(bf.handle)bf.perm=await bf.handle.queryPermission({mode:'readwrite'});}catch(e){bf.handle=null;}
     if(bfOn())await bfSync();}
@@ -1790,12 +1929,13 @@ function renderBf(){
   const b=$('#hFile');if(!b)return;
   if(!bf.supported||store.mode!=='local'){b.hidden=true;return;}
   let t,due=false,ti;
-  if(!bf.handle){t=isDemo()?'Demo':'Nessun file';due=!isEmpty()&&!isDemo();ti='I dati sono solo nella memoria del browser. Clic: salva il libro in un file';}
+  if(!bf.handle){t=isDemo()?'Demo':srv.on?'Nessun libro':'Nessun file';due=!isEmpty()&&!isDemo();ti='I dati sono solo nella memoria del browser. Clic: salva il libro in un file';}
   else if(bf.perm!=='granted'){t='In pausa: '+bf.handle.name;due=true;ti='Clic per riprendere a salvare nel file';}
   else{t=bf.handle.name+(bf.busy||bf.timer?' · salvo…':bf.lastAt?' · salvato '+hhmm(bf.lastAt):'');ti='Il libro si salva da solo in questo file. Clic: salva adesso';}
   b.hidden=false;b.textContent=t;b.classList.toggle('due',due);b.title=ti;
 }
 function bfCard(){
+  if(srv.on)return srvCard();
   if(store.mode!=='local')return '<p class="hint">Disponibile solo nel file locale aperto in Chrome o Edge. Qui su Claude i dati stanno nel database della pagina.</p>';
   if(!bf.supported)return '<p class="hint">Questo browser non può scrivere file: serve Chrome o Edge. I dati restano nella memoria del browser.</p>';
   const cur=bf.handle?`<p>Stai lavorando su <b>${esc(bf.handle.name)}</b>${bf.perm==='granted'?(bf.lastAt?' · salvato '+hhmm(bf.lastAt):''):' · <b>in pausa</b>, clicca il nome in alto per riprendere'}.</p>`:`<p><b>${isEmpty()?'Nessun libro aperto.':'Questo libro è solo nella memoria del browser.'}</b>${isEmpty()?'':' Salvalo in un file per non perderlo.'}</p>`;
@@ -1922,6 +2062,16 @@ document.addEventListener('click',e=>{
     case 'wallNew':wallAdd();break;
     case 'trash':trashKey(b.dataset.k);break;
     case 'askDel':askDel(b.dataset.k);break;
+    case 'srvOpen':srvOpenBook(b.dataset.k);break;
+    case 'srvNew':{const i=b.parentElement.querySelector('#srvNewName');srvNewBook(i?i.value:'',!!b.dataset.keep);break;}
+    case 'srvSnap':srvApi('POST','storico?c='+enc(srvC()),{}).then(j=>flash(j.salvato?'Versione salvata':'Nessuna modifica da salvare')).catch(e=>banner(e.message));break;
+    case 'proseFull':document.body.classList.toggle('prose-full');{const ta=$('#proseTa');if(ta)ta.focus();}break;
+    case 'proseVers':proseVersions(b.dataset.id);break;
+    case 'proseVer':proseVerPick(+b.dataset.k);break;
+    case 'proseVerRestore':proseVerRestore();break;
+    case 'srvModalClose':srv.versioni=null;srvModalRender();break;
+    case 'proseTheirs':{const id=b.dataset.id;const p=prose[id];if(p)p.dirty=false;proseLoad(id,true).then(()=>render());break;}
+    case 'proseMine':proseSave(b.dataset.id,true).then(()=>render());break;
     case 'delOk':doDel();break;
     case 'delNo':closeDel();break;
     case 'noop':break;
@@ -2001,6 +2151,8 @@ function onField(el,isChange){
 }
 document.addEventListener('input',e=>{
   const el=e.target;
+  if(el.dataset&&el.dataset.prose){proseInput(el.dataset.prose,el.value);return;}
+  if(el.dataset&&el.dataset.coll==='scene'&&el.dataset.f==='titolo')proseRenameSoon(el.dataset.id);
   if(el.tagName==='SELECT')return;
   if(el.classList&&el.classList.contains('bt')){const {k,vals}=parsOf(el);saveParas(k,vals);return;}
   if(el.dataset.f&&el.dataset.coll){onField(el,false);return;}
@@ -2030,6 +2182,9 @@ document.addEventListener('change',e=>{
 document.addEventListener('keydown',e=>{
   const el=e.target;
   if(el.classList&&el.classList.contains('sc-num')&&(e.key==='Enter'||e.key==='Escape')){e.preventDefault();el.blur();const r=cardOf(el);if(r)r.focus({preventScroll:true});return;}
+  if(!$('#srvModal').hidden){if(e.key==='Escape'){e.preventDefault();srv.versioni=null;srvModalRender();}return;}
+  if(document.body.classList.contains('prose-full')&&e.key==='Escape'){e.preventDefault();document.body.classList.remove('prose-full');return;}
+  if(el&&el.id==='srvNewName'&&e.key==='Enter'){e.preventDefault();const b=el.parentElement.querySelector('[data-act="srvNew"]');if(b)b.click();return;}
   if(!$('#delModal').hidden){if(e.key==='Escape'){e.preventDefault();closeDel();}else if(e.key==='Tab'){const bs=[...$('#delModal').querySelectorAll('button')],i=bs.indexOf(document.activeElement);e.preventDefault();bs[(i+(e.shiftKey?bs.length-1:1))%bs.length].focus();}return;}
   if(!$('#lb').hidden){if(e.key==='Escape'){e.preventDefault();$('#lb').hidden=true;}return;}
   if(ui.parBig){if(e.key==='Escape'){e.preventDefault();closeParas();return;}if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();return;}}
@@ -2122,7 +2277,7 @@ async function boot(){
   await bkInit();
   setInterval(bkTick,60000);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){if(bf.timer)bfWrite();if(bk.handle&&bk.perm==='granted')bkWrite(false);}});
-  window.addEventListener('beforeunload',e=>{if(bfOn()&&(bf.timer||bf.busy)){bfWrite();e.preventDefault();e.returnValue='';}});
+  window.addEventListener('beforeunload',e=>{Object.keys(prose).forEach(id=>{if(prose[id].dirty)proseSave(id);});if(Object.values(prose).some(p=>p.dirty||p.saving)){e.preventDefault();e.returnValue='';}if(bfOn()&&(bf.timer||bf.busy)){bfWrite();e.preventDefault();e.returnValue='';}});
 }
 boot();
 </script>

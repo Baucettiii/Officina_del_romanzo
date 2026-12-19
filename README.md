@@ -29,7 +29,7 @@ Hai tutto tranne la prosa: schede, scaletta, bacheca, prompt. Pensato per Chrome
 **[Scarica Officina.zip](https://github.com/Baucettiii/Officina_del_romanzo/raw/main/Officina.zip)**, scompattalo dove vuoi e fai doppio clic su `avvia_officina.bat`. Serve Python 3; Git è facoltativo. Le istruzioni sono nel file `LEGGIMI.txt`.
 
 - Ogni libro è una cartella dentro `libri/`: le schede in un file `.json`, la prosa in `manoscritto/`, **un file `.md` per scena**.
-- Scrivi nella scheda **Testo** di ogni scena, anche a schermo intero, oppure con **Obsidian** o qualsiasi editor: il programma si accorge delle modifiche in pochi secondi.
+- Scrivi nella scheda **Stesura** di ogni scena, anche a schermo intero, oppure con **Obsidian** o qualsiasi editor: il programma si accorge delle modifiche in pochi secondi.
 - Le parole si contano da sole.
 - Con **Git** installato, uno **storico delle versioni** per ogni scena, da consultare e ripristinare.
 - La cartella è portabile: nessun percorso fisso, la sposti dove vuoi.
@@ -45,8 +45,9 @@ Il percorso tipico:
 1. **Progetto**: titolo, genere, narratore, tempo verbale, premessa, regole di stile.
 2. **Personaggi, luoghi, oggetti**: quanto basta per cominciare, il resto si aggiunge strada facendo.
 3. **Scene**: in breve, momenti dello svolgimento, come finisce. La scaletta e la bacheca servono a riordinarle.
-4. **Prompt di stesura**: lo copi e lo dai alla tua IA, oppure scrivi tu.
-5. **Dopo la stesura**: riassunto, stati dei personaggi in uscita, linee aperte e chiuse. Il prompt di aggiornamento aiuta a compilarli.
+4. **Prompt**: lo copi e lo dai alla tua IA, oppure scrivi tu nella scheda Stesura.
+5. **Aggiornamento**: dopo aver scritto, il prompt di aggiornamento aiuta a compilare riassunto, stati dei personaggi in uscita, linee aperte e chiuse.
+6. **Revisione**: un parere da editor sulla scena, quando lo vuoi.
 
 ## Dove sono i tuoi dati
 

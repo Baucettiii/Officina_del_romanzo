@@ -234,6 +234,10 @@ body.prose-full .prose-exit{display:block;position:fixed;top:12px;right:16px;z-i
 .vitem{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:7px 10px;border:1px solid var(--line);border-radius:7px;background:var(--panel);cursor:pointer;font:inherit;color:var(--ink)}
 .vitem small{color:var(--muted);font-size:11.5px}.vitem.on{border-color:var(--accent);background:var(--accent-soft)}
 .vprev{overflow:auto;border:1px solid var(--line);border-radius:7px;padding:12px 16px}.vprev pre{white-space:pre-wrap;font-family:var(--f-book);font-size:15px;line-height:1.6;margin:0}
+.phint{margin:6px 0 8px;font-size:12px;line-height:1.45}
+details.pdet{margin-top:8px}details.pdet>summary{cursor:pointer;font-size:12.5px;color:var(--muted);padding:4px 0;user-select:none}details.pdet>summary:hover{color:var(--ink)}
+.aibox{margin:6px 0 4px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--panel)}
+.aiout{white-space:pre-wrap;max-height:46vh;overflow:auto;font-size:13.5px;line-height:1.55}.aiout.prosa{font-family:var(--f-book);font-size:15px;line-height:1.7}
 .delzone{margin-top:48px;padding-top:12px;border-top:1px dashed var(--line);display:flex;justify-content:flex-end}
 .btn.del{color:var(--muted);background:transparent}.btn.del:hover{color:var(--err);border-color:var(--err)}
 #delModal{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center}
@@ -382,7 +386,7 @@ td.num,th.num{text-align:right;white-space:nowrap}
 
 <script>
 "use strict";
-const APP_VER='0.37.0';
+const APP_VER='0.38.0';
 /* ---------- costanti e utilità ---------- */
 const LKEY='officina-romanzo:dati', BKEY='officina-romanzo:backup';
 const COLLS=['personaggi','mondo','mondi','scene','fili','capitoli','cestino','immagini'];
@@ -706,6 +710,10 @@ function filiLines(fl,sc,onlyRel){
   });
 }
 function situAt(fl,i){for(let j=i;j>=0;j--){const s=fl.list[j];if(s&&tx(s.situazione))return {txt:tx(s.situazione),sc:s};}return null;}
+function proseLoaded(id){const p=prose[id];return p&&p.loaded?p:null;}
+function sceneText(sc){if(pbKind()){const p=proseLoaded(sc.id);if(p)return p.testo;proseLoad(sc.id).then(()=>updatePrompt()).catch(()=>{});return '';}return ui.prose[sc.id]||'';}
+function proseTail(id){if(!pbKind())return '';const p=proseLoaded(id);if(!p){proseLoad(id).then(()=>updatePrompt()).catch(()=>{});return '';}
+  const t=tx(p.testo);if(!t)return '';const fr=t.replace(/\s+/g,' ').match(/[^.!?…»]+[.!?…»]+["»”]?\s*|[^.!?…»]+$/g)||[t];let out='';for(let k=fr.length-1;k>=0&&out.length<450;k--)out=fr[k]+out;return out.trim();}
 function promptStesura(sc){
   const fl=flow(),r=fl.res[sc.id],i=r.idx,t=ui.tog,P=S.progetto,parts=[];
   parts.push('Sei un romanziere. Scrivi in '+(tx(P.lingua)||'italiano')+' la scena descritta qui sotto. Non inventare fatti di trama, personaggi o luoghi che non sono indicati; gesti, dettagli sensoriali e pensieri puoi inventarli.');
@@ -719,7 +727,7 @@ function promptStesura(sc){
       if(j>=prior.length-N)return '- '+head+': '+(rs?rs.replace(/\n+/g,' '):'(riassunto mancante)');return rs?'- '+head+': '+short(rs):null;}).filter(Boolean);
     if(L.length)parts.push('## La storia finora\n'+L.join('\n'));
   }
-  if(t.chiusa&&i>0&&tx(fl.list[i-1].chiusa))parts.push('## Ultime righe della scena precedente\n'+tx(fl.list[i-1].chiusa));
+  if(t.chiusa&&i>0){const pv=fl.list[i-1],ch=tx(pv.chiusa)||proseTail(pv.id);if(ch)parts.push('## Ultime righe della scena precedente\n'+ch);}
   parts.push(sceneBlock(fl,sc,true,true));
   if(sc.flashback)parts.push('## Flashback\nQuesta scena è un flashback'+(tx(sc.quando)?', ambientato: '+tx(sc.quando):'')+'. Scrivila con lo stesso narratore e lo stesso tempo verbale delle altre scene. Il narratore è com\'era allora: non sa nulla di ciò che succede dopo e non lo lascia intuire.'+(tx(sc.quando)?' Apri la scena con una riga a sé che contiene solo l\'intestazione «'+tx(sc.quando).replace(/\n+/g,' ')+'».':''));
   if(t.svolgimento&&tx(sc.svolgimento))parts.push(svolgBlock(sc));
@@ -744,7 +752,7 @@ function promptStesura(sc){
   return parts.join('\n\n');
 }
 function promptAggiorna(sc){
-  const fl=flow(),r=fl.res[sc.id],prose=tx(ui.prose[sc.id]),parts=[];
+  const fl=flow(),r=fl.res[sc.id],prose=tx(sceneText(sc)),parts=[];
   parts.push('Sei un assistente di continuità per un romanzo. Leggi la scena scritta qui sotto e restituisci gli aggiornamenti dei dati di continuità.');
   parts.push(projBlock({},false));
   parts.push(sceneBlock(fl,sc,false).replace('## La scena','## La scena [id: '+sc.id+']'));
@@ -791,7 +799,7 @@ Regole:
   return parts.join('\n\n');
 }
 function promptRevisione(sc){
-  const fl=flow(),prose=tx(ui.prose[sc.id]),parts=[],t={sinossi:false,stile:true};
+  const fl=flow(),prose=tx(sceneText(sc)),parts=[],t={sinossi:false,stile:true};
   parts.push('Sei un editor esperto. Rileggi la scena qui sotto e segnala i problemi senza riscriverla.');
   parts.push(projBlock(t,true));
   parts.push(sceneBlock(fl,sc,false));
@@ -988,7 +996,7 @@ function editorHtmlIn(){
   const presIds=(sc.presenti||[]).map(p=>p.pid),addable=persOpts().filter(([k])=>!presIds.includes(k));
   const stale=Object.values(r.ent).some(e=>e.stale),written=SCRITTE.includes(sc.stato);
   const flagP=stale||(written&&(sc.presenti||[]).some(p=>!tx(p.uscita))),flagD=written&&(!tx(sc.riassunto)||!tx(sc.chiusa));
-  const TB=[['piano','Scena',false],...(pbKind()||srv.on?[['testo','Testo · '+nf(Number(sc.parole)||0),false]]:[]),['pers','Personaggi · '+(sc.presenti||[]).length,flagP],['ogg','Oggetti · '+(sc.elementi||[]).filter(e=>S.mondo[e]).length,false],['dopo','Dopo la stesura',flagD]];
+  const TB=[['piano','Scena',false],...(pbKind()||srv.on?[['testo','Stesura · '+nf(Number(sc.parole)||0),false]]:[]),['pers','Personaggi · '+(sc.presenti||[]).length,flagP],['ogg','Oggetti · '+(sc.elementi||[]).filter(e=>S.mondo[e]).length,false],['dopo','Dopo la stesura',flagD]];
   const chapTxt=r.chap?'Cap. '+r.chap.n+(tx(r.chap.titolo)?' · '+r.chap.titolo:''):'Senza capitolo';
   let h=`<div class="ed-head"><div class="row">${r.lab?`<span class="lab" style="font-family:var(--f-mono);color:var(--muted)">${r.lab}</span>`:''}
     <input class="titlein" id="${FID(C,id,'titolo')}" ${DA(C,id,'titolo')} value="${esc(sc.titolo)}" placeholder="Titolo della scena" aria-label="Titolo della scena" style="flex:1;min-width:160px"></div>
@@ -1053,22 +1061,56 @@ function promptHtml(){
   const sc=S.scene[ui.sel.scene];
   if(!sc)return '<div class="empty">Il generatore di prompt lavora sulla scena aperta.</div>';
   const m=ui.pmode;
-  let h=`<div class="row"><div class="seg" role="group" aria-label="Tipo di prompt">${[['stesura','Stesura'],['aggiorna','Aggiornamento'],['revisione','Revisione']].map(([k,l])=>`<button data-act="pmode" data-k="${k}" aria-pressed="${m===k}">${l}</button>`).join('')}</div></div>`;
+  const AI=!!store.sample,pk=pbKind(),ai=ui.ai&&ui.ai.id===sc.id&&ui.ai.kind===m?ui.ai:null;
+  const HINT={stesura:AI?'Il prompt per scrivere la scena. «Scrivi con Claude» la fa scrivere qui; oppure copia il prompt per un\'altra IA.':'Il prompt per scrivere la scena: copialo, incollalo nella tua IA e metti il risultato nella Stesura.',
+    aggiorna:AI?'Dopo aver scritto la scena: Claude la legge e propone gli aggiornamenti delle schede, da accettare uno per uno.':'Dopo aver scritto la scena: copia il prompt nella tua IA, poi incolla qui la risposta per vedere gli aggiornamenti delle schede.',
+    revisione:AI?'Un parere da editor sulla scena: segnala i problemi, non riscrive.':'Un parere da editor sulla scena: copia il prompt nella tua IA. Segnala i problemi, non riscrive.'};
+  let h=`<div class="row"><div class="seg" role="group" aria-label="Tipo di prompt">${[['stesura','Prompt','Il prompt per scrivere la scena'],['aggiorna','Aggiornamento','Aggiorna le schede dopo aver scritto la scena'],['revisione','Revisione','Un parere da editor sulla scena']].map(([k,l,ti])=>`<button data-act="pmode" data-k="${k}" aria-pressed="${m===k}" title="${ti}">${l}</button>`).join('')}</div></div>
+    <p class="hint phint">${HINT[m]}</p>`;
   if(m==='stesura'){
     h+=`<div class="togs">${Object.keys(TOG_LAB).map(k=>`<label><input type="checkbox" id="tog-${k}" data-tog="${k}"${ui.tog[k]?' checked':''}>${TOG_LAB[k]}</label>`).join('')}</div>`;
+  }else if(pk){
+    const p=proseLoaded(sc.id);if(!p&&!(prose[sc.id]&&prose[sc.id].loading))proseLoad(sc.id).then(()=>{if(ui.sel.scene===sc.id)render();}).catch(()=>{});h+=`<p class="hint" style="margin:4px 0 6px">${p?(tx(p.testo)?'Testo della scena preso dalla Stesura: <b>'+nf(wordsOf(p.testo))+'</b> parole.':'<b>La Stesura di questa scena è vuota</b>: scrivi o incolla prima il testo nella scheda Stesura.'):'Carico il testo della scena…'}</p>`;
   }else{
-    h+=`<div class="step">1 · Incolla il testo della scena</div><textarea id="pProse" rows="4" placeholder="Il testo serve solo a comporre il prompt e non viene salvato">${esc(ui.prose[sc.id]||'')}</textarea><div class="tok" id="pProseN"></div>
-    <div class="step">2 · Copia il prompt e dallo a un'IA</div>`;
+    h+=`<textarea id="pProse" rows="4" placeholder="Incolla qui il testo della scena (serve solo a comporre il prompt e non viene salvato)">${esc(ui.prose[sc.id]||'')}</textarea><div class="tok" id="pProseN"></div>`;
   }
-  h+=`<textarea id="pOut" class="mono" readonly aria-label="Prompt generato"></textarea>
-    <div class="row" style="margin-top:6px"><span class="tok" id="pTok"></span><span class="spacer"></span><button class="btn pri" data-act="copy">Copia prompt</button></div>`;
+  const noText=m!=='stesura'&&!tx(sceneText(sc));
+  if(AI){const L={stesura:['Scrivi con Claude','Claude scrive la scena; poi scegli tu se metterla nella Stesura'],aggiorna:['Analizza con Claude','Claude legge la scena e propone gli aggiornamenti delle schede'],revisione:['Chiedi a Claude','Claude rilegge la scena e segnala i problemi']}[m];
+    h+=`<div class="row" style="margin:8px 0">${ai&&ai.busy?`<button class="btn" data-act="aiStop">Interrompi</button><span class="hint" style="margin:0">Claude sta ${m==='stesura'?'scrivendo':m==='aggiorna'?'leggendo':'rileggendo'}…</span>`:`<button class="btn pri" data-act="aiRun" data-k="${m}" title="${L[1]}"${noText?' disabled':''}>${L[0]}</button>`}</div>`;
+    if(ai&&(ai.text||ai.err)&&m!=='aggiorna')h+=aiBoxHtml(sc,ai);}
+  h+=`<details class="pdet"${AI?'':' open'}><summary>${AI?'Mostra il prompt (per usarlo con un\'altra IA)':'Il prompt'}</summary><textarea id="pOut" class="mono" readonly aria-label="Prompt generato"></textarea>
+    <div class="row" style="margin-top:6px"><span class="tok" id="pTok"></span><span class="spacer"></span><button class="btn${AI?'':' pri'}" data-act="copy">Copia prompt</button></div></details>`;
   if(m==='aggiorna'){
-    h+=`<div class="step">3 · Incolla la risposta dell'IA</div><textarea id="pPatch" class="mono" rows="5" placeholder="Il blocco JSON restituito">${esc(ui.patch)}</textarea>
-    <div class="row" style="margin-top:6px"><span class="spacer"></span><button class="btn" data-act="patchParse">Mostra le modifiche</button></div><div id="patchPrev">${patchPrevHtml()}</div>`;
+    h+=`<details class="pdet"${AI&&!ui.patch?'':' open'}><summary>Risposta ${AI?'(si compila da sola con Claude)':'dell\'IA da incollare'}</summary><textarea id="pPatch" class="mono" rows="5" placeholder="Il blocco JSON restituito">${esc(ui.patch)}</textarea>
+    <div class="row" style="margin-top:6px"><span class="spacer"></span><button class="btn" data-act="patchParse">Mostra le modifiche</button></div></details><div id="patchPrev">${patchPrevHtml()}</div>`;
   }
-  if(m==='stesura')h+=`<p class="hint" style="margin-top:10px">Riassunti dettagliati delle ultime ${Number(S.progetto.recapN??3)} scene, una riga per le altre. Si cambia in Progetto.</p>`;
+  if(m==='stesura')h+=`<p class="hint" style="margin-top:10px">Riassunti dettagliati delle ultime ${Number(S.progetto.recapN??3)} scene, una riga per le altre. Si cambia in Progetto.${pk?' Le ultime righe della scena precedente, se non le hai scritte, sono prese dalla sua Stesura.':''}</p>`;
   return h;
 }
+function aiBoxHtml(sc,ai){
+  const cur=proseLoaded(sc.id),has=cur&&tx(cur.testo);
+  const btns=ai.busy?'':ai.kind==='stesura'?(pbKind()?(has?`<button class="btn sm" data-act="aiUse" data-k="append">Aggiungi in fondo alla Stesura</button><button class="btn sm dng" data-act="aiUse" data-k="replace" title="Il testo attuale resta tra le versioni">Sostituisci la Stesura</button>`:`<button class="btn sm pri" data-act="aiUse" data-k="replace">Metti nella Stesura</button>`):'<button class="btn sm" data-act="aiCopy">Copia</button>'):`<button class="btn sm" data-act="aiCopy">Copia</button><button class="btn sm" data-act="aiNote">Aggiungi alle Note della scena</button>`;
+  return `<div class="aibox"><div id="aiOut" class="aiout${ai.kind==='stesura'?' prosa':''}">${esc(ai.err?ai.err:ai.text)}</div><div class="row" style="margin-top:6px">${ai.busy?'':`<span class="tok">${nf(wordsOf(ai.text))} parole</span>`}<span class="spacer"></span>${btns}${ai.busy?'':'<button class="btn sm" data-act="aiClear">Chiudi</button>'}</div></div>`;}
+async function aiRun(kind){
+  const sc=S.scene[ui.sel.scene];if(!sc||!store.sample)return;if(ui.ai&&ui.ai.busy)return;
+  if(kind!=='stesura'&&pbKind()&&!proseLoaded(sc.id))await proseLoad(sc.id);
+  const prompt=kind==='stesura'?promptStesura(sc):kind==='aggiorna'?promptAggiorna(sc):promptRevisione(sc);
+  const ctl=new AbortController(),ai=ui.ai={kind,id:sc.id,text:'',busy:true,ctl,err:''};render();
+  try{const r=await store.sample(prompt,{modelTier:kind==='aggiorna'?'default':'complex',signal:ctl.signal,cache:false,onText:kind==='aggiorna'?undefined:({text})=>{ai.text=text;const o=$('#aiOut');if(o){o.textContent=text;o.scrollTop=o.scrollHeight;}}});
+    ai.text=r.text||ai.text;ai.busy=false;
+    if(kind==='aggiorna'){ui.patch=ai.text;try{const x=parsePatch(ui.patch,sc);ui.patchItems=x.items;ui.patchMsg=x.msgs.join(' ');}catch(err){ui.patchItems=null;ui.patchMsg='La risposta di Claude non è leggibile ('+(err.message||err)+'). Riprova, oppure controlla la risposta qui sotto.';}ui.ai=null;}
+    if(r.truncated)flash('La risposta è stata interrotta perché troppo lunga');}
+  catch(e){ai.busy=false;const c=e&&e.code;
+    if(c==='not_granted'){store.sample=null;ui.ai=null;banner('Claude non è disponibile da questa pagina.');}
+    else if(ctl.signal.aborted){ai.text=(e&&e.text)||ai.text;if(!tx(ai.text))ui.ai=null;}
+    else{ai.err=c==='rate_limited'?'Hai raggiunto il limite di richieste per ora. Riprova più tardi.':'Claude non ha risposto ('+(c||e&&e.message||'errore')+').';ai.text=(e&&e.text)||'';}}
+  render();}
+async function aiUse(mode){
+  const ai=ui.ai,sc=ai&&S.scene[ai.id];if(!ai||!sc||!pbKind())return;const p=prose[ai.id]||await proseLoad(ai.id);
+  const old=tx(p.testo),add=String(ai.text).trim();
+  if(mode==='replace'&&old){if(pbKind()==='db')await dbSnap(ai.id,p.testo,'mano');else await srvApi('POST','storico?c='+enc(srvC()),{nota:'Prima di sostituire con il testo di Claude'}).catch(()=>{});}
+  p.testo=mode==='append'&&old?p.testo.replace(/\s*$/,'')+'\n\n'+add:add;p.dirty=true;await proseSave(ai.id);
+  ui.ai=null;ui.edTab='testo';render();flash(mode==='append'&&old?'Testo aggiunto in fondo alla Stesura':'Testo messo nella Stesura'+(old?'. Quello di prima è tra le versioni.':''));}
 function patchPrevHtml(){
   let h='';
   if(ui.patchMsg)h+=`<div class="note ${ui.patchItems?'ok':'err'}" style="margin-top:8px">${esc(ui.patchMsg)}</div>`;
@@ -1798,7 +1840,7 @@ function srvCard(){
   <h5 class="mini">Nuovo libro</h5>${srvNewHtml(false)}
   ${keep?`<p class="hint">I dati attuali non sono in nessun libro: puoi salvarli come libro nuovo.</p>${srvNewHtml(true)}`:''}
   ${cur&&srv.orfani&&srv.orfani.length?`<h5 class="mini">File senza scena</h5><p class="hint">Nel manoscritto ci sono file che non corrispondono a nessuna scena (manca il codice tra parentesi, o la scena non esiste più): ${srv.orfani.map(f=>'<b>'+esc(f)+'</b>').join(', ')}. Il programma non li tocca.</p>`:''}
-  ${cur?`<h5 class="mini">Storico delle versioni</h5><p class="hint">${srv.info&&srv.info.git?'Il server salva da solo una versione ogni 10 minuti e a ogni avvio: quello che scrivi dopo l\'ultimo salvataggio entra nello storico al riavvio successivo. Da ogni scena, nella scheda Testo, vedi e ripristini le versioni precedenti.':'Git non è installato: lo storico non è disponibile.'}</p>${srv.info&&srv.info.git?'<button class="btn sm" data-act="srvSnap">Salva una versione adesso</button>':''}`:''}`;}
+  ${cur?`<h5 class="mini">Storico delle versioni</h5><p class="hint">${srv.info&&srv.info.git?'Il server salva da solo una versione ogni 10 minuti e a ogni avvio: quello che scrivi dopo l\'ultimo salvataggio entra nello storico al riavvio successivo. Da ogni scena, nella scheda Stesura, vedi e ripristini le versioni precedenti.':'Git non è installato: lo storico non è disponibile.'}</p>${srv.info&&srv.info.git?'<button class="btn sm" data-act="srvSnap">Salva una versione adesso</button>':''}`:''}`;}
 /* ---- prosa (server locale: un file per scena · Claude: database della pagina) ---- */
 const pbKind=()=>srvC()?'srv':(store.mode==='db'&&store.db?'db':null);
 const VER_MAX=20,VER_GAP=10*60*1000;
@@ -2162,6 +2204,12 @@ document.addEventListener('click',e=>{
     case 'selEnt':ui.sel[b.dataset.tab]=b.dataset.id;ui.confirm=null;ui.resetScroll=true;render();break;
     case 'goto':{const t=b.dataset.k;if(t==='capitoli'){ui.tab='scene';ui.sel.capitolo=b.dataset.id;ui.resetScroll=true;render();return;}ui.tab=t;if(t==='scene'){selScene(b.dataset.id);return;}ui.sel[t]=b.dataset.id;ui.resetScroll=true;render();break;}
     case 'pmode':ui.pmode=b.dataset.k;render();break;
+    case 'aiRun':aiRun(b.dataset.k);break;
+    case 'aiStop':if(ui.ai&&ui.ai.ctl)ui.ai.ctl.abort();break;
+    case 'aiClear':ui.ai=null;render();break;
+    case 'aiUse':aiUse(b.dataset.k).catch(e=>banner('Testo non inserito: '+(e.message||e)));break;
+    case 'aiCopy':if(ui.ai)copyText(ui.ai.text,'Copiato');break;
+    case 'aiNote':{const sc=ui.ai&&S.scene[ui.ai.id];if(sc){sc.note=(tx(sc.note)?tx(sc.note)+'\n\n':'')+'Revisione di Claude, '+fmtDT(now())+':\n'+tx(ui.ai.text);store.touch('scene',sc.id);ui.ai=null;render();flash('Aggiunto alle Note della scena (scheda Dopo la stesura)');}break;}
     case 'copy':{const o=$('#pOut');if(!o)return;const t=o.value;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>flash('Prompt copiato')).catch(()=>{o.focus();o.select();flash('Seleziona e copia con Ctrl+C');});break;}
     case 'patchParse':{if(!sc)return;try{const r=parsePatch(ui.patch,sc);ui.patchItems=r.items;ui.patchMsg=r.msgs.join(' ');}catch(err){ui.patchItems=null;ui.patchMsg=err.message||'JSON non valido';}const p=$('#patchPrev');if(p)p.innerHTML=patchPrevHtml();break;}
     case 'patchClear':ui.patchItems=null;ui.patchMsg='';ui.patch='';render();break;

@@ -237,6 +237,7 @@ body.prose-full .prose-exit{display:block;position:fixed;top:12px;right:16px;z-i
 #pOut.short{height:170px!important;min-height:0!important;flex:none!important}
 .phint{margin:6px 0 8px;font-size:12px;line-height:1.45}
 details.pdet{margin-top:8px}details.pdet>summary{cursor:pointer;font-size:12.5px;color:var(--muted);padding:4px 0;user-select:none}details.pdet>summary:hover{color:var(--ink)}
+.atl{display:flex;flex-direction:column;gap:1px;margin:4px 0 8px}.at-h{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:10px 0 3px}.at-h:first-child{margin-top:2px}.at-i{all:unset;box-sizing:border-box;display:block;width:100%;padding:3px 8px 3px 20px;position:relative;border-radius:5px;font-size:13.5px;line-height:1.45;cursor:pointer}.at-i::before{content:'';position:absolute;left:6px;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--muted)}.at-i:hover{background:var(--hover,rgba(127,127,127,.12))}.at-i:focus-visible{outline:2px solid var(--ink)}.at-i.done{color:var(--muted);text-decoration:line-through}.at-i.done::before{background:transparent;border:1px solid var(--muted);width:4px;height:4px}.at-ind{font-size:10.5px;border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-left:4px;color:var(--muted);text-decoration:none;display:inline-block}.at-hd{display:flex;align-items:center;gap:8px;margin-top:6px}.at-hd b{font-size:13px}textarea.atx{font-size:13px;line-height:1.5}
 .aibox{margin:6px 0 4px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--panel)}
 .aiout{white-space:pre-wrap;max-height:46vh;overflow:auto;font-size:13.5px;line-height:1.55}.aiout.prosa{font-family:var(--f-book);font-size:15px;line-height:1.7}
 .delzone{margin-top:48px;padding-top:12px;border-top:1px dashed var(--line);display:flex;justify-content:flex-end}
@@ -387,7 +388,7 @@ td.num,th.num{text-align:right;white-space:nowrap}
 
 <script>
 "use strict";
-const APP_VER='0.39.0';
+const APP_VER='0.40.0';
 /* ---------- costanti e utilità ---------- */
 const LKEY='officina-romanzo:dati', BKEY='officina-romanzo:backup';
 const COLLS=['personaggi','mondo','mondi','scene','fili','capitoli','cestino','immagini'];
@@ -412,7 +413,7 @@ function short(t,n=160){t=tx(t).replace(/\s+/g,' ');const m=t.match(/^.*?[.!?](\
 
 /* ---------- stato ---------- */
 let S={progetto:{},personaggi:{},mondo:{},mondi:{},scene:{},fili:{},capitoli:{},cestino:{},immagini:{}};
-const ui={scView:'attive',tab:'scene',sel:{scene:null,capitolo:null,personaggi:null,luoghi:null,oggetti:null,mondi:null,fili:null},pmode:'stesura',
+const ui={scView:'attive',tab:'scene',sel:{scene:null,capitolo:null,personaggi:null,luoghi:null,oggetti:null,mondi:null,fili:null},pmode:'stesura',amode:'attimi',atEdit:false,
   edTab:'piano',wallNew:null,fresh:null,undo:[],genBusy:null,
   wall:{immagini:true,stato:true,pov:true,personaggi:true,oggetti:true,luogo:false,quando:false,parole:false},
   tog:{sinossi:true,stile:true,storia:true,chiusa:true,svolgimento:true,personaggi:true,segreti:true,luogo:true,elementi:true,regole:true,fili:true,pertinenti:false},
@@ -715,9 +716,11 @@ function proseLoaded(id){const p=prose[id];return p&&p.loaded?p:null;}
 function sceneText(sc){if(pbKind()){const p=proseLoaded(sc.id);if(p)return p.testo;proseLoad(sc.id).then(()=>updatePrompt()).catch(()=>{});return '';}return ui.prose[sc.id]||'';}
 function proseTail(id){if(!pbKind())return '';const p=proseLoaded(id);if(!p){proseLoad(id).then(()=>updatePrompt()).catch(()=>{});return '';}
   const t=tx(p.testo);if(!t)return '';const fr=t.replace(/\s+/g,' ').match(/[^.!?…»]+[.!?…»]+["»”]?\s*|[^.!?…»]+$/g)||[t];let out='';for(let k=fr.length-1;k>=0&&out.length<450;k--)out=fr[k]+out;return out.trim();}
-function promptStesura(sc){
+function promptStesura(sc,mode='prosa'){
   const fl=flow(),r=fl.res[sc.id],i=r.idx,t=ui.tog,P=S.progetto,parts=[];
-  parts.push('Sei un romanziere. Scrivi in '+(tx(P.lingua)||'italiano')+' la scena descritta qui sotto. Non inventare fatti di trama, personaggi o luoghi che non sono indicati; gesti, dettagli sensoriali e pensieri puoi inventarli.');
+  parts.push(mode==='attimi'?'Sei un romanziere che prepara una scena prima di scriverla. Non scrivere la prosa: scomponi la scena descritta qui sotto in attimi brevissimi, il materiale che l\'autore svilupperà poi in prosa. Non inventare fatti di trama, personaggi o luoghi che non sono indicati; gesti, dettagli sensoriali e pensieri puoi inventarli.'
+    :mode==='domande'?'Sei un insegnante di scrittura. L\'autore vuole scrivere da solo gli attimi della scena descritta qui sotto: ciò che il personaggio dal cui punto di vista è raccontata vede, sente, pensa e fa, momento per momento. Non scrivere la scena e non rispondere al posto suo: fagli le domande che lo aiutano a entrare nella testa del personaggio.'
+    :'Sei un romanziere. Scrivi in '+(tx(P.lingua)||'italiano')+' la scena descritta qui sotto. Non inventare fatti di trama, personaggi o luoghi che non sono indicati; gesti, dettagli sensoriali e pensieri puoi inventarli.');
   parts.push(projBlock(t,true));
   if(t.sinossi){const sv=situAt(fl,i);
     if(sv)parts.push('## Situazione attuale della storia (contesto: non anticipare nulla oltre questa scena)\n'+sv.txt);
@@ -744,6 +747,7 @@ function promptStesura(sc){
   if(t.regole){const W=sceneWorlds(sc).map(worldBlock).filter(Boolean);if(W.length)parts.push('## Mondo\n'+W.join('\n\n'));}
   const F=t.fili?filiLines(fl,sc,t.pertinenti):[];if(F.length)parts.push('## Linee narrative aperte\n'+F.join('\n'));
   const nP=(sc.presenti||[]).filter(p=>S.personaggi[p.pid]).length;
+  if(mode!=='prosa'){parts.push(mode==='attimi'?attimiIstr(sc,P,t,RV,NS):domandeIstr(sc,P,t,NS));return parts.join('\n\n');}
   parts.push(lines(['## Istruzioni',
     sc.flashback&&tx(sc.quando)?'- Scrivi solo l\'intestazione del flashback e la prosa della scena: niente titolo, note o commenti.':'- Scrivi solo la prosa della scena: niente titolo, note o commenti.',
     '- Rispetta narratore, punto di vista e tempo verbale indicati.',
@@ -833,7 +837,32 @@ function promptRevisione(sc){
     'Rispondi con un elenco puntato per ciascun punto, citando brevemente il passaggio interessato. Nessuna riscrittura completa.']));
   return parts.join('\n\n');
 }
-function currentPrompt(){const sc=S.scene[ui.sel.scene];if(!sc)return '';return ui.pmode==='stesura'?promptStesura(sc):ui.pmode==='aggiorna'?promptAggiorna(sc):promptRevisione(sc);}
+function povLab(sc){return sc.pov&&S.personaggi[sc.pov]?pName(sc.pov):'';}
+function nAttimi(sc){const L=Number(sc.lunghezza);return L?Math.max(15,Math.min(80,Math.round(L/25))):0;}
+function attimiIstr(sc,P,t,RV,NS){const pv=povLab(sc),who=pv||'il personaggio dal cui punto di vista è raccontata la scena',n=nAttimi(sc),sv=t.svolgimento&&tx(sc.svolgimento);
+  return lines(['## Istruzioni',
+    '- Scrivi in '+(tx(P.lingua)||'italiano')+' una lista di attimi, uno per riga: frasi brevi da appunto, al presente, in terza persona'+(pv?' (es. «'+pv+' sente in faccia il caldo della casa»)':'')+', anche se il romanzo è narrato in prima persona.',
+    '- Ogni attimo è una cosa sola: ciò che '+who+' vede, sente con l\'udito, sente nel corpo, annusa, tocca, pensa, ricorda, dice o fa; oppure ciò che fanno e dicono gli altri, come '+(pv||'lui o lei')+' lo percepisce.',
+    '- Niente prosa letteraria, niente metafore elaborate, niente etichette come «vede:» o «pensa:».',
+    n?'- Circa '+n+' attimi.':'- Tra 30 e 50 attimi.',
+    '- Dividi la lista in tratti della scena: per ogni tratto una riga di titolo che inizia con «## » (es. «## Ingresso»).',
+    '- Parti dall\'inizio della scena e arriva '+(tx(sc.esito)?'a quanto indicato in «Come finisce la scena»':'alla fine della scena')+(sv?', seguendo l\'ordine dello Svolgimento: i suoi momenti sono la traccia, gli attimi li scompongono.':'.'),
+    '- Alterna i sensi e mescola percezioni, corpo, pensieri e azioni. Scegli il dettaglio che conta per '+(pv||'il personaggio')+' in quel momento, filtrato dal suo stato d\'animo, non quello che c\'è e basta.',
+    '- Le battute di dialogo vanno tra « », brevi.',
+    '- Le schede sono contesto, non un elenco da riportare: usa un dettaglio solo quando serve alla scena.',
+    '- Non contraddire fatti e stati dei personaggi elencati sopra e non anticipare eventi successivi.',
+    NS?'- Nessun attimo dice o spiega ciò che è in «Da non svelare ancora». Se un attimo lo lascia solo intuire (un dettaglio, un\'assenza, un gesto), chiudi la riga con «(indizio)». Proponi più indizi di quanti ne servano: l\'autore sceglierà quali tenere.':(RV?null:'- Non spiegare i misteri della storia. Se un attimo lascia intuire qualcosa che il lettore non sa ancora, chiudi la riga con «(indizio)».'),
+    '- Rispondi solo con la lista: niente introduzione, niente commenti finali.']);}
+function domandeIstr(sc,P,t,NS){const pv=povLab(sc),sv=t.svolgimento&&tx(sc.svolgimento);
+  return lines(['## Istruzioni',
+    '- Scrivi in '+(tx(P.lingua)||'italiano')+' da 12 a 18 domande, una per riga, rivolte all\'autore.',
+    '- Le domande sono specifiche per questa scena: citano il luogo, gli oggetti, le persone e lo stato d\'animo di '+(pv||'chi racconta')+'. Niente domande generiche che varrebbero per qualunque scena.',
+    '- Dividile in tratti della scena: per ogni tratto una riga di titolo che inizia con «## »'+(sv?', nell\'ordine dello Svolgimento.':'.'),
+    '- Copri, dove serve: cosa nota per primo e perché; cosa è diverso dal solito; cosa evita di guardare; quale senso domina in quello stato; dove sente il peso nel corpo; cosa fanno le mani; quale oggetto ha un significato per lui o per lei; quale ricordo affiora e da cosa nasce; quale pensiero scaccia; quale gesto abituale si inceppa; cosa dice e cosa tace.',
+    '- Le domande non contengono la risposta e non la suggeriscono.',
+    NS?'- Per ciò che è in «Da non svelare ancora», chiedi come farlo sentire senza dirlo.':null,
+    '- Rispondi solo con le domande: niente introduzione, niente commenti finali.']);}
+function currentPrompt(){const sc=S.scene[ui.sel.scene];if(!sc)return '';return ui.pmode==='stesura'?promptStesura(sc):ui.pmode==='attimi'?promptStesura(sc,ui.amode):ui.pmode==='aggiorna'?promptAggiorna(sc):promptRevisione(sc);}
 
 /* ---------- import della risposta IA ---------- */
 function parsePatch(text,sc){
@@ -1076,13 +1105,15 @@ function badgeHtml(fl,sc,pr,i){
 function promptHtml(){
   const sc=S.scene[ui.sel.scene];
   if(!sc)return '<div class="empty">Il generatore di prompt lavora sulla scena aperta.</div>';
-  const m=ui.pmode;
-  const AI=!!store.sample,pk=pbKind(),ai=ui.ai&&ui.ai.id===sc.id&&ui.ai.kind===m?ui.ai:null;
+  const m=ui.pmode,kk=m==='attimi'?ui.amode:m;
+  const AI=!!store.sample,pk=pbKind(),ai=ui.ai&&ui.ai.id===sc.id&&ui.ai.kind===kk?ui.ai:null;
   const HINT={stesura:AI?'Il prompt per scrivere la scena. «Scrivi con Claude» la fa scrivere qui; oppure copia il prompt per un\'altra IA.':'Il prompt per scrivere la scena: copialo, incollalo nella tua IA e metti il risultato nella Stesura.',
+    attimi:ui.amode==='domande'?'Domande su questa scena per entrare nella testa del personaggio: rispondi scrivendo i tuoi attimi qui sotto, poi confrontali con quelli di Claude.':'La scena scomposta in attimi brevissimi (cosa vede, sente, pensa e fa il personaggio), da sviluppare tu in prosa. Clicca un attimo per segnarlo come usato.',
     aggiorna:AI?'Dopo aver scritto la scena: Claude la legge e propone gli aggiornamenti delle schede, da accettare uno per uno.':'Dopo aver scritto la scena: 1) copia il prompt nella tua IA; 2) incolla la sua risposta nel riquadro in fondo; 3) premi «Mostra le modifiche» e scegli quali applicare.',
     revisione:AI?'Un parere da editor sulla scena: segnala i problemi, non riscrive.':'Un parere da editor sulla scena: copia il prompt nella tua IA. Segnala i problemi, non riscrive.'};
-  let h=`<div class="row"><div class="seg" role="group" aria-label="Tipo di prompt">${[['stesura','Prompt','Il prompt per scrivere la scena'],['aggiorna','Aggiornamento','Aggiorna le schede dopo aver scritto la scena'],['revisione','Revisione','Un parere da editor sulla scena']].map(([k,l,ti])=>`<button data-act="pmode" data-k="${k}" aria-pressed="${m===k}" title="${ti}">${l}</button>`).join('')}</div></div>
+  let h=`<div class="row"><div class="seg" role="group" aria-label="Tipo di prompt">${[['stesura','Prompt','Il prompt per scrivere la scena'],['attimi','Attimi','La scena in attimi da sviluppare in prosa, o le domande per scriverli tu'],['aggiorna','Aggiornamento','Aggiorna le schede dopo aver scritto la scena'],['revisione','Revisione','Un parere da editor sulla scena']].map(([k,l,ti])=>`<button data-act="pmode" data-k="${k}" aria-pressed="${m===k}" title="${ti}">${l}</button>`).join('')}</div></div>
     <p class="hint phint">${HINT[m]}</p>`;
+  if(m==='attimi')return h+attimiHtml(sc,AI,ai);
   if(m==='stesura'){
     h+=`<div class="togs">${Object.keys(TOG_LAB).map(k=>`<label><input type="checkbox" id="tog-${k}" data-tog="${k}"${ui.tog[k]?' checked':''}>${TOG_LAB[k]}</label>`).join('')}</div>`;
   }else if(pk){
@@ -1103,16 +1134,43 @@ function promptHtml(){
   if(m==='stesura')h+=`<p class="hint" style="margin-top:10px">Riassunti dettagliati delle ultime ${Number(S.progetto.recapN??3)} scene, una riga per le altre. Si cambia in Progetto.${pk?' Le ultime righe della scena precedente, se non le hai scritte, sono prese dalla sua Stesura.':''}</p>`;
   return h;
 }
+function atItems(v){return String(v||'').split('\n').map((l,i)=>({l:l.trim(),i})).filter(x=>x.l&&!/^#{1,3}\s/.test(x.l));}
+function atListHtml(sc,f){let h='';String(sc[f]||'').split('\n').forEach((l,i)=>{const t=l.trim();if(!t)return;
+    if(/^#{1,3}\s/.test(t)){h+=`<div class="at-h">${esc(t.replace(/^#+\s*/,''))}</div>`;return;}
+    const done=/^✓/.test(t),body=t.replace(/^✓\s*/,'').replace(/^[-*•]\s*/,''),ind=/\(indizio\)\s*\.?$/i.test(body),txt=body.replace(/\s*\(indizio\)\s*\.?$/i,'');
+    h+=`<button class="at-i${done?' done':''}" data-act="atTog" data-f="${f}" data-i="${i}" title="${done?'Segna come da usare':'Segna come usato'}">${esc(txt)}${ind?'<span class="at-ind">indizio</span>':''}</button>`;});
+  return `<div class="atl">${h}</div>`;}
+function atBlock(sc,f,lab,ph,edit){const it=atItems(sc[f]),d=it.filter(x=>/^✓/.test(x.l)).length;
+  const head=`<div class="at-hd"><b>${lab}</b><span class="tok">${it.length?nf(it.length)+(d?' · '+nf(d)+(f==='attimi'?' usati':' fatte'):''):''}</span><span class="spacer"></span>${ui.atPrev&&ui.atPrev.id===sc.id&&ui.atPrev.f===f?`<button class="btn sm" data-act="atUndo" title="Rimette ${f==='attimi'?'gli attimi':'le domande'} di prima della sostituzione">Ripristina i precedenti</button>`:''}${edit===null?'':`<button class="btn sm" data-act="atEdit">${edit?'Fatto':'Modifica'}</button>`}</div>`;
+  if(edit||edit===null||!it.length)return head+ta('scene',sc.id,f,sc[f],'',ph,edit===null?6:12,'atx');
+  return head+atListHtml(sc,f);}
+function attimiHtml(sc,AI,ai){
+  const am=ui.amode,dom=am==='domande';let h=`<div class="seg" role="group" aria-label="Attimi o domande" style="margin-bottom:6px">${[['attimi','Attimi'],['domande','Domande']].map(([k,l])=>`<button data-act="atMode" data-k="${k}" aria-pressed="${am===k}">${l}</button>`).join('')}</div>`;
+  if(dom){h+=atBlock(sc,'domande','Domande',AI?'Premi «Fammi le domande» qui sotto, oppure incolla qui le domande di un\'altra IA, una per riga.':'Incolla qui le domande dell\'IA, una per riga.',ui.atEdit);
+    h+=atBlock(sc,'attimi','I tuoi attimi','Uno per riga. Una riga che inizia con ## è il titolo di un tratto della scena.',null);}
+  else h+=atBlock(sc,'attimi','Attimi della scena',AI?'Premi «Scomponi con Claude» qui sotto, oppure scrivi o incolla qui gli attimi, uno per riga. Una riga che inizia con ## è il titolo di un tratto della scena.':'Incolla qui la risposta dell\'IA, oppure scrivi i tuoi attimi, uno per riga. Una riga che inizia con ## è il titolo di un tratto della scena.',ui.atEdit);
+  if(AI){const L=dom?['Fammi le domande','Claude prepara le domande su questa scena']:['Scomponi con Claude','Claude scompone la scena in attimi; poi scegli tu se metterli nella scena'];
+    h+=`<div class="row" style="margin:10px 0 8px">${ai&&ai.busy?`<button class="btn" data-act="aiStop">Interrompi</button><span class="hint" style="margin:0">Claude sta ${dom?'preparando le domande':'scomponendo la scena'}…</span>`:`<button class="btn pri" data-act="aiRun" data-k="${am}" title="${L[1]}">${L[0]}</button>`}</div>`;
+    if(ai&&(ai.text||ai.err))h+=aiBoxHtml(sc,ai);}
+  h+=`<details class="pdet"${AI?'':' open'}><summary>${AI?'Mostra il prompt (per usarlo con un\'altra IA)':'Il prompt'}</summary><div class="togs">${Object.keys(TOG_LAB).map(k=>`<label><input type="checkbox" id="tog-${k}" data-tog="${k}"${ui.tog[k]?' checked':''}>${TOG_LAB[k]}</label>`).join('')}</div><textarea id="pOut" class="mono" readonly aria-label="Prompt generato"></textarea>
+    <div class="row" style="margin-top:6px"><span class="tok" id="pTok"></span><span class="spacer"></span><button class="btn${AI?'':' pri'}" data-act="copy">Copia prompt</button></div></details>`;
+  if(!dom&&nAttimi(sc))h+=`<p class="hint" style="margin-top:10px">Circa ${nAttimi(sc)} attimi, uno ogni 25 parole della lunghezza prevista. Gli attimi non entrano nel prompt di stesura.</p>`;
+  return h;}
+function atUse(mode){const ai=ui.ai,sc=ai&&S.scene[ai.id];if(!ai||!sc)return;const f=ai.kind==='domande'?'domande':'attimi',add=String(ai.text).trim(),old=tx(sc[f]);
+  if(mode!=='append'&&old)ui.atPrev={id:sc.id,f,v:sc[f]};
+  sc[f]=mode==='append'&&old?String(sc[f]).replace(/\s*$/,'')+'\n\n'+add:add;store.touch('scene',sc.id);ui.ai=null;ui.atEdit=false;render();
+  flash(f==='domande'?'Domande messe nella scena':(mode==='append'&&old?'Attimi aggiunti in fondo':'Attimi messi nella scena'));}
 function aiBoxHtml(sc,ai){
   const cur=proseLoaded(sc.id),has=cur&&tx(cur.testo);
-  const btns=ai.busy?'':ai.kind==='stesura'?(pbKind()?(has?`<button class="btn sm" data-act="aiUse" data-k="append">Aggiungi in fondo alla Stesura</button><button class="btn sm dng" data-act="aiUse" data-k="replace" title="Il testo attuale resta tra le versioni">Sostituisci la Stesura</button>`:`<button class="btn sm pri" data-act="aiUse" data-k="replace">Metti nella Stesura</button>`):'<button class="btn sm" data-act="aiCopy">Copia</button>'):`<button class="btn sm" data-act="aiCopy">Copia</button><button class="btn sm" data-act="aiNote">Aggiungi alle Note della scena</button>`;
-  return `<div class="aibox"><div id="aiOut" class="aiout${ai.kind==='stesura'?' prosa':''}">${esc(ai.err?ai.err:ai.text)}</div><div class="row" style="margin-top:6px">${ai.busy?'':`<span class="tok">${nf(wordsOf(ai.text))} parole</span>`}<span class="spacer"></span>${btns}${ai.busy?'':'<button class="btn sm" data-act="aiClear">Chiudi</button>'}</div></div>`;}
+  const atK=ai.kind==='attimi'||ai.kind==='domande',atOld=atK&&tx(sc[ai.kind==='domande'?'domande':'attimi']),atL=ai.kind==='domande'?'le Domande':'gli Attimi';
+  const btns=ai.busy?'':atK?(atOld?`<button class="btn sm" data-act="atUse" data-k="append">Aggiungi in fondo</button><button class="btn sm dng" data-act="atUse" data-k="replace">Sostituisci ${atL}</button>`:`<button class="btn sm pri" data-act="atUse" data-k="replace">Metti ${ai.kind==='domande'?'nelle Domande':'negli Attimi'}</button>`)+'<button class="btn sm" data-act="aiCopy">Copia</button>':ai.kind==='stesura'?(pbKind()?(has?`<button class="btn sm" data-act="aiUse" data-k="append">Aggiungi in fondo alla Stesura</button><button class="btn sm dng" data-act="aiUse" data-k="replace" title="Il testo attuale resta tra le versioni">Sostituisci la Stesura</button>`:`<button class="btn sm pri" data-act="aiUse" data-k="replace">Metti nella Stesura</button>`):'<button class="btn sm" data-act="aiCopy">Copia</button>'):`<button class="btn sm" data-act="aiCopy">Copia</button><button class="btn sm" data-act="aiNote">Aggiungi alle Note della scena</button>`;
+  return `<div class="aibox"><div id="aiOut" class="aiout${ai.kind==='stesura'?' prosa':''}">${esc(ai.err?ai.err:ai.text)}</div><div class="row" style="margin-top:6px">${ai.busy?'':`<span class="tok">${atK?nf(atItems(ai.text).length)+(ai.kind==='domande'?' domande':' attimi'):nf(wordsOf(ai.text))+' parole'}</span>`}<span class="spacer"></span>${btns}${ai.busy?'':'<button class="btn sm" data-act="aiClear">Chiudi</button>'}</div></div>`;}
 async function aiRun(kind){
   const sc=S.scene[ui.sel.scene];if(!sc||!store.sample)return;if(ui.ai&&ui.ai.busy)return;
   if(kind!=='stesura'&&pbKind()&&!proseLoaded(sc.id))await proseLoad(sc.id);
-  const prompt=kind==='stesura'?promptStesura(sc):kind==='aggiorna'?promptAggiorna(sc):promptRevisione(sc);
+  const prompt=kind==='stesura'?promptStesura(sc):kind==='attimi'||kind==='domande'?promptStesura(sc,kind):kind==='aggiorna'?promptAggiorna(sc):promptRevisione(sc);
   const ctl=new AbortController(),ai=ui.ai={kind,id:sc.id,text:'',busy:true,ctl,err:''};render();
-  try{const r=await store.sample(prompt,{modelTier:kind==='aggiorna'?'default':'complex',signal:ctl.signal,cache:false,onText:kind==='aggiorna'?undefined:({text})=>{ai.text=text;const o=$('#aiOut');if(o){o.textContent=text;o.scrollTop=o.scrollHeight;}}});
+  try{const r=await store.sample(prompt,{modelTier:kind==='aggiorna'||kind==='domande'?'default':'complex',signal:ctl.signal,cache:false,onText:kind==='aggiorna'?undefined:({text})=>{ai.text=text;const o=$('#aiOut');if(o){o.textContent=text;o.scrollTop=o.scrollHeight;}}});
     ai.text=r.text||ai.text;ai.busy=false;
     if(kind==='aggiorna'){ui.patch=ai.text;try{const x=parsePatch(ui.patch,sc);ui.patchItems=x.items;ui.patchMsg=x.msgs.join(' ');}catch(err){ui.patchItems=null;ui.patchMsg='La risposta di Claude non è leggibile ('+(err.message||err)+'). Riprova, oppure controlla la risposta qui sotto.';}ui.ai=null;}
     if(r.truncated)flash('La risposta è stata interrotta perché troppo lunga');}
@@ -2141,7 +2199,7 @@ function backupMd(d,withImages,testi){
     const sc=x.r,r=fl.res[sc.id];L.push('#### '+sceneName(fl,sc)+' ['+(sc.stato||'idea')+']','');
     block([['Flashback',sc.flashback?'sì':''],['In breve',sc.breve],['Svolta: da qui la situazione è',sc.situazione],['Prompt SDXL',sc.promptImg],['Prompt Nano Banana',sc.promptNB],['Immagine',S.immagini[sc.id]?'sì':''],['POV',sc.pov?pName(sc.pov):''],['Luogo',sc.luogo?mName(sc.luogo):''],['Quando',sc.quando],['Transizione',sc.transizione],['Ambiente',sc.ambiente],['Obiettivo',sc.obiettivo],['Ostacolo',sc.ostacolo],['Esito',sc.esito],['Svolgimento',sc.svolgimento],['Parole',Number(sc.parole)?nf(sc.parole)+(Number(sc.lunghezza)?' su '+nf(sc.lunghezza):''):''],['Elementi',(sc.elementi||[]).map(mName).join(', ')]]);
     (sc.presenti||[]).forEach(pr=>{const e=r.ent[pr.pid]||{};L.push('- **'+pName(pr.pid)+'**');if(tx(e.eff))L.push('  - Entrata'+(e.manual?'':' (ereditata)')+': '+tx(e.eff).replace(/\n+/g,' '));if(tx(pr.uscita))L.push('  - Uscita: '+tx(pr.uscita).replace(/\n+/g,' '));});
-    block([['Il lettore scopre',sc.rivela],['Da non svelare ancora',sc.nascondi],['Riassunto',sc.riassunto],['Ultime righe',sc.chiusa],['Note',sc.note]]);L.push('');
+    block([['Il lettore scopre',sc.rivela],['Da non svelare ancora',sc.nascondi],['Riassunto',sc.riassunto],['Ultime righe',sc.chiusa],['Attimi',sc.attimi],['Domande',sc.domande],['Note',sc.note]]);L.push('');
   });
   L.push('---','','## Dati per il ripristino','','Questo blocco serve a reimportare il backup (Dati, Importa). Non modificarlo.','','<!-- OFFICINA-DATI-INIZIO -->','```json',JSON.stringify(Object.assign(exportObj({images:!!withImages}),testi&&testi.length?{testi}:{})).replace(/</g,'\\u003c'),'```','<!-- OFFICINA-DATI-FINE -->','');
   return L.join('\n');
@@ -2219,7 +2277,13 @@ document.addEventListener('click',e=>{
     case 'do':run(b.dataset.k);break;
     case 'selEnt':ui.sel[b.dataset.tab]=b.dataset.id;ui.confirm=null;ui.resetScroll=true;render();break;
     case 'goto':{const t=b.dataset.k;if(t==='capitoli'){ui.tab='scene';ui.sel.capitolo=b.dataset.id;ui.resetScroll=true;render();return;}ui.tab=t;if(t==='scene'){selScene(b.dataset.id);return;}ui.sel[t]=b.dataset.id;ui.resetScroll=true;render();break;}
-    case 'pmode':ui.pmode=b.dataset.k;render();break;
+    case 'pmode':ui.pmode=b.dataset.k;ui.atEdit=false;render();break;
+    case 'atMode':ui.amode=b.dataset.k;ui.atEdit=false;render();break;
+    case 'atEdit':ui.atEdit=!ui.atEdit;render();break;
+    case 'atUse':atUse(b.dataset.k);break;
+    case 'atUndo':{const a=ui.atPrev,sc=a&&S.scene[a.id];if(sc){sc[a.f]=a.v;store.touch('scene',sc.id);}ui.atPrev=null;render();flash('Ripristinati');break;}
+    case 'atTog':{const sc=S.scene[ui.sel.scene],f=b.dataset.f;if(!sc||(f!=='attimi'&&f!=='domande'))break;const L=String(sc[f]||'').split('\n'),i=Number(b.dataset.i),t=L[i];if(t==null)break;
+      L[i]=/^\s*✓/.test(t)?t.replace(/^\s*✓\s*/,''):'✓ '+t.trim();sc[f]=L.join('\n');store.touch('scene',sc.id);render();{const nb=document.querySelector(`[data-act="atTog"][data-f="${f}"][data-i="${i}"]`);if(nb)nb.focus();}break;}
     case 'aiRun':aiRun(b.dataset.k);break;
     case 'aiStop':if(ui.ai&&ui.ai.ctl)ui.ai.ctl.abort();break;
     case 'aiClear':ui.ai=null;render();break;

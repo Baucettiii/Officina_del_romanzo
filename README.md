@@ -10,7 +10,7 @@ Utility per pianificare, tenere traccia e scrivere un racconto o un romanzo: pro
 - **Personaggi, luoghi, oggetti e mondi**, con lo stato di ogni personaggio che passa da una scena alla successiva.
 - **Linee narrative**: le domande aperte per il lettore, dove si aprono e dove si chiudono.
 - **Svolte e flashback**: il contesto che cambia da un punto della storia in poi, le scene ambientate nel passato.
-- **Prompt per l'IA**: stesura della scena, aggiornamento delle schede dopo la stesura, revisione. Più i prompt per illustrare le scene (SDXL e Nano Banana).
+- **Prompt per l'IA**: stesura della scena, scomposizione in attimi da sviluppare in prosa (o domande per scriverli da sé), aggiornamento delle schede dopo la stesura, revisione. Più i prompt per illustrare le scene (SDXL e Nano Banana).
 - **Controlli**: segnala buchi e incoerenze, per esempio linee chiuse prima di aprirsi o stati da ricontrollare.
 - **Prosa** (con il server locale): un file `.md` per scena, scrivibile anche con Obsidian, con lo storico delle versioni.
 
@@ -46,6 +46,7 @@ Il percorso tipico:
 2. **Personaggi, luoghi, oggetti**: quanto basta per cominciare, il resto si aggiunge strada facendo.
 3. **Scene**: in breve, momenti dello svolgimento, come finisce. La scaletta e la bacheca servono a riordinarle.
 4. **Prompt**: lo copi e lo dai alla tua IA, oppure scrivi tu nella scheda Stesura.
+   **Attimi**: se vuoi scrivere tu, l'IA scompone la scena in attimi brevissimi (cosa vede, sente, pensa e fa il personaggio) da sviluppare in prosa; oppure ti fa le domande giuste per trovarli da solo.
 5. **Aggiornamento**: dopo aver scritto, il prompt di aggiornamento aiuta a compilare riassunto, stati dei personaggi in uscita, linee aperte e chiuse.
 6. **Revisione**: un parere da editor sulla scena, quando lo vuoi.
 
